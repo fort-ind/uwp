@@ -253,18 +253,7 @@ namespace Fort.ind_UWP
         private static HttpClient CreateClient()
         {
             var client = new HttpClient();
-
-            var version = AppConstants.AppVersionDisplay;
-            int space = version.IndexOf(' ');
-            if (space > 0)
-            {
-                version = version.Substring(0, space);
-            }
-
-            if (!client.DefaultRequestHeaders.UserAgent.TryParseAdd("Fort.ind/" + version))
-            {
-                client.DefaultRequestHeaders.UserAgent.TryParseAdd("Fort.ind");
-            }
+            client.DefaultRequestHeaders.UserAgent.TryParseAdd(AppConstants.UserAgent);
 
             return client;
         }

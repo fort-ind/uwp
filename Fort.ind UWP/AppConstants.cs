@@ -314,6 +314,28 @@ namespace Fort.ind_UWP
 
         private static readonly string s_appVersionDisplay = ResolveAppVersionDisplay();
 
+        public static string UserAgent
+        {
+            get
+            {
+                return s_userAgent;
+            }
+        }
+
+        private static readonly string s_userAgent = ResolveUserAgent();
+
+        private static string ResolveUserAgent()
+        {
+            var version = s_appVersionDisplay;
+            int space = version.IndexOf(' ');
+            if (space > 0)
+            {
+                version = version.Substring(0, space);
+            }
+
+            return "Fort.ind/" + version;
+        }
+
         private static string ResolveAppVersionDisplay()
         {
             string numeric;

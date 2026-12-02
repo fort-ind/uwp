@@ -37,17 +37,7 @@ namespace Fort.ind_UWP
 
             var client = new HttpClient(filter);
 
-            var version = AppConstants.AppVersionDisplay;
-            int space = version.IndexOf(' ');
-            if (space > 0)
-            {
-                version = version.Substring(0, space);
-            }
-
-            if (!client.DefaultRequestHeaders.UserAgent.TryParseAdd("Fort.ind/" + version))
-            {
-                client.DefaultRequestHeaders.UserAgent.TryParseAdd("Fort.ind");
-            }
+            client.DefaultRequestHeaders.UserAgent.TryParseAdd(AppConstants.UserAgent);
 
             client.DefaultRequestHeaders.Accept.TryParseAdd("application/vnd.github+json");
 
