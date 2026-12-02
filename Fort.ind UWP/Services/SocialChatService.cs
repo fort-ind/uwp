@@ -16,7 +16,8 @@ namespace Fort.ind_UWP
         Read,
         Reset,
         Rooms,
-        Invitations
+        Invitations,
+        Draft
     }
 
     public sealed class SocialChatChange
@@ -82,6 +83,11 @@ namespace Fort.ind_UWP
         internal static SocialChatChange ForReset()
         {
             return new SocialChatChange { Kind = SocialChatChangeKind.Reset };
+        }
+
+        internal static SocialChatChange ForDraft(string key)
+        {
+            return new SocialChatChange { Kind = SocialChatChangeKind.Draft, Key = key };
         }
     }
 
@@ -636,6 +642,19 @@ namespace Fort.ind_UWP
                     s_drafts[key] = text;
                 }
             }
+        }
+
+        public static void ReturnToDraft(string key, string text)
+        {
+            if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(text)) return;
+
+            lock (s_lock)
+            {
+                string draft;
+                s_drafts[key] = s_drafts.TryGetValue(key, out draft) ? draft + "\r" + text : text;
+            }
+
+            Raise(SocialChatChange.ForDraft(key));
         }
 
         public static string DraftFor(string key)

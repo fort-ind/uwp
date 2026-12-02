@@ -385,7 +385,7 @@ namespace Fort.ind_UWP
                     if (target.Restore)
                     {
                         var typed = SocialToastActions.TakeFailedChatReply(target.Account, target.ChatKey);
-                        if (!string.IsNullOrEmpty(typed)) SocialChatService.SaveDraft(target.ChatKey, typed);
+                        SocialChatService.ReturnToDraft(target.ChatKey, typed);
                     }
 
                     mainPage.ShowChat(target.ChatKey);

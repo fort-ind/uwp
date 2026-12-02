@@ -151,6 +151,8 @@ namespace Fort.ind_UWP
                     RoomPanel.Show(_room, _account);
                     PaintHeader();
                 }
+
+                SyncDraft();
                 return;
             }
 
@@ -169,7 +171,7 @@ namespace Fort.ind_UWP
             HeaderBar.Visibility = Visibility.Visible;
             ComposerBar.Visibility = Visibility.Visible;
 
-            SetMessageText(SocialChatService.DraftFor(_key) ?? "");
+            ShowDraft();
             if (_watch != null) _watch.Set(_key);
             UpdateActive();
             UpdateComposer();
@@ -271,6 +273,7 @@ namespace Fort.ind_UWP
 
                 UpdateActive();
                 UpdatePanelMode(ActualWidth);
+                SyncDraft();
                 if (_key != null && _items.Count > 0) CatchUpInBackground(false);
             }
             catch (Exception ex)
@@ -409,13 +412,14 @@ namespace Fort.ind_UWP
                     return;
                 }
 
-                var loaded = result.Value.Messages.OrderBy(message => message.CreatedAt)
+                var loaded = result.Value.Messages.Where(message => !Holds(message.Id))
+                                                  .OrderBy(message => message.CreatedAt)
                                                   .Select(message => SocialChatMessageItem.Create(message, _account, _other, emojis))
                                                   .ToList();
                 foreach (var item in loaded)
                 {
                     Track(item);
-                    _items.Add(item);
+                    _items.Insert(IndexFor(item.CreatedAt), item);
                 }
 
                 _reachedOldest = result.Value.ReachedOldest;
@@ -668,6 +672,9 @@ namespace Fort.ind_UWP
                 case SocialChatChangeKind.Rooms:
                     ApplyRoom(change.Room);
                     break;
+                case SocialChatChangeKind.Draft:
+                    SyncDraft();
+                    break;
             }
         }
 
@@ -692,23 +699,33 @@ namespace Fort.ind_UWP
         private bool AddMessage(SocialChatMessage message)
         {
             if (message == null || string.IsNullOrEmpty(message.Id)) return false;
-            if (_items.Any(existing => string.Equals(existing.Id, message.Id, StringComparison.Ordinal))) return false;
+            if (Holds(message.Id)) return false;
 
             var item = SocialChatMessageItem.Create(message, _account, _other, _emojis ?? SocialContentService.CachedEmojiMap);
             Track(item);
 
+            _items.Insert(IndexFor(message.CreatedAt), item);
+            Relayout();
+            UpdateEmptyState();
+            return true;
+        }
+
+        private bool Holds(string messageId)
+        {
+            return _items.Any(existing => string.Equals(existing.Id, messageId, StringComparison.Ordinal));
+        }
+
+        private int IndexFor(DateTimeOffset createdAt)
+        {
             var index = _items.Count;
             while (index > 0)
             {
                 var previous = _items[index - 1];
-                if (previous.State == SocialChatSendState.Sent && previous.CreatedAt <= message.CreatedAt) break;
+                if (previous.State == SocialChatSendState.Sent && previous.CreatedAt <= createdAt) break;
                 index--;
             }
 
-            _items.Insert(index, item);
-            Relayout();
-            UpdateEmptyState();
-            return true;
+            return index;
         }
 
         private void Relayout()

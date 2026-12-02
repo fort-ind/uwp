@@ -16,6 +16,8 @@ namespace Fort.ind_UWP
 
         private bool _settingText;
 
+        private string _draftShown = "";
+
         private bool CanWrite
         {
             get
@@ -106,7 +108,23 @@ namespace Fort.ind_UWP
         {
             if (_key == null) return;
 
-            SocialChatService.SaveDraft(_key, ChatInput.Text);
+            var text = ChatInput.Text ?? "";
+            if (string.Equals(text, _draftShown, StringComparison.Ordinal)) return;
+
+            _draftShown = text;
+            SocialChatService.SaveDraft(_key, text);
+        }
+
+        private void ShowDraft()
+        {
+            SetMessageText(SocialChatService.DraftFor(_key));
+            _draftShown = ChatInput.Text ?? "";
+        }
+
+        private void SyncDraft()
+        {
+            if (_key == null || !string.Equals(ChatInput.Text, _draftShown, StringComparison.Ordinal)) return;
+            if (!string.Equals(SocialChatService.DraftFor(_key) ?? "", _draftShown, StringComparison.Ordinal)) ShowDraft();
         }
 
         private void ChatInput_TextChanged(object sender, TextChangedEventArgs e)
@@ -223,11 +241,19 @@ namespace Fort.ind_UWP
         private async Task SendPendingAsync(SocialChatMessageItem pending)
         {
             var key = _key;
+            var account = _account;
             var firstFromMe = !_items.Any(item => item.IsMine && item.State == SocialChatSendState.Sent);
 
             var fileId = pending.PendingFile == null ? null : pending.PendingFile.Id;
             var result = await SocialChatService.SendAsync(key, pending.PendingText, fileId, CancellationToken.None);
-            if (!string.Equals(key, _key, StringComparison.Ordinal) || !_items.Contains(pending)) return;
+            var showing = Still(key) && _items.Contains(pending);
+            if (result.Status != SocialApiStatus.Ok && !(showing && _isLoaded && _presented) && !string.IsNullOrEmpty(pending.PendingText))
+            {
+                ReturnUnsent(key, account, pending);
+                return;
+            }
+
+            if (!showing) return;
 
             if (result.Status == SocialApiStatus.Ok)
             {
@@ -258,6 +284,18 @@ namespace Fort.ind_UWP
             var reason = SocialChatService.SendFailureText(result.Status, result.ErrorCode);
             pending.MarkFailed(reason);
             AutomationHelper.AnnounceStatus(this, LocalizedStrings.Format("SocialChatNotSentFormat", reason), "SocialChatNotSent");
+        }
+
+        private void ReturnUnsent(string key, string account, SocialChatMessageItem pending)
+        {
+            pending.RetryRequested -= Pending_RetryRequested;
+            if (_items.Remove(pending))
+            {
+                Relayout();
+                UpdateEmptyState();
+            }
+
+            if (SocialContentService.IsCurrentAccount(account)) SocialChatService.ReturnToDraft(key, pending.PendingText);
         }
     }
 }

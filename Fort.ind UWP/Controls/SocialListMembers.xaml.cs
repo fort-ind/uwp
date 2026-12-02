@@ -34,6 +34,8 @@ namespace Fort.ind_UWP
 
         private bool _released;
 
+        private bool _loadFailed;
+
         private bool IsReleased => _released;
 
         public SocialListMembers()
@@ -75,6 +77,7 @@ namespace Fort.ind_UWP
 
         private async Task ReloadAsync()
         {
+            _loadFailed = true;
             SetLoading(true);
             ShowStatus(null);
 
@@ -83,6 +86,7 @@ namespace Fort.ind_UWP
                 var token = await MisskeyAuthService.TryGetTokenAsync();
                 var entries = new List<SocialFollowEntry>();
                 string untilId = null;
+                var failed = false;
 
                 while (entries.Count < MaxMembers)
                 {
@@ -92,6 +96,7 @@ namespace Fort.ind_UWP
                     if (result.Status != SocialApiStatus.Ok)
                     {
                         ShowStatus(LocalizedStrings.Get(FailureKeyOf(result)));
+                        failed = true;
                         break;
                     }
 
@@ -101,11 +106,15 @@ namespace Fort.ind_UWP
                     untilId = result.Value[result.Value.Count - 1].Id;
                 }
 
+                if (failed && _members.Count > 0) return;
+
                 _members.Clear();
                 foreach (var item in SocialUserItem.CreateAll(entries))
                 {
                     _members.Add(item);
                 }
+
+                _loadFailed = failed;
             }
             catch (OperationCanceledException)
             {
@@ -121,7 +130,7 @@ namespace Fort.ind_UWP
         {
             LoadingRing.IsActive = loading;
             LoadingRing.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
-            EmptyText.Visibility = !loading && _members.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            EmptyText.Visibility = !loading && !_loadFailed && _members.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void ShowStatus(string text)
