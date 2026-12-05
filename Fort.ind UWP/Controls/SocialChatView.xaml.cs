@@ -390,19 +390,24 @@ namespace Fort.ind_UWP
         {
             if (_emojis != null) return _emojis;
 
-            _emojis = SocialContentService.CachedEmojiMap;
-            if (_emojis != null) return _emojis;
+            var cached = SocialContentService.CachedEmojiMap;
+            if (cached.Count > 0)
+            {
+                _emojis = cached;
+                return cached;
+            }
 
             try
             {
-                _emojis = await SocialContentService.GetEmojiMapAsync();
+                var loaded = await SocialContentService.GetEmojiMapAsync();
+                if (loaded != null && loaded.Count > 0) _emojis = loaded;
+                return loaded ?? cached;
             }
             catch (Exception ex)
             {
-                AppLog.Error("SocialChatView: could not load the emoji list", ex);
+                AppLog.Error("SocialChatView: could not load the emoji list :(", ex);
+                return cached;
             }
-
-            return _emojis;
         }
 
         private bool Still(string key)

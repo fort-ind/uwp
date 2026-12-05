@@ -231,7 +231,7 @@ namespace Fort.ind_UWP
                 return;
             }
 
-            var emojis = SocialContentService.CachedEmojiMap;
+            var emojis = item.LocalEmojis != null && item.LocalEmojis.Count > 0 ? item.LocalEmojis : SocialContentService.CachedEmojiMap;
             for (var i = 0; i < reactions.Count; i++)
             {
                 if (i >= _chips.Count)
