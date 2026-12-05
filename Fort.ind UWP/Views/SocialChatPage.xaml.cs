@@ -293,7 +293,13 @@ namespace Fort.ind_UWP
                 ListLoading.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
                 ShowListState(null, false);
 
-                var people = await SocialChatService.FetchHistoryAsync(false, cts.Token);
+                var token = cts.Token;
+                var peopleTask = SocialChatService.FetchHistoryAsync(false, token);
+                var roomsTask = SocialChatService.FetchRoomsAsync(token);
+                var roomHistoryTask = SocialChatService.FetchHistoryAsync(true, token);
+                var invitationsTask = SocialChatService.FetchInvitationsAsync(token);
+
+                var people = await peopleTask;
                 if (cts.IsCancellationRequested || !string.Equals(account, _account, StringComparison.Ordinal)) return;
 
                 if (people.Status == SocialApiStatus.PermissionDenied)
@@ -304,8 +310,8 @@ namespace Fort.ind_UWP
 
                 if (people.Status == SocialApiStatus.Ok) ApplyHistory(people.Value);
 
-                var rooms = await SocialChatService.FetchRoomsAsync(cts.Token);
-                var roomHistory = await SocialChatService.FetchHistoryAsync(true, cts.Token);
+                var rooms = await roomsTask;
+                var roomHistory = await roomHistoryTask;
                 if (cts.IsCancellationRequested || !string.Equals(account, _account, StringComparison.Ordinal)) return;
 
                 if (rooms.Status == SocialApiStatus.Ok)
@@ -313,7 +319,7 @@ namespace Fort.ind_UWP
                     ApplyRooms(rooms.Value, roomHistory.Status == SocialApiStatus.Ok ? roomHistory.Value : new SocialChatMessage[0]);
                 }
 
-                await SocialChatService.FetchInvitationsAsync(cts.Token);
+                await invitationsTask;
                 if (cts.IsCancellationRequested) return;
 
                 UpdateInvitations();
@@ -364,16 +370,45 @@ namespace Fort.ind_UWP
             Replace(_people, rows);
         }
 
-        private void Replace(ObservableCollection<SocialChatConversation> list, IEnumerable<SocialChatConversation> rows)
+        private void Replace(ObservableCollection<SocialChatConversation> list, IReadOnlyList<SocialChatConversation> rows)
         {
-            list.Clear();
-            foreach (var row in rows)
+            var shown = list.GroupBy(row => row.Key, StringComparer.Ordinal)
+                            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            for (var i = 0; i < rows.Count; i++)
             {
-                list.Add(row);
+                var row = Reuse(shown, rows[i]);
+                if (i < list.Count && ReferenceEquals(list[i], row)) continue;
+
+                var at = list.IndexOf(row);
+                if (at > i) list.Move(at, i);
+                else list.Insert(i, row);
+            }
+
+            while (list.Count > rows.Count)
+            {
+                list.RemoveAt(list.Count - 1);
             }
 
             if (_selected != null && _twoPanes) ConversationList.SelectedItem = Find(_selected.Key);
             UpdateListState();
+        }
+
+        private static SocialChatConversation Reuse(Dictionary<string, SocialChatConversation> shown, SocialChatConversation fresh)
+        {
+            SocialChatConversation existing;
+            if (!shown.TryGetValue(fresh.Key, out existing)) return fresh;
+
+            if (!existing.SameLastMessage(fresh))
+            {
+                if (fresh.Other == null) fresh.SetOther(existing.Other);
+                return fresh;
+            }
+
+            existing.IsUnread = fresh.IsUnread;
+            existing.SetOther(fresh.Other);
+            existing.SetRoom(fresh.Room);
+            existing.RefreshTime();
+            return existing;
         }
 
         private ObservableCollection<SocialChatConversation> ListFor(string key)
@@ -521,6 +556,9 @@ namespace Fort.ind_UWP
                 case SocialChatChangeKind.Invitations:
                     UpdateInvitations();
                     PaintTabs();
+                    break;
+                case SocialChatChangeKind.Resync:
+                    LoadInBackground();
                     break;
             }
         }

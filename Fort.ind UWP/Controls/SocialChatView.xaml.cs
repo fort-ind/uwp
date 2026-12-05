@@ -72,6 +72,10 @@ namespace Fort.ind_UWP
 
         private bool _theyMessaged;
 
+        private bool _missedWhileAway;
+
+        private int _generation;
+
         private int _memberCount;
 
         private int _viewId = -1;
@@ -203,6 +207,7 @@ namespace Fort.ind_UWP
 
             _presented = presented;
             UpdateActive();
+            if (presented) LoadOlderIfRoomSoon();
         }
 
         public void FocusComposer()
@@ -239,6 +244,8 @@ namespace Fort.ind_UWP
 
         private void ResetConversation()
         {
+            _generation++;
+            _missedWhileAway = false;
             CancelLoad();
             _readDebounce.Cancel();
             ClearAttachment(true);
@@ -349,7 +356,17 @@ namespace Fort.ind_UWP
 
             var active = IsActiveConversation;
             SocialChatService.SetActive(_viewId, active ? _key : null);
-            if (active && SocialChatService.IsUnread(_key)) MarkReadSoon();
+            if (!active) return;
+
+            if (_missedWhileAway)
+            {
+                _missedWhileAway = false;
+                CatchUpInBackground(false);
+            }
+            else if (SocialChatService.IsUnread(_key))
+            {
+                MarkReadSoon();
+            }
         }
 
         private void CancelLoad()
@@ -402,8 +419,9 @@ namespace Fort.ind_UWP
                 ShowLoading(true);
                 ShowState(null, false);
 
-                var emojis = await EmojisAsync();
+                var emojisTask = EmojisAsync();
                 var result = await SocialChatService.FetchPageAsync(key, null, token);
+                var emojis = await emojisTask;
                 if (token.IsCancellationRequested || !Still(key)) return;
 
                 if (result.Status != SocialApiStatus.Ok)
@@ -412,7 +430,8 @@ namespace Fort.ind_UWP
                     return;
                 }
 
-                var loaded = result.Value.Messages.Where(message => !Holds(message.Id))
+                var held = HeldIds();
+                var loaded = result.Value.Messages.Where(message => !held.Contains(message.Id))
                                                   .OrderBy(message => message.CreatedAt)
                                                   .Select(message => SocialChatMessageItem.Create(message, _account, _other, emojis))
                                                   .ToList();
@@ -430,6 +449,7 @@ namespace Fort.ind_UWP
                 UpdateEmptyState();
                 UpdateComposer();
                 ScrollToBottomSoon();
+                LoadOlderIfRoomSoon();
             }
             catch (OperationCanceledException)
             {
@@ -504,7 +524,9 @@ namespace Fort.ind_UWP
         private async void LoadOlderInBackground()
         {
             var key = _key;
+            var generation = _generation;
             var started = false;
+            var loadedAny = false;
             try
             {
                 if (_loadingOlder || _reachedOldest || key == null) return;
@@ -519,13 +541,16 @@ namespace Fort.ind_UWP
 
                 var token = _loadCts == null ? CancellationToken.None : _loadCts.Token;
                 var result = await SocialChatService.FetchPageAsync(key, oldest.Id, token);
-                if (!Still(key)) return;
+                if (generation != _generation) return;
 
                 if (result.Status != SocialApiStatus.Ok) return;
 
                 var emojis = await EmojisAsync();
+                if (generation != _generation) return;
+
+                var held = HeldIds();
                 var older = result.Value.Messages
-                                  .Where(message => !_items.Any(item => string.Equals(item.Id, message.Id, StringComparison.Ordinal)))
+                                  .Where(message => !held.Contains(message.Id))
                                   .OrderByDescending(message => message.CreatedAt)
                                   .Select(message => SocialChatMessageItem.Create(message, _account, _other, emojis))
                                   .ToList();
@@ -541,6 +566,7 @@ namespace Fort.ind_UWP
                 Relayout();
                 UpdateComposer();
                 UpdateEmptyState();
+                loadedAny = older.Count > 0;
             }
             catch (OperationCanceledException)
             {
@@ -552,13 +578,37 @@ namespace Fort.ind_UWP
             }
             finally
             {
-                if (started)
+                if (started && generation == _generation)
                 {
                     _loadingOlder = false;
                     OlderLoading.IsActive = false;
                     OlderLoading.Visibility = Visibility.Collapsed;
+                    if (loadedAny) LoadOlderIfRoomSoon();
                 }
             }
+        }
+
+        private void LoadOlderIfRoomSoon()
+        {
+            var generation = _generation;
+            var ignored = Dispatcher.RunAsync(CoreDispatcherPriority.Low, () =>
+            {
+                try
+                {
+                    if (generation != _generation || _scroller == null || _reachedOldest || _loadingOlder) return;
+                    if (!_isLoaded || !_presented || _scroller.ViewportHeight <= 0 || MessageList.ActualWidth <= 0) return;
+                    if (_scroller.ScrollableHeight <= 0) LoadOlderInBackground();
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("SocialChatView: could not check for room above the messages", ex);
+                }
+            });
+        }
+
+        private HashSet<string> HeldIds()
+        {
+            return new HashSet<string>(_items.Where(item => item.Id != null).Select(item => item.Id), StringComparer.Ordinal);
         }
 
         private void MarkReadSoon()
@@ -569,16 +619,17 @@ namespace Fort.ind_UWP
         private async void CatchUpInBackground(bool onlyWhileActive)
         {
             var key = _key;
+            var generation = _generation;
             try
             {
                 var token = _readDebounce.Restart();
                 if (!await Debouncer.WaitAsync(ReadDelay, token)) return;
-                if (!Still(key)) return;
+                if (generation != _generation || !Still(key)) return;
                 if (onlyWhileActive && !IsActiveConversation) return;
 
                 var newest = _items.LastOrDefault(item => item.Id != null);
                 var result = await SocialChatService.FetchTimelineAsync(key, newest == null ? null : newest.Id, null, CancellationToken.None);
-                if (!Still(key) || result.Status != SocialApiStatus.Ok) return;
+                if (generation != _generation || result.Status != SocialApiStatus.Ok) return;
 
                 foreach (var message in result.Value.OrderBy(message => message.CreatedAt))
                 {
@@ -593,6 +644,20 @@ namespace Fort.ind_UWP
             {
                 AppLog.Error("SocialChatView: could not mark the conversation read", ex);
             }
+        }
+
+        private void CatchUpAfterReconnect()
+        {
+            if (_key == null || LoadingRing.IsActive) return;
+
+            if (_items.Count == 0 && StateButton.IsShown())
+            {
+                LoadInitialInBackground();
+                return;
+            }
+
+            if (IsActiveConversation) CatchUpInBackground(false);
+            else _missedWhileAway = true;
         }
 
         private async void OnChatChanged(object sender, SocialChatChange change)
@@ -624,6 +689,12 @@ namespace Fort.ind_UWP
             if (change.Kind == SocialChatChangeKind.Reset)
             {
                 if (!SocialContentService.IsCurrentAccount(_account) || !LabsService.ChatEnabled) Close();
+                return;
+            }
+
+            if (change.Kind == SocialChatChangeKind.Resync)
+            {
+                CatchUpAfterReconnect();
                 return;
             }
 
@@ -737,7 +808,7 @@ namespace Fort.ind_UWP
             for (var i = 0; i < _items.Count; i++)
             {
                 var item = _items[i];
-                var startsDay = previous == null || previous.CreatedAt.ToLocalTime().Date != item.CreatedAt.ToLocalTime().Date;
+                var startsDay = previous == null || previous.LocalDay != item.LocalDay;
                 days[i] = startsDay;
                 starts[i] = startsDay
                             || !item.IsSameSenderAs(previous)
@@ -979,6 +1050,7 @@ namespace Fort.ind_UWP
         private void SocialChatView_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             UpdatePanelMode(e.NewSize.Width);
+            if (e.NewSize.Height > e.PreviousSize.Height) LoadOlderIfRoomSoon();
         }
 
         private bool IsOverlay

@@ -17,7 +17,8 @@ namespace Fort.ind_UWP
         Reset,
         Rooms,
         Invitations,
-        Draft
+        Draft,
+        Resync
     }
 
     public sealed class SocialChatChange
@@ -88,6 +89,11 @@ namespace Fort.ind_UWP
         internal static SocialChatChange ForDraft(string key)
         {
             return new SocialChatChange { Kind = SocialChatChangeKind.Draft, Key = key };
+        }
+
+        internal static SocialChatChange ForResync()
+        {
+            return new SocialChatChange { Kind = SocialChatChangeKind.Resync };
         }
     }
 
@@ -255,13 +261,21 @@ namespace Fort.ind_UWP
             RefreshUnreadInBackground();
         }
 
+        public static void OnLiveReconnected()
+        {
+            if (!LabsService.ChatEnabled) return;
+
+            Raise(SocialChatChange.ForResync());
+            RefreshUnreadInBackground();
+        }
+
         public static async void RefreshUnreadInBackground()
         {
             try
             {
-                await FetchHistoryAsync(false, CancellationToken.None);
-                await FetchHistoryAsync(true, CancellationToken.None);
-                await FetchInvitationsAsync(CancellationToken.None);
+                await Task.WhenAll(FetchHistoryAsync(false, CancellationToken.None),
+                                   FetchHistoryAsync(true, CancellationToken.None),
+                                   FetchInvitationsAsync(CancellationToken.None));
             }
             catch (Exception ex)
             {
@@ -321,11 +335,13 @@ namespace Fort.ind_UWP
             if (!CanRead(out account)) return SocialApiResult<IReadOnlyList<SocialChatRoom>>.Failed(SocialApiStatus.PermissionDenied);
 
             var token = await MisskeyAuthService.TryGetTokenAsync();
-            var owned = await SocialApiService.GetOwnedChatRoomsAsync(token, cancellationToken);
+            var ownedTask = SocialApiService.GetOwnedChatRoomsAsync(token, cancellationToken);
+            var joinedTask = SocialApiService.GetJoinedChatRoomsAsync(token, cancellationToken);
+            var owned = await ownedTask;
             ObserveRead(owned);
             if (owned.Status != SocialApiStatus.Ok) return owned;
 
-            var joined = await SocialApiService.GetJoinedChatRoomsAsync(token, cancellationToken);
+            var joined = await joinedTask;
             ObserveRead(joined);
             if (joined.Status != SocialApiStatus.Ok) return SocialApiResult<IReadOnlyList<SocialChatRoom>>.Failed(joined.Status, joined.ErrorCode);
             if (!SocialContentService.IsCurrentAccount(account)) return SocialApiResult<IReadOnlyList<SocialChatRoom>>.Failed(SocialApiStatus.Failed);

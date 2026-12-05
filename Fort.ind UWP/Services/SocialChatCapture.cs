@@ -83,6 +83,8 @@ namespace Fort.ind_UWP
 
         private static bool s_initialized;
 
+        private static bool s_wasConnected;
+
         private static string s_accountId;
 
         private static TimeSpan s_reconnectDelay = MinimumReconnectDelay;
@@ -279,6 +281,7 @@ namespace Fort.ind_UWP
                 lock (s_lock)
                 {
                     if (generation != s_lingerGeneration || s_watchers > 0) return;
+                    s_wasConnected = false;
                 }
 
                 StopStream();
@@ -345,11 +348,14 @@ namespace Fort.ind_UWP
                 if (!await stream.ConnectAsync(token, CancellationToken.None)) return;
 
                 List<string> others;
+                bool resumed;
                 string mainId = Guid.NewGuid().ToString("N");
                 lock (s_lock)
                 {
                     if (!ReferenceEquals(s_stream, stream)) return;
 
+                    resumed = s_wasConnected;
+                    s_wasConnected = true;
                     s_connected = true;
                     s_reconnectDelay = MinimumReconnectDelay;
                     s_mainChannelId = mainId;
@@ -367,6 +373,8 @@ namespace Fort.ind_UWP
                 {
                     JoinConversation(stream, other);
                 }
+
+                if (resumed) SocialChatService.OnLiveReconnected();
             }
             catch (Exception ex)
             {
@@ -435,6 +443,7 @@ namespace Fort.ind_UWP
                     if (string.Equals(account, s_accountId, StringComparison.Ordinal)) return;
 
                     s_accountId = account;
+                    s_wasConnected = false;
                     wanted = s_watchers > 0;
                 }
 

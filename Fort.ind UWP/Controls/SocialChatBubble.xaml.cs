@@ -57,6 +57,8 @@ namespace Fort.ind_UWP
 
         private TextBlock _fileName;
 
+        private Uri _avatarUri;
+
         public SocialChatBubble()
         {
             this.InitializeComponent();
@@ -184,7 +186,7 @@ namespace Fort.ind_UWP
             {
                 var name = SocialNoteItem.DisplayNameOf(item.Sender);
                 AvatarPicture.DisplayName = name ?? "";
-                AvatarPicture.ProfilePicture = AvatarFor(item.Sender);
+                ShowAvatar(item.Sender);
                 AutomationProperties.SetName(AvatarButton, LocalizedStrings.Format("SocialMenuViewUserFormat", item.Sender.Handle));
                 ToolTipService.SetToolTip(AvatarButton, MfmText.PlainName(name));
             }
@@ -454,9 +456,17 @@ namespace Fort.ind_UWP
             return _fileButton;
         }
 
-        private static ImageSource AvatarFor(SocialUser user)
+        private void ShowAvatar(SocialUser user)
         {
             var uri = WebLauncher.TryCreateFetchUri(user == null ? null : user.AvatarUrl);
+            if (uri != null && AvatarPicture.ProfilePicture != null && uri.Equals(_avatarUri)) return;
+
+            _avatarUri = uri;
+            AvatarPicture.ProfilePicture = AvatarFor(uri);
+        }
+
+        private static ImageSource AvatarFor(Uri uri)
+        {
             if (uri == null) return null;
 
             BitmapImage bitmap = new BitmapImage();

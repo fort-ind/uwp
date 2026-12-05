@@ -44,6 +44,8 @@ namespace Fort.ind_UWP
 
         private bool _revealed;
 
+        private DateTime? _localDay;
+
         private readonly DateTimeOffset _queuedAt = DateTimeOffset.Now;
 
         private SocialChatMessageItem(SocialChatMessage message, bool isMine, SocialUser sender, string pendingText,
@@ -145,6 +147,15 @@ namespace Fort.ind_UWP
         public DateTimeOffset CreatedAt
         {
             get { return _message == null ? _queuedAt : _message.CreatedAt; }
+        }
+
+        public DateTime LocalDay
+        {
+            get
+            {
+                if (!_localDay.HasValue) _localDay = CreatedAt.ToLocalTime().Date;
+                return _localDay.GetValueOrDefault();
+            }
         }
 
         public bool IsMine { get; private set; }
@@ -278,6 +289,7 @@ namespace Fort.ind_UWP
         internal void MarkSent(SocialChatMessage message)
         {
             _message = message;
+            _localDay = null;
             _state = SocialChatSendState.Sent;
             _failureText = null;
             Segments = MfmText.Parse(message.Text, null, LocalEmojis, null);
@@ -307,6 +319,7 @@ namespace Fort.ind_UWP
             if (message == null) return;
 
             _message = message;
+            _localDay = null;
             OnPropertyChanged("Message");
             OnPropertyChanged("AutomationName");
         }

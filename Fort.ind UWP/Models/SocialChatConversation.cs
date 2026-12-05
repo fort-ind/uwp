@@ -196,6 +196,15 @@ namespace Fort.ind_UWP
             }
         }
 
+        public bool SameLastMessage(SocialChatConversation other)
+        {
+            if (other == null) return false;
+
+            var mine = _last == null ? null : _last.Id;
+            var theirs = other._last == null ? null : other._last.Id;
+            return string.Equals(mine, theirs, StringComparison.Ordinal);
+        }
+
         public bool Apply(SocialChatMessage message, bool isUnread)
         {
             if (message == null) return false;
