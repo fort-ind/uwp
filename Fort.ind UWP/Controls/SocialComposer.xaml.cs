@@ -10,7 +10,6 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -84,6 +83,8 @@ namespace Fort.ind_UWP
 
         private int _recipientsLoading;
 
+        private readonly EventHookups _handlers = new EventHookups();
+
         public SocialComposer()
         {
             this.InitializeComponent();
@@ -99,6 +100,8 @@ namespace Fort.ind_UWP
             AddHandler(DropEvent, new DragEventHandler(Composer_Drop), true);
 
             Suggestions.Accepted += Suggestions_Accepted;
+
+            AddAudioPreview(_handlers);
 
             Loaded += SocialComposer_Loaded;
             Unloaded += SocialComposer_Unloaded;
@@ -144,7 +147,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                AttachAudioPreview();
+                _handlers.Attach();
                 ShowAvatar();
             }
             catch (Exception ex)
@@ -155,7 +158,7 @@ namespace Fort.ind_UWP
 
         private void SocialComposer_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachAudioPreview();
+            _handlers.Detach();
         }
 
         private void ShowAvatar()
@@ -167,12 +170,7 @@ namespace Fort.ind_UWP
             var uri = WebLauncher.TryCreateFetchUri(user.AvatarUrl);
             if (uri == null || AvatarPicture.ProfilePicture != null) return;
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelWidth = AvatarDecodeSize;
-            bitmap.DecodePixelHeight = AvatarDecodeSize;
-            RemoteImage.SetUri(bitmap, uri);
-            AvatarPicture.ProfilePicture = bitmap;
+            AvatarPicture.ProfilePicture = RemoteImage.Load(uri, AvatarDecodeSize, AvatarDecodeSize);
         }
 
         private void AddPostAccelerator(UIElement element)

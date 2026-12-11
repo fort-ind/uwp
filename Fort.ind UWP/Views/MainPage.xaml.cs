@@ -16,19 +16,7 @@ namespace Fort.ind_UWP
 
         private readonly Debouncer _searchDebounce = new Debouncer();
 
-        private bool _authHandlerAttached = false;
-
-        private bool _themeHandlerAttached = false;
-
-        private bool _appearanceHandlerAttached = false;
-
-        private bool _titleBarHandlersAttached = false;
-
-        private bool _highContrastHandlerAttached = false;
-
-        private bool _systemBackHandlerAttached = false;
-
-        private bool _mouseBackHandlerAttached = false;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private bool _navViewInitialized = false;
 
@@ -49,6 +37,7 @@ namespace Fort.ind_UWP
             UpdateChatNavItem();
             AttachOpenInNewWindowMenus();
             NavSearchInk.TextWritten += NavSearchInk_TextWritten;
+            AddHandlers();
 
             var ignored = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Low,
                                               () => LoadSitemapItems());
@@ -63,63 +52,76 @@ namespace Fort.ind_UWP
             Loaded += MainPage_Loaded;
         }
 
+        private void AddHandlers()
+        {
+            AddAudioHandler(_handlers);
+
+            _handlers.Add(() => ProfileService.AuthStateChanged += OnAuthStateChanged,
+                          () => ProfileService.AuthStateChanged -= OnAuthStateChanged)
+                     .Add(() => ActualThemeChanged += OnActualThemeChanged,
+                          () => ActualThemeChanged -= OnActualThemeChanged)
+                     .Add(() => AppearanceService.Changed += OnAppearanceChanged,
+                          () => AppearanceService.Changed -= OnAppearanceChanged)
+                     .Add(() =>
+                          {
+                              var coreTitleBar = CoreApplication.GetCurrentView().TitleBar;
+                              coreTitleBar.LayoutMetricsChanged += OnTitleBarLayoutMetricsChanged;
+                              coreTitleBar.IsVisibleChanged += OnTitleBarIsVisibleChanged;
+                          },
+                          () =>
+                          {
+                              try
+                              {
+                                  var coreTitleBar = CoreApplication.GetCurrentView().TitleBar;
+                                  coreTitleBar.LayoutMetricsChanged -= OnTitleBarLayoutMetricsChanged;
+                                  coreTitleBar.IsVisibleChanged -= OnTitleBarIsVisibleChanged;
+                              }
+                              catch (Exception ex)
+                              {
+                                  AppLog.Error("MainPage: Failed to remove title bar handlers", ex);
+                              }
+                          },
+                          () => ApplyTitleBarLayoutMetrics(CoreApplication.GetCurrentView().TitleBar))
+                     .Add(() => s_accessibilitySettings.HighContrastChanged += OnHighContrastChanged,
+                          () => s_accessibilitySettings.HighContrastChanged -= OnHighContrastChanged,
+                          UpdateTitleBarColors)
+                     .Add(() => SystemNavigationManager.GetForCurrentView().BackRequested += OnSystemBackRequested,
+                          () =>
+                          {
+                              try
+                              {
+                                  SystemNavigationManager.GetForCurrentView().BackRequested -= OnSystemBackRequested;
+                              }
+                              catch (Exception ex)
+                              {
+                                  AppLog.Error("MainPage: Failed to remove system back handler", ex);
+                              }
+                          })
+                     .Add(() => Window.Current.CoreWindow.PointerPressed += OnCoreWindowPointerPressed,
+                          () =>
+                          {
+                              try
+                              {
+                                  Window.Current.CoreWindow.PointerPressed -= OnCoreWindowPointerPressed;
+                              }
+                              catch (Exception ex)
+                              {
+                                  AppLog.Error("MainPage: Failed to remove mouse back handler", ex);
+                              }
+                          });
+
+            AddSignInAgainHandlers(_handlers);
+            AddScheduledHandler(_handlers);
+            AddMemoryHandler(_handlers);
+            AddChatHandlers(_handlers);
+        }
+
         private void MainPage_Loaded(object sender, RoutedEventArgs e)
         {
-            AttachAudioHandler();
+            _handlers.Attach();
 
-            if (!_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged += OnAuthStateChanged;
-                _authHandlerAttached = true;
-            }
-
-            if (!_themeHandlerAttached)
-            {
-                ActualThemeChanged += OnActualThemeChanged;
-                _themeHandlerAttached = true;
-            }
-
-            if (!_appearanceHandlerAttached)
-            {
-                AppearanceService.Changed += OnAppearanceChanged;
-                _appearanceHandlerAttached = true;
-            }
-
-            if (!_titleBarHandlersAttached)
-            {
-                var coreTitleBar = CoreApplication.GetCurrentView().TitleBar;
-                coreTitleBar.LayoutMetricsChanged += OnTitleBarLayoutMetricsChanged;
-                coreTitleBar.IsVisibleChanged += OnTitleBarIsVisibleChanged;
-                _titleBarHandlersAttached = true;
-
-                ApplyTitleBarLayoutMetrics(coreTitleBar);
-            }
-
-            if (!_highContrastHandlerAttached)
-            {
-                s_accessibilitySettings.HighContrastChanged += OnHighContrastChanged;
-                _highContrastHandlerAttached = true;
-
-                UpdateTitleBarColors();
-            }
-
-            if (!_systemBackHandlerAttached)
-            {
-                SystemNavigationManager.GetForCurrentView().BackRequested += OnSystemBackRequested;
-                _systemBackHandlerAttached = true;
-            }
-
-            if (!_mouseBackHandlerAttached)
-            {
-                Window.Current.CoreWindow.PointerPressed += OnCoreWindowPointerPressed;
-                _mouseBackHandlerAttached = true;
-            }
-
-            AttachSignInAgainHandler();
-            AttachScheduledHandler();
-            AttachMemoryHandler();
-            AttachChatHandlers();
-
+            UpdateSignInAgainInfoBar();
+            UpdateChatNavItem();
             UpdateProfileNavItem();
         }
 
@@ -155,77 +157,7 @@ namespace Fort.ind_UWP
 
         private void MainPage_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachAudioHandler();
-
-            if (_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged -= OnAuthStateChanged;
-                _authHandlerAttached = false;
-            }
-
-            if (_themeHandlerAttached)
-            {
-                ActualThemeChanged -= OnActualThemeChanged;
-                _themeHandlerAttached = false;
-            }
-
-            if (_appearanceHandlerAttached)
-            {
-                AppearanceService.Changed -= OnAppearanceChanged;
-                _appearanceHandlerAttached = false;
-            }
-
-            if (_titleBarHandlersAttached)
-            {
-                try
-                {
-                    var coreTitleBar = CoreApplication.GetCurrentView().TitleBar;
-                    coreTitleBar.LayoutMetricsChanged -= OnTitleBarLayoutMetricsChanged;
-                    coreTitleBar.IsVisibleChanged -= OnTitleBarIsVisibleChanged;
-                }
-                catch (Exception ex)
-                {
-                    AppLog.Error("MainPage: Failed to remove title bar handlers", ex);
-                }
-                _titleBarHandlersAttached = false;
-            }
-
-            if (_highContrastHandlerAttached)
-            {
-                s_accessibilitySettings.HighContrastChanged -= OnHighContrastChanged;
-                _highContrastHandlerAttached = false;
-            }
-
-            if (_systemBackHandlerAttached)
-            {
-                try
-                {
-                    SystemNavigationManager.GetForCurrentView().BackRequested -= OnSystemBackRequested;
-                }
-                catch (Exception ex)
-                {
-                    AppLog.Error("MainPage: Failed to remove system back handler", ex);
-                }
-                _systemBackHandlerAttached = false;
-            }
-
-            if (_mouseBackHandlerAttached)
-            {
-                try
-                {
-                    Window.Current.CoreWindow.PointerPressed -= OnCoreWindowPointerPressed;
-                }
-                catch (Exception ex)
-                {
-                    AppLog.Error("MainPage: Failed to remove mouse back handler", ex);
-                }
-                _mouseBackHandlerAttached = false;
-            }
-
-            DetachSignInAgainHandler();
-            DetachScheduledHandler();
-            DetachMemoryHandler();
-            DetachChatHandlers();
+            _handlers.Detach();
 
             _searchDebounce.Cancel();
         }

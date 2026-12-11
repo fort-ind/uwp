@@ -4,7 +4,6 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Data;
-using Windows.UI.Xaml.Media.Imaging;
 using MuxcSplitButton = Microsoft.UI.Xaml.Controls.SplitButton;
 using MuxcSplitButtonClickEventArgs = Microsoft.UI.Xaml.Controls.SplitButtonClickEventArgs;
 
@@ -64,11 +63,7 @@ namespace Fort.ind_UWP
                 if (!Equals(image, _myReactionUri))
                 {
                     _myReactionUri = image;
-                    BitmapImage bitmap = new BitmapImage();
-                    bitmap.DecodePixelType = DecodePixelType.Logical;
-                    bitmap.DecodePixelHeight = MyReactionImageSize;
-                    RemoteImage.SetUri(bitmap, image);
-                    MyReactionImage.Source = bitmap;
+                    MyReactionImage.Source = RemoteImage.Load(image, height: MyReactionImageSize);
                 }
 
                 MyReactionImage.Visibility = Visibility.Visible;

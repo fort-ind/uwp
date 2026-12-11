@@ -35,7 +35,7 @@ namespace Fort.ind_UWP
 
         private int _version;
 
-        private bool _noteHandlerAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private bool _released;
 
@@ -55,6 +55,9 @@ namespace Fort.ind_UWP
 
             _notes = new SocialFeedCollection<SocialNoteItem>(LoadMoreAsync, SocialFeedPaging.NonEmpty, true);
             NoteList.ItemsSource = _notes;
+
+            _handlers.Add(() => SocialNoteService.Changed += SocialNoteService_Changed,
+                          () => SocialNoteService.Changed -= SocialNoteService_Changed);
         }
 
         internal bool Shows(string tag)
@@ -114,7 +117,7 @@ namespace Fort.ind_UWP
             if (_released) return;
             _released = true;
 
-            DetachNoteHandler();
+            _handlers.Detach();
 
             try
             {
@@ -142,11 +145,7 @@ namespace Fort.ind_UWP
             {
                 if (_released) return;
 
-                if (!_noteHandlerAttached)
-                {
-                    SocialNoteService.Changed += SocialNoteService_Changed;
-                    _noteHandlerAttached = true;
-                }
+                _handlers.Attach();
 
                 RemoveRows(item => item.IsGone || SocialNoteItem.IsHiddenPerson(item, null));
             }
@@ -158,15 +157,7 @@ namespace Fort.ind_UWP
 
         private void Page_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachNoteHandler();
-        }
-
-        private void DetachNoteHandler()
-        {
-            if (!_noteHandlerAttached) return;
-
-            SocialNoteService.Changed -= SocialNoteService_Changed;
-            _noteHandlerAttached = false;
+            _handlers.Detach();
         }
 
         private async void SocialNoteService_Changed(object sender, SocialNoteChange change)

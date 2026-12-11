@@ -1,5 +1,4 @@
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -107,11 +106,7 @@ namespace Fort.ind_UWP
             var uri = WebLauncher.TryCreateFetchUri(url);
             if (uri == null) return null;
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelHeight = ThumbnailDecodeSize;
-            RemoteImage.SetUri(bitmap, uri);
-            return bitmap;
+            return RemoteImage.Load(uri, height: ThumbnailDecodeSize);
         }
     }
 }

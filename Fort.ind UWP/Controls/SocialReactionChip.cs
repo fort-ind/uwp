@@ -5,7 +5,6 @@ using Windows.UI.Xaml.Automation.Peers;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -91,11 +90,7 @@ namespace Fort.ind_UWP
                 if (!Equals(uri, _imageUri))
                 {
                     _imageUri = uri;
-                    BitmapImage bitmap = new BitmapImage();
-                    bitmap.DecodePixelType = DecodePixelType.Logical;
-                    bitmap.DecodePixelHeight = (int)ImageSize;
-                    RemoteImage.SetUri(bitmap, uri);
-                    _emojiImage.Source = bitmap;
+                    _emojiImage.Source = RemoteImage.Load(uri, height: (int)ImageSize);
                 }
 
                 _emojiImage.Visibility = Visibility.Visible;

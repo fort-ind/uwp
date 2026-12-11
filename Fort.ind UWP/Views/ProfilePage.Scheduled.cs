@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
@@ -8,49 +7,20 @@ namespace Fort.ind_UWP
 {
     public sealed partial class ProfilePage
     {
-        private bool _scheduledHandlerAttached;
-
         private int _scheduledCountVersion;
 
-        private void AttachScheduled()
+        private void AddScheduledHandler(EventHookups handlers)
         {
-            if (!_scheduledHandlerAttached)
-            {
-                SocialScheduleService.Changed += OnScheduledChanged;
-                _scheduledHandlerAttached = true;
-            }
-
-            RefreshScheduledCount();
+            handlers.Add(() => SocialScheduleService.Changed += OnScheduledChanged,
+                         () => SocialScheduleService.Changed -= OnScheduledChanged);
         }
 
-        private void DetachScheduled()
+        private void OnScheduledChanged(object sender, EventArgs e)
         {
-            if (!_scheduledHandlerAttached) return;
-
-            SocialScheduleService.Changed -= OnScheduledChanged;
-            _scheduledHandlerAttached = false;
-        }
-
-        private async void OnScheduledChanged(object sender, EventArgs e)
-        {
-            try
+            Dispatcher.RunGuarded("ProfilePage: could not refresh the scheduled count", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        if (!_released) RefreshScheduledCount();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("ProfilePage: could not refresh the scheduled count", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("ProfilePage: scheduled change handler failed", ex);
-            }
+                if (!_released) RefreshScheduledCount();
+            });
         }
 
         private async void RefreshScheduledCount()

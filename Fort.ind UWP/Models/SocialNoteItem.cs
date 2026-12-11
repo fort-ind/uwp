@@ -4,7 +4,6 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -301,12 +300,7 @@ namespace Fort.ind_UWP
                 var uri = Author == null ? null : WebLauncher.TryCreateFetchUri(Author.AvatarUrl);
                 if (uri == null) return null;
 
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.DecodePixelType = DecodePixelType.Logical;
-                bitmap.DecodePixelWidth = AvatarDecodeSize;
-                bitmap.DecodePixelHeight = AvatarDecodeSize;
-                RemoteImage.SetUri(bitmap, uri);
-                _avatar = bitmap;
+                _avatar = RemoteImage.Load(uri, AvatarDecodeSize, AvatarDecodeSize);
                 return _avatar;
             }
         }

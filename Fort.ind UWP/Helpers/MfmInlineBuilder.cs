@@ -11,7 +11,6 @@ using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Data;
 using Windows.UI.Xaml.Documents;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -690,10 +689,7 @@ namespace Fort.ind_UWP
 
             private static Inline EmojiInline(MfmSegment segment, double size)
             {
-                var bitmap = new BitmapImage();
-                bitmap.DecodePixelType = DecodePixelType.Logical;
-                bitmap.DecodePixelHeight = (int)Math.Ceiling(size);
-                RemoteImage.SetUri(bitmap, segment.EmojiUri);
+                var bitmap = RemoteImage.Load(segment.EmojiUri, height: (int)Math.Ceiling(size));
 
                 var image = new Image
                 {

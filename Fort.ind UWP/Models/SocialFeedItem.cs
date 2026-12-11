@@ -2,7 +2,6 @@ using System;
 using System.Text;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -153,12 +152,7 @@ namespace Fort.ind_UWP
 
                 if (AvatarUri == null) return null;
 
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.DecodePixelType = DecodePixelType.Logical;
-                bitmap.DecodePixelWidth = AvatarDecodeSize;
-                bitmap.DecodePixelHeight = AvatarDecodeSize;
-                RemoteImage.SetUri(bitmap, AvatarUri);
-                _avatar = bitmap;
+                _avatar = RemoteImage.Load(AvatarUri, AvatarDecodeSize, AvatarDecodeSize);
                 return _avatar;
             }
         }

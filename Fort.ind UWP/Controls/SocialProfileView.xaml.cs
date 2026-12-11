@@ -64,6 +64,10 @@ namespace Fort.ind_UWP
 
             _feeds.StateChanged += Feeds_StateChanged;
             Details.FollowListRequested += Details_FollowListRequested;
+
+            AddEffectsHandlers(_effectsHandlers);
+            AddFollowHandlers(_handlers);
+            AddNoteHandler(_handlers);
         }
 
         public event EventHandler<SocialFollowList> FollowListRequested;
@@ -129,9 +133,8 @@ namespace Fort.ind_UWP
             if (_released) return;
             _released = true;
 
-            DetachEffectsSettings();
-            DetachFollowHandler();
-            DetachNoteHandler();
+            _effectsHandlers.Detach();
+            _handlers.Detach();
             _feeds.Release();
         }
 
@@ -305,12 +308,7 @@ namespace Fort.ind_UWP
             var avatarUri = user == null ? null : WebLauncher.TryCreateFetchUri(user.AvatarUrl);
             if (avatarUri != null && RemoteImage.SourceOf(AvatarPicture.ProfilePicture as BitmapImage) != avatarUri)
             {
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.DecodePixelType = DecodePixelType.Logical;
-                bitmap.DecodePixelWidth = AvatarDecodeSize;
-                bitmap.DecodePixelHeight = AvatarDecodeSize;
-                RemoteImage.SetUri(bitmap, avatarUri);
-                AvatarPicture.ProfilePicture = bitmap;
+                AvatarPicture.ProfilePicture = RemoteImage.Load(avatarUri, AvatarDecodeSize, AvatarDecodeSize);
             }
         }
 

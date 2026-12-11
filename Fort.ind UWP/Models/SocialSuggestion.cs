@@ -1,6 +1,5 @@
 using System;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -85,11 +84,7 @@ namespace Fort.ind_UWP
         {
             if (uri == null) return null;
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelHeight = ImageDecodeSize;
-            RemoteImage.SetUri(bitmap, uri);
-            return bitmap;
+            return RemoteImage.Load(uri, height: ImageDecodeSize);
         }
     }
 }

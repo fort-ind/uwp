@@ -8,7 +8,6 @@ using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Data;
 using Windows.UI.Xaml.Documents;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -806,11 +805,7 @@ namespace Fort.ind_UWP
             var thumbnail = preview.IsSensitive ? null : WebLauncher.TryCreateFetchUri(preview.ThumbnailUrl);
             if (thumbnail != null)
             {
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.DecodePixelType = DecodePixelType.Logical;
-                bitmap.DecodePixelWidth = LinkThumbnailSize;
-                RemoteImage.SetUri(bitmap, thumbnail);
-                LinkThumbImage.Source = bitmap;
+                LinkThumbImage.Source = RemoteImage.Load(thumbnail, width: LinkThumbnailSize);
                 LinkThumbHost.Visibility = Visibility.Visible;
             }
             else
@@ -871,12 +866,7 @@ namespace Fort.ind_UWP
             var uri = user == null ? null : WebLauncher.TryCreateFetchUri(user.AvatarUrl);
             if (uri == null) return null;
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelWidth = (int)QuoteAvatarSize;
-            bitmap.DecodePixelHeight = (int)QuoteAvatarSize;
-            RemoteImage.SetUri(bitmap, uri);
-            return bitmap;
+            return RemoteImage.Load(uri, (int)QuoteAvatarSize, (int)QuoteAvatarSize);
         }
 
         private async void AvatarButton_Click(object sender, RoutedEventArgs e)
@@ -1219,11 +1209,7 @@ namespace Fort.ind_UWP
                 var uri = WebLauncher.TryCreateFetchUri(url);
                 if (uri == null) return null;
 
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.DecodePixelType = DecodePixelType.Logical;
-                bitmap.DecodePixelWidth = decodeWidth;
-                RemoteImage.SetUri(bitmap, uri);
-                return bitmap;
+                return RemoteImage.Load(uri, width: decodeWidth);
             }
 
             private static string KindKey(SocialDriveFileKind kind)

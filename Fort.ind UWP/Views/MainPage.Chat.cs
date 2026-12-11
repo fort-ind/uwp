@@ -1,5 +1,4 @@
 using System;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
@@ -8,72 +7,26 @@ namespace Fort.ind_UWP
 {
     public sealed partial class MainPage : Page
     {
-        private bool _chatHandlersAttached;
-
-        private void AttachChatHandlers()
+        private void AddChatHandlers(EventHookups handlers)
         {
-            if (!_chatHandlersAttached)
-            {
-                LabsService.ChatChanged += OnChatLabChanged;
-                SocialChatService.UnreadChanged += OnChatUnreadChanged;
-                _chatHandlersAttached = true;
-            }
-
-            UpdateChatNavItem();
+            handlers.Add(() => LabsService.ChatChanged += OnChatLabChanged,
+                         () => LabsService.ChatChanged -= OnChatLabChanged)
+                    .Add(() => SocialChatService.UnreadChanged += OnChatUnreadChanged,
+                         () => SocialChatService.UnreadChanged -= OnChatUnreadChanged);
         }
 
-        private void DetachChatHandlers()
+        private void OnChatLabChanged(object sender, EventArgs e)
         {
-            if (!_chatHandlersAttached) return;
-
-            LabsService.ChatChanged -= OnChatLabChanged;
-            SocialChatService.UnreadChanged -= OnChatUnreadChanged;
-            _chatHandlersAttached = false;
+            Dispatcher.RunGuarded("MainPage: could not apply the chat lab", () =>
+            {
+                UpdateChatNavItem();
+                if (!LabsService.ChatEnabled) LeaveChat();
+            });
         }
 
-        private async void OnChatLabChanged(object sender, EventArgs e)
+        private void OnChatUnreadChanged(object sender, EventArgs e)
         {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        UpdateChatNavItem();
-                        if (!LabsService.ChatEnabled) LeaveChat();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("MainPage: could not apply the chat lab", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("MainPage: chat lab handler failed", ex);
-            }
-        }
-
-        private async void OnChatUnreadChanged(object sender, EventArgs e)
-        {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        UpdateChatNavItem();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("MainPage: could not update the chat nav item", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("MainPage: chat unread handler failed", ex);
-            }
+            Dispatcher.RunGuarded("MainPage: could not update the chat nav item", UpdateChatNavItem);
         }
 
         private void UpdateChatNavItem()

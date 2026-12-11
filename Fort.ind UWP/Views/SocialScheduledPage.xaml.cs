@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Threading;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
@@ -29,7 +28,7 @@ namespace Fort.ind_UWP
 
         private int _loadVersion;
 
-        private bool _handlersAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private bool _released;
 
@@ -38,6 +37,11 @@ namespace Fort.ind_UWP
             this.InitializeComponent();
 
             ScheduledList.ItemsSource = _items;
+
+            _handlers.Add(() => SocialScheduleService.Changed += SocialScheduleService_Changed,
+                          () => SocialScheduleService.Changed -= SocialScheduleService_Changed)
+                     .Add(() => ProfileService.AuthStateChanged += ProfileService_AuthStateChanged,
+                          () => ProfileService.AuthStateChanged -= ProfileService_AuthStateChanged);
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -76,7 +80,7 @@ namespace Fort.ind_UWP
             if (_released) return;
             _released = true;
 
-            DetachHandlers();
+            _handlers.Detach();
 
             try
             {
@@ -93,72 +97,33 @@ namespace Fort.ind_UWP
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
-            if (_released || _handlersAttached) return;
+            if (_released) return;
 
-            SocialScheduleService.Changed += SocialScheduleService_Changed;
-            ProfileService.AuthStateChanged += ProfileService_AuthStateChanged;
-            _handlersAttached = true;
+            _handlers.Attach();
         }
 
         private void Page_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachHandlers();
+            _handlers.Detach();
         }
 
-        private void DetachHandlers()
+        private void SocialScheduleService_Changed(object sender, EventArgs e)
         {
-            if (!_handlersAttached) return;
-
-            SocialScheduleService.Changed -= SocialScheduleService_Changed;
-            ProfileService.AuthStateChanged -= ProfileService_AuthStateChanged;
-            _handlersAttached = false;
+            Dispatcher.RunGuarded("SocialScheduledPage: could not refresh the list", () =>
+            {
+                if (!_released && _args != null) Load(true);
+            });
         }
 
-        private async void SocialScheduleService_Changed(object sender, EventArgs e)
+        private void ProfileService_AuthStateChanged(object sender, bool isSignedIn)
         {
-            try
+            Dispatcher.RunGuarded("SocialScheduledPage: could not leave after an account change", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        if (!_released && _args != null) Load(true);
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialScheduledPage: could not refresh the list", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialScheduledPage: change handler failed", ex);
-            }
-        }
+                if (_released || _args == null || SocialContentService.IsCurrentAccount(_args.AccountId)) return;
 
-        private async void ProfileService_AuthStateChanged(object sender, bool isSignedIn)
-        {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        if (_released || _args == null || SocialContentService.IsCurrentAccount(_args.AccountId)) return;
-
-                        if (Frame != null && Frame.CanGoBack) Frame.GoBack();
-                        else WindowManagerService.CloseCurrentWindow();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialScheduledPage: could not leave after an account change", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialScheduledPage: auth handler failed", ex);
-            }
+                if (Frame != null && Frame.CanGoBack) Frame.GoBack();
+                else WindowManagerService.CloseCurrentWindow();
+            });
         }
 
         private async void Load(bool silent)

@@ -1,30 +1,17 @@
 using System;
 using System.Linq;
 using System.Threading;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 
 namespace Fort.ind_UWP
 {
     public sealed partial class SocialPage
     {
-        private bool _requestHandlerAttached;
-
-        private void AttachFollowRequests()
+        private void AddFollowRequestHandler(EventHookups handlers)
         {
-            if (_requestHandlerAttached) return;
-
-            SocialFollowRequestService.Changed += OnFollowRequestChanged;
-            _requestHandlerAttached = true;
-            ApplyPendingRequests();
-        }
-
-        private void DetachFollowRequests()
-        {
-            if (!_requestHandlerAttached) return;
-
-            SocialFollowRequestService.Changed -= OnFollowRequestChanged;
-            _requestHandlerAttached = false;
+            handlers.Add(() => SocialFollowRequestService.Changed += OnFollowRequestChanged,
+                         () => SocialFollowRequestService.Changed -= OnFollowRequestChanged,
+                         ApplyPendingRequests);
         }
 
         private async void RefreshPendingRequests()
@@ -39,36 +26,22 @@ namespace Fort.ind_UWP
             }
         }
 
-        private async void OnFollowRequestChanged(object sender, SocialFollowRequestChangedEventArgs e)
+        private void OnFollowRequestChanged(object sender, SocialFollowRequestChangedEventArgs e)
         {
-            try
+            Dispatcher.RunGuarded("SocialPage: could not show a follow request change", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+                if (e.UserId == null)
                 {
-                    try
-                    {
-                        if (e.UserId == null)
-                        {
-                            ApplyPendingRequests();
-                            return;
-                        }
+                    ApplyPendingRequests();
+                    return;
+                }
 
-                        foreach (var item in _notifications.Where(i => i.IsFollowRequest
-                                                                       && string.Equals(i.Actor.Id, e.UserId, StringComparison.Ordinal)))
-                        {
-                            item.RequestState = e.State;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialPage: could not show a follow request change", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialPage: follow request change handler failed", ex);
-            }
+                foreach (var item in _notifications.Where(i => i.IsFollowRequest
+                                                               && string.Equals(i.Actor.Id, e.UserId, StringComparison.Ordinal)))
+                {
+                    item.RequestState = e.State;
+                }
+            });
         }
 
         private void ApplyPendingRequests()

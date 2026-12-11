@@ -1,5 +1,4 @@
 using System;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
@@ -7,29 +6,14 @@ namespace Fort.ind_UWP
 {
     public sealed partial class MainPage : Page
     {
-        private bool _signInAgainHandlerAttached = false;
-
-        private void AttachSignInAgainHandler()
+        private void AddSignInAgainHandlers(EventHookups handlers)
         {
-            if (!_signInAgainHandlerAttached)
-            {
-                SocialNotificationService.NeedsSignInAgainChanged += OnNeedsSignInAgainChanged;
-                SocialPermissions.Changed += OnNeedsSignInAgainChanged;
-                ProfileService.AuthStateChanged += OnSignInAgainAuthChanged;
-                _signInAgainHandlerAttached = true;
-            }
-
-            UpdateSignInAgainInfoBar();
-        }
-
-        private void DetachSignInAgainHandler()
-        {
-            if (!_signInAgainHandlerAttached) return;
-
-            SocialNotificationService.NeedsSignInAgainChanged -= OnNeedsSignInAgainChanged;
-            SocialPermissions.Changed -= OnNeedsSignInAgainChanged;
-            ProfileService.AuthStateChanged -= OnSignInAgainAuthChanged;
-            _signInAgainHandlerAttached = false;
+            handlers.Add(() => SocialNotificationService.NeedsSignInAgainChanged += OnNeedsSignInAgainChanged,
+                         () => SocialNotificationService.NeedsSignInAgainChanged -= OnNeedsSignInAgainChanged)
+                    .Add(() => SocialPermissions.Changed += OnNeedsSignInAgainChanged,
+                         () => SocialPermissions.Changed -= OnNeedsSignInAgainChanged)
+                    .Add(() => ProfileService.AuthStateChanged += OnSignInAgainAuthChanged,
+                         () => ProfileService.AuthStateChanged -= OnSignInAgainAuthChanged);
         }
 
         private void OnSignInAgainAuthChanged(object sender, bool isSignedIn)
@@ -37,26 +21,9 @@ namespace Fort.ind_UWP
             OnNeedsSignInAgainChanged(sender, EventArgs.Empty);
         }
 
-        private async void OnNeedsSignInAgainChanged(object sender, EventArgs e)
+        private void OnNeedsSignInAgainChanged(object sender, EventArgs e)
         {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        UpdateSignInAgainInfoBar();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("MainPage: sign-in-again banner update failed", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("MainPage: sign-in-again handler failed", ex);
-            }
+            Dispatcher.RunGuarded("MainPage: sign-in-again banner update failed", UpdateSignInAgainInfoBar);
         }
 
         private void UpdateSignInAgainInfoBar()

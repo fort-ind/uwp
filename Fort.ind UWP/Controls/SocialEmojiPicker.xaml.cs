@@ -11,7 +11,6 @@ using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Data;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -430,10 +429,7 @@ namespace Fort.ind_UWP
             var first = group.Count > 0 ? group[0].Entry : null;
             if (first == null || first.ImageUri == null) return new TextBlock { Text = group.Title };
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelHeight = StripImageSize;
-            RemoteImage.SetUri(bitmap, first.ImageUri);
+            var bitmap = RemoteImage.Load(first.ImageUri, height: StripImageSize);
             return new Image { Source = bitmap, Width = StripImageSize, Height = StripImageSize, Stretch = Stretch.Uniform };
         }
 

@@ -56,6 +56,14 @@ namespace Fort.ind_UWP
 
             var remembered = RememberedPath(_account);
             if (remembered != null) _path = new List<SocialDriveFolder>(remembered);
+
+            _handlers.Add(() =>
+                          {
+                              _audioHandler = OnAudioChanged;
+                              AudioPlayerService.Subscribe(_audioHandler);
+                          },
+                          () => AudioPlayerService.Unsubscribe(_audioHandler),
+                          () => OnAudioChanged(AudioPlayerService.Current));
         }
 
         public event EventHandler SelectionCountChanged;
@@ -76,25 +84,7 @@ namespace Fort.ind_UWP
 
         private Action<AudioPlaybackSnapshot> _audioHandler;
 
-        private bool _audioHandlerAttached;
-
-        private void AttachAudioPreview()
-        {
-            if (_audioHandlerAttached) return;
-
-            _audioHandler = OnAudioChanged;
-            AudioPlayerService.Subscribe(_audioHandler);
-            _audioHandlerAttached = true;
-            OnAudioChanged(AudioPlayerService.Current);
-        }
-
-        private void DetachAudioPreview()
-        {
-            if (!_audioHandlerAttached) return;
-
-            AudioPlayerService.Unsubscribe(_audioHandler);
-            _audioHandlerAttached = false;
-        }
+        private readonly EventHookups _handlers = new EventHookups();
 
         private void OnAudioChanged(AudioPlaybackSnapshot snapshot)
         {
@@ -112,7 +102,7 @@ namespace Fort.ind_UWP
 
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
-            AttachAudioPreview();
+            _handlers.Attach();
 
             if (_started) return;
 
@@ -372,7 +362,7 @@ namespace Fort.ind_UWP
 
         private void UserControl_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachAudioPreview();
+            _handlers.Detach();
             CancelLoad();
         }
     }

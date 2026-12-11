@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
@@ -24,47 +23,15 @@ namespace Fort.ind_UWP
 
         private bool _loadingFilters;
 
-        private bool _filtersAttached;
-
-        private void AttachFilters()
+        private void AddFilterHandler(EventHookups handlers)
         {
-            if (!_filtersAttached)
-            {
-                ProfileService.AuthStateChanged += OnFilterAuthStateChanged;
-                _filtersAttached = true;
-            }
-
-            LoadFilters();
+            handlers.Add(() => ProfileService.AuthStateChanged += OnFilterAuthStateChanged,
+                         () => ProfileService.AuthStateChanged -= OnFilterAuthStateChanged);
         }
 
-        private void DetachFilters()
+        private void OnFilterAuthStateChanged(object sender, bool isLoggedIn)
         {
-            if (!_filtersAttached) return;
-
-            ProfileService.AuthStateChanged -= OnFilterAuthStateChanged;
-            _filtersAttached = false;
-        }
-
-        private async void OnFilterAuthStateChanged(object sender, bool isLoggedIn)
-        {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        LoadFilters();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SettingsNotificationsPage: could not show the notification filters", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SettingsNotificationsPage: auth state change handler failed", ex);
-            }
+            Dispatcher.RunGuarded("SettingsNotificationsPage: could not show the notification filters", LoadFilters);
         }
 
         private void BuildFilterRows()

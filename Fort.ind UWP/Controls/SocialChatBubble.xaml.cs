@@ -469,12 +469,7 @@ namespace Fort.ind_UWP
         {
             if (uri == null) return null;
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelWidth = 32;
-            bitmap.DecodePixelHeight = 32;
-            RemoteImage.SetUri(bitmap, uri);
-            return bitmap;
+            return RemoteImage.Load(uri, 32, 32);
         }
 
         private void MediaButton_Click(object sender, RoutedEventArgs e)

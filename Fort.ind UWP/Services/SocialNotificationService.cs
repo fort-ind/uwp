@@ -17,10 +17,6 @@ namespace Fort.ind_UWP
 
         private static readonly TimeSpan BackgroundBudget = TimeSpan.FromSeconds(25);
 
-        private static readonly TimeSpan MinimumReconnectDelay = TimeSpan.FromSeconds(10);
-
-        private static readonly TimeSpan MaximumReconnectDelay = TimeSpan.FromMinutes(5);
-
         private static readonly TimeSpan CountRefreshDelay = TimeSpan.FromSeconds(1);
 
         private static readonly object s_lock = new object();
@@ -35,15 +31,15 @@ namespace Fort.ind_UWP
 
         private static volatile bool s_active;
 
-        private static volatile bool s_suspended;
-
         private static volatile int s_unreadCount = -1;
 
-        private static SocialStream s_stream;
-
-        private static int s_streamGeneration;
-
-        private static TimeSpan s_reconnectDelay = MinimumReconnectDelay;
+        private static readonly SocialStreamKeeper s_stream =
+            new SocialStreamKeeper(s_lock, "SocialNotificationService", SocialStream.MainChannel, () => s_active, TimeSpan.Zero)
+            {
+                Attach = stream => stream.MessageReceived += OnStreamMessage,
+                Detach = stream => stream.MessageReceived -= OnStreamMessage,
+                Connected = (stream, reconnected) => CatchUpAfterConnect
+            };
 
         private static volatile bool s_needsSignInAgain;
 
@@ -146,10 +142,7 @@ namespace Fort.ind_UWP
                     await ApplyBackgroundCheckAsync();
                     await SocialToastActions.EnsureRegisteredAsync();
 
-                    if (!s_suspended)
-                    {
-                        StartStream();
-                    }
+                    s_stream.Start();
 
                     await ProbeNotificationsPermissionAsync();
                     await RefreshUnreadCountAsync(CancellationToken.None);
@@ -209,7 +202,7 @@ namespace Fort.ind_UWP
 
         private static void LeaveAccount(bool clearState)
         {
-            StopStream();
+            s_stream.Stop();
             SetNeedsSignInAgain(false);
             SocialTileService.Withdraw();
 
@@ -221,17 +214,12 @@ namespace Fort.ind_UWP
 
         public static void OnSuspending()
         {
-            s_suspended = true;
-            StopStream();
+            s_stream.Suspend();
         }
 
         public static void OnResuming()
         {
-            s_suspended = false;
-            if (s_active)
-            {
-                StartStream();
-            }
+            s_stream.Resume();
         }
 
         public static void ReapplyBadge()
@@ -969,113 +957,15 @@ namespace Fort.ind_UWP
 
         #region Live stream
 
-        private static void StartStream()
-        {
-            int generation;
-            lock (s_lock)
-            {
-                if (s_stream != null) return;
-                generation = ++s_streamGeneration;
-            }
-
-            ConnectStream(generation);
-        }
-
-        private static void StopStream()
-        {
-            SocialStream stream;
-            lock (s_lock)
-            {
-                stream = s_stream;
-                s_stream = null;
-                s_streamGeneration++;
-                s_reconnectDelay = MinimumReconnectDelay;
-            }
-
-            stream?.Dispose();
-        }
-
-        private static async void ConnectStream(int generation)
+        private static async void CatchUpAfterConnect()
         {
             try
             {
-                var token = await MisskeyAuthService.TryGetTokenAsync();
-                if (string.IsNullOrEmpty(token)) return;
-
-                var stream = new SocialStream();
-                lock (s_lock)
-                {
-                    if (generation != s_streamGeneration || s_stream != null || !s_active || s_suspended)
-                    {
-                        return;
-                    }
-                    s_stream = stream;
-                }
-
-                stream.MessageReceived += OnStreamMessage;
-                stream.Closed += OnStreamClosed;
-
-                if (!await stream.ConnectAsync(token, CancellationToken.None)) return;
-
-                lock (s_lock)
-                {
-                    s_reconnectDelay = MinimumReconnectDelay;
-                }
-
                 await RunCheckAsync(CancellationToken.None);
             }
             catch (Exception ex)
             {
                 AppLog.Error("SocialNotificationService: stream connect failed", ex);
-            }
-        }
-
-        private static void OnStreamClosed(object sender, EventArgs e)
-        {
-            var stream = sender as SocialStream;
-            if (stream == null) return;
-
-            stream.MessageReceived -= OnStreamMessage;
-            stream.Closed -= OnStreamClosed;
-
-            int generation;
-            TimeSpan delay;
-            lock (s_lock)
-            {
-                if (s_stream != stream) return;
-                s_stream = null;
-                generation = s_streamGeneration;
-
-                delay = s_reconnectDelay;
-                var doubled = TimeSpan.FromTicks(s_reconnectDelay.Ticks * 2);
-                s_reconnectDelay = doubled > MaximumReconnectDelay ? MaximumReconnectDelay : doubled;
-            }
-
-            if (stream.Unauthorized)
-            {
-                AppLog.Warning("SocialNotificationService: the stream refused the token; not reconnecting");
-                return;
-            }
-
-            ReconnectAfter(delay, generation);
-        }
-
-        private static async void ReconnectAfter(TimeSpan delay, int generation)
-        {
-            try
-            {
-                await Task.Delay(delay);
-
-                lock (s_lock)
-                {
-                    if (generation != s_streamGeneration || s_stream != null) return;
-                }
-
-                ConnectStream(generation);
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialNotificationService: reconnect failed", ex);
             }
         }
 

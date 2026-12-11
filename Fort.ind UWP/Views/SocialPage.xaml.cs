@@ -78,13 +78,7 @@ namespace Fort.ind_UWP
 
         private bool _loadedBefore;
 
-        private bool _authHandlerAttached;
-
-        private bool _arrivalHandlerAttached;
-
-        private bool _activationHandlerAttached;
-
-        private bool _noteHandlerAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private int _seenPostsVersion = SocialNoteService.PostsVersion;
 
@@ -129,8 +123,33 @@ namespace Fort.ind_UWP
             ApplyCollectionKind(LastCollectionKind);
             _tabsReady = true;
 
+            AddHandlers();
             Loaded += SocialPage_Loaded;
             Unloaded += SocialPage_Unloaded;
+        }
+
+        private void AddHandlers()
+        {
+            _handlers.Add(() => ProfileService.AuthStateChanged += OnAuthStateChanged,
+                          () => ProfileService.AuthStateChanged -= OnAuthStateChanged)
+                     .Add(() => SocialNotificationService.NotificationArrived += OnNotificationArrived,
+                          () => SocialNotificationService.NotificationArrived -= OnNotificationArrived)
+                     .Add(() => Window.Current.Activated += OnWindowActivated,
+                          () =>
+                          {
+                              try
+                              {
+                                  Window.Current.Activated -= OnWindowActivated;
+                              }
+                              catch (Exception ex)
+                              {
+                                  AppLog.Error("SocialPage: could not remove the activation handler", ex);
+                              }
+                          })
+                     .Add(() => SocialNoteService.Changed += OnNoteChanged,
+                          () => SocialNoteService.Changed -= OnNoteChanged);
+
+            AddFollowRequestHandler(_handlers);
         }
 
         internal void ShowNotifications()
@@ -181,31 +200,7 @@ namespace Fort.ind_UWP
             _keepListsOnUnload = false;
             PlaceHeaderActions(ReferenceEquals(WindowWidthStates.CurrentState, NarrowState));
 
-            if (!_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged += OnAuthStateChanged;
-                _authHandlerAttached = true;
-            }
-
-            if (!_arrivalHandlerAttached)
-            {
-                SocialNotificationService.NotificationArrived += OnNotificationArrived;
-                _arrivalHandlerAttached = true;
-            }
-
-            if (!_activationHandlerAttached)
-            {
-                Window.Current.Activated += OnWindowActivated;
-                _activationHandlerAttached = true;
-            }
-
-            if (!_noteHandlerAttached)
-            {
-                SocialNoteService.Changed += OnNoteChanged;
-                _noteHandlerAttached = true;
-            }
-
-            AttachFollowRequests();
+            _handlers.Attach();
 
             RefreshGate();
             LoadAnnouncements(false);
@@ -263,38 +258,7 @@ namespace Fort.ind_UWP
 
         public void Release()
         {
-            DetachFollowRequests();
-
-            if (_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged -= OnAuthStateChanged;
-                _authHandlerAttached = false;
-            }
-
-            if (_arrivalHandlerAttached)
-            {
-                SocialNotificationService.NotificationArrived -= OnNotificationArrived;
-                _arrivalHandlerAttached = false;
-            }
-
-            if (_activationHandlerAttached)
-            {
-                try
-                {
-                    Window.Current.Activated -= OnWindowActivated;
-                }
-                catch (Exception ex)
-                {
-                    AppLog.Error("SocialPage: could not remove the activation handler", ex);
-                }
-                _activationHandlerAttached = false;
-            }
-
-            if (_noteHandlerAttached)
-            {
-                SocialNoteService.Changed -= OnNoteChanged;
-                _noteHandlerAttached = false;
-            }
+            _handlers.Detach();
         }
 
         private async void OnNoteChanged(object sender, SocialNoteChange change)
@@ -852,49 +816,18 @@ namespace Fort.ind_UWP
             }
         }
 
-        private async void OnAuthStateChanged(object sender, bool isSignedIn)
+        private void OnAuthStateChanged(object sender, bool isSignedIn)
         {
-            try
+            Dispatcher.RunGuarded("SocialPage: gate refresh failed", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        RefreshGate();
-                        LoadAnnouncements(false);
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialPage: gate refresh failed", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialPage: auth state handler failed", ex);
-            }
+                RefreshGate();
+                LoadAnnouncements(false);
+            });
         }
 
-        private async void OnNotificationArrived(object sender, SocialNotification notification)
+        private void OnNotificationArrived(object sender, SocialNotification notification)
         {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        PrependLiveNotification(notification);
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialPage: live notification failed", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialPage: notification handler failed", ex);
-            }
+            Dispatcher.RunGuarded("SocialPage: live notification failed", () => PrependLiveNotification(notification));
         }
 
         private void PrependLiveNotification(SocialNotification notification)

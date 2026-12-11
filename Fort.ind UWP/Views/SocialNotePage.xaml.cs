@@ -59,7 +59,7 @@ namespace Fort.ind_UWP
 
         private int _noteVersion;
 
-        private bool _noteHandlerAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private bool _replyBoxReady;
 
@@ -79,6 +79,9 @@ namespace Fort.ind_UWP
             NoteList.ItemsSource = _replies;
 
             SocialNoteShortcutsBehavior.Add(FocusedHost, FocusedHost);
+
+            _handlers.Add(() => SocialNoteService.Changed += SocialNoteService_Changed,
+                          () => SocialNoteService.Changed -= SocialNoteService_Changed);
         }
 
         internal bool Shows(string noteId)
@@ -249,7 +252,7 @@ namespace Fort.ind_UWP
             if (_released) return;
             _released = true;
 
-            DetachNoteHandler();
+            _handlers.Detach();
             WatchFocused(false);
 
             try
@@ -303,10 +306,9 @@ namespace Fort.ind_UWP
         {
             try
             {
-                if (_released || _noteHandlerAttached) return;
+                if (_released) return;
 
-                SocialNoteService.Changed += SocialNoteService_Changed;
-                _noteHandlerAttached = true;
+                _handlers.Attach();
             }
             catch (Exception ex)
             {
@@ -316,15 +318,7 @@ namespace Fort.ind_UWP
 
         private void Page_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachNoteHandler();
-        }
-
-        private void DetachNoteHandler()
-        {
-            if (!_noteHandlerAttached) return;
-
-            SocialNoteService.Changed -= SocialNoteService_Changed;
-            _noteHandlerAttached = false;
+            _handlers.Detach();
         }
 
         private async void LeaveSoon()
@@ -1101,39 +1095,25 @@ namespace Fort.ind_UWP
             }
         }
 
-        private async void SocialNoteService_Changed(object sender, SocialNoteChange change)
+        private void SocialNoteService_Changed(object sender, SocialNoteChange change)
         {
-            try
+            Dispatcher.RunGuarded("SocialNotePage: could not show a note change", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        if (_released || change == null) return;
+                if (_released || change == null) return;
 
-                        if (change.Kind == SocialNoteChangeKind.Reset)
-                        {
-                            LeaveIfAccountChanged();
-                        }
-                        else if (change.Kind == SocialNoteChangeKind.Replied)
-                        {
-                            InsertReply(change.NoteId, change.ChildId, change.Note);
-                        }
-                        else if (_args != null && string.Equals(change.NoteId, _args.NoteId, StringComparison.Ordinal))
-                        {
-                            ApplyFocusedChange(change);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialNotePage: could not show a note change", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialNotePage: note change handler failed", ex);
-            }
+                if (change.Kind == SocialNoteChangeKind.Reset)
+                {
+                    LeaveIfAccountChanged();
+                }
+                else if (change.Kind == SocialNoteChangeKind.Replied)
+                {
+                    InsertReply(change.NoteId, change.ChildId, change.Note);
+                }
+                else if (_args != null && string.Equals(change.NoteId, _args.NoteId, StringComparison.Ordinal))
+                {
+                    ApplyFocusedChange(change);
+                }
+            });
         }
 
         private void ApplyFocusedChange(SocialNoteChange change)

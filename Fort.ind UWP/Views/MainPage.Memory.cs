@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
@@ -13,22 +12,10 @@ namespace Fort.ind_UWP
 
         private Page _contentPage;
 
-        private bool _memoryHandlerAttached;
-
-        private void AttachMemoryHandler()
+        private void AddMemoryHandler(EventHookups handlers)
         {
-            if (_memoryHandlerAttached) return;
-
-            MemoryService.TrimRequested += MemoryService_TrimRequested;
-            _memoryHandlerAttached = true;
-        }
-
-        private void DetachMemoryHandler()
-        {
-            if (!_memoryHandlerAttached) return;
-
-            MemoryService.TrimRequested -= MemoryService_TrimRequested;
-            _memoryHandlerAttached = false;
+            handlers.Add(() => MemoryService.TrimRequested += MemoryService_TrimRequested,
+                         () => MemoryService.TrimRequested -= MemoryService_TrimRequested);
         }
 
         private void TrackContentPage(Page current)
@@ -95,35 +82,21 @@ namespace Fort.ind_UWP
             }
         }
 
-        private async void MemoryService_TrimRequested(object sender, MemoryTrimEventArgs e)
+        private void MemoryService_TrimRequested(object sender, MemoryTrimEventArgs e)
         {
-            try
+            Dispatcher.RunGuarded("MainPage: memory trim failed", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+                UnloadAllInactivePages();
+                SocialEmojiPicker.TrimCurrentView();
+
+                if (e.IncludeCurrentPages)
                 {
-                    try
-                    {
-                        UnloadAllInactivePages();
-                        SocialEmojiPicker.TrimCurrentView();
+                    var trimmable = ContentFrame.Content as ITrimmablePage;
+                    if (trimmable != null) trimmable.Trim();
+                }
 
-                        if (e.IncludeCurrentPages)
-                        {
-                            var trimmable = ContentFrame.Content as ITrimmablePage;
-                            if (trimmable != null) trimmable.Trim();
-                        }
-
-                        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced);
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("MainPage: memory trim failed", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("MainPage: memory trim handler failed", ex);
-            }
+                GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced);
+            });
         }
     }
 }

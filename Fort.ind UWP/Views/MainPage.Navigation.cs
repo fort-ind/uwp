@@ -19,27 +19,9 @@ namespace Fort.ind_UWP
 
         private bool _confirmingLeave;
 
-        private async void OnAuthStateChanged(object sender, bool isLoggedIn)
+        private void OnAuthStateChanged(object sender, bool isLoggedIn)
         {
-            try
-            {
-                await Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal,
-                    () =>
-                    {
-                        try
-                        {
-                            UpdateProfileNavItem();
-                        }
-                        catch (Exception ex)
-                        {
-                            AppLog.Error("MainPage: UpdateProfileNavItem failed", ex);
-                        }
-                    });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("MainPage: Auth state change handler failed", ex);
-            }
+            Dispatcher.RunGuarded("MainPage: UpdateProfileNavItem failed", UpdateProfileNavItem);
         }
 
         private void UpdateProfileNavItem()

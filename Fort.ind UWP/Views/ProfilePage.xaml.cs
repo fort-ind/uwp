@@ -47,9 +47,7 @@ namespace Fort.ind_UWP
 
         private readonly SocialProfileFeeds _feeds = new SocialProfileFeeds();
 
-        private bool _authHandlerAttached = false;
-
-        private bool _noteHandlerAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private int _pinsVersion;
 
@@ -100,6 +98,13 @@ namespace Fort.ind_UWP
             _feeds.StateChanged += Feeds_StateChanged;
             Details.FollowListRequested += Details_FollowListRequested;
 
+            _handlers.Add(() => ProfileService.AuthStateChanged += OnAuthStateChanged,
+                          () => ProfileService.AuthStateChanged -= OnAuthStateChanged)
+                     .Add(() => SocialNoteService.Changed += OnNoteChanged,
+                          () => SocialNoteService.Changed -= OnNoteChanged);
+            AddFollowRequestHandler(_handlers);
+            AddScheduledHandler(_handlers);
+
             Loaded += ProfilePage_Loaded;
             Unloaded += ProfilePage_Unloaded;
         }
@@ -113,7 +118,7 @@ namespace Fort.ind_UWP
 
         private void ProfilePage_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachAuthHandler();
+            _handlers.Detach();
             AppearanceService.DetachInAppSurface(_tabBackdropBrush);
             if (!_keepListsOnUnload) Trim();
         }
@@ -123,7 +128,7 @@ namespace Fort.ind_UWP
             if (_released) return;
             _released = true;
 
-            DetachAuthHandler();
+            _handlers.Detach();
             AppearanceService.DetachInAppSurface(_tabBackdropBrush);
             _feeds.Release();
         }
@@ -133,24 +138,6 @@ namespace Fort.ind_UWP
             if (_released) return;
 
             _feeds.TrimAll();
-        }
-
-        private void DetachAuthHandler()
-        {
-            if (_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged -= OnAuthStateChanged;
-                _authHandlerAttached = false;
-            }
-
-            if (_noteHandlerAttached)
-            {
-                SocialNoteService.Changed -= OnNoteChanged;
-                _noteHandlerAttached = false;
-            }
-
-            DetachFollowRequests();
-            DetachScheduled();
         }
 
         private async void OnNoteChanged(object sender, SocialNoteChange change)
@@ -221,27 +208,9 @@ namespace Fort.ind_UWP
             }
         }
 
-        private async void OnAuthStateChanged(object sender, bool isLoggedIn)
+        private void OnAuthStateChanged(object sender, bool isLoggedIn)
         {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal,
-                    () =>
-                    {
-                        try
-                        {
-                            RefreshUI();
-                        }
-                        catch (Exception ex)
-                        {
-                            AppLog.Error("ProfilePage: RefreshUI failed", ex);
-                        }
-                    });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("ProfilePage: Auth state change handler failed", ex);
-            }
+            Dispatcher.RunGuarded("ProfilePage: RefreshUI failed", RefreshUI);
         }
 
         private void ProfilePage_Loaded(object sender, RoutedEventArgs e)
@@ -249,25 +218,16 @@ namespace Fort.ind_UWP
             _keepListsOnUnload = false;
             if (_released) return;
 
-            if (!_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged += OnAuthStateChanged;
-                _authHandlerAttached = true;
-            }
-
-            if (!_noteHandlerAttached)
-            {
-                SocialNoteService.Changed += OnNoteChanged;
-                _noteHandlerAttached = true;
-            }
+            _handlers.Attach();
 
             _tabBackdropBrush = AppearanceService.AttachInAppSurface(_tabBackdropBrush);
             TabBackdrop.Background = _tabBackdropBrush;
 
             RefreshUI();
             CatchUpNoteChanges();
-            AttachFollowRequests();
-            AttachScheduled();
+            UpdateFollowRequestsBanner();
+            RefreshPendingRequests();
+            RefreshScheduledCount();
 
             ProfileService.RefreshOnProfileVisit();
         }
@@ -461,12 +421,7 @@ namespace Fort.ind_UWP
                 return;
             }
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelWidth = AvatarDecodeSize;
-            bitmap.DecodePixelHeight = AvatarDecodeSize;
-            RemoteImage.SetUri(bitmap, avatarUri);
-            AvatarPicture.ProfilePicture = bitmap;
+            AvatarPicture.ProfilePicture = RemoteImage.Load(avatarUri, AvatarDecodeSize, AvatarDecodeSize);
         }
 
         private void PaintBanner(string bannerUrl, string blurhash)

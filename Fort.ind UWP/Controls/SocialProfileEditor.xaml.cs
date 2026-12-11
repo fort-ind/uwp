@@ -1,10 +1,8 @@
 using System;
 using System.Threading.Tasks;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -20,7 +18,7 @@ namespace Fort.ind_UWP
 
         private const int BlurhashPixelHeight = 16;
 
-        private bool _authHandlerAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private string _accountId;
 
@@ -45,6 +43,9 @@ namespace Fort.ind_UWP
             FieldRows.ItemsSource = _fieldRows;
             BirthdayPicker.MaxDate = DateTimeOffset.Now;
 
+            _handlers.Add(() => ProfileService.AuthStateChanged += OnAuthStateChanged,
+                          () => ProfileService.AuthStateChanged -= OnAuthStateChanged);
+
             Loaded += SocialProfileEditor_Loaded;
             Unloaded += SocialProfileEditor_Unloaded;
         }
@@ -56,44 +57,19 @@ namespace Fort.ind_UWP
 
         private void SocialProfileEditor_Loaded(object sender, RoutedEventArgs e)
         {
-            if (!_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged += OnAuthStateChanged;
-                _authHandlerAttached = true;
-            }
+            _handlers.Attach();
 
             ShowProfile(ProfileService.CurrentUser);
         }
 
         private void SocialProfileEditor_Unloaded(object sender, RoutedEventArgs e)
         {
-            if (_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged -= OnAuthStateChanged;
-                _authHandlerAttached = false;
-            }
+            _handlers.Detach();
         }
 
-        private async void OnAuthStateChanged(object sender, bool isLoggedIn)
+        private void OnAuthStateChanged(object sender, bool isLoggedIn)
         {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        ShowProfile(ProfileService.CurrentUser);
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialProfileEditor: could not show the profile", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialProfileEditor: auth state change handler failed", ex);
-            }
+            Dispatcher.RunGuarded("SocialProfileEditor: could not show the profile", () => ShowProfile(ProfileService.CurrentUser));
         }
 
         public void RefreshFromServer()
@@ -447,12 +423,7 @@ namespace Fort.ind_UWP
                 return;
             }
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelWidth = AvatarDecodeSize;
-            bitmap.DecodePixelHeight = AvatarDecodeSize;
-            RemoteImage.SetUri(bitmap, uri);
-            AvatarPicture.ProfilePicture = bitmap;
+            AvatarPicture.ProfilePicture = RemoteImage.Load(uri, AvatarDecodeSize, AvatarDecodeSize);
         }
 
         private void PaintBanner(string url, string blurhash)
@@ -469,10 +440,7 @@ namespace Fort.ind_UWP
                 return;
             }
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelWidth = BannerDecodeWidth;
-            RemoteImage.SetUri(bitmap, uri);
+            var bitmap = RemoteImage.Load(uri, width: BannerDecodeWidth);
             BannerImage.Fill = new ImageBrush { ImageSource = bitmap, Stretch = Stretch.UniformToFill };
         }
 

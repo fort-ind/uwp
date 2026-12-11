@@ -1,53 +1,26 @@
 ﻿using System;
 using Windows.Globalization.DateTimeFormatting;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 
 namespace Fort.ind_UWP
 {
     public sealed partial class MainPage
     {
-        private bool _scheduledHandlerAttached;
-
         private DispatcherTimer _scheduledInfoTimer;
 
-        private void AttachScheduledHandler()
+        private void AddScheduledHandler(EventHookups handlers)
         {
-            if (_scheduledHandlerAttached) return;
-
-            SocialScheduleService.Scheduled += OnNoteScheduled;
-            _scheduledHandlerAttached = true;
+            handlers.Add(() => SocialScheduleService.Scheduled += OnNoteScheduled,
+                         () =>
+                         {
+                             SocialScheduleService.Scheduled -= OnNoteScheduled;
+                             StopScheduledInfoTimer();
+                         });
         }
 
-        private void DetachScheduledHandler()
+        private void OnNoteScheduled(object sender, DateTimeOffset when)
         {
-            if (!_scheduledHandlerAttached) return;
-
-            SocialScheduleService.Scheduled -= OnNoteScheduled;
-            _scheduledHandlerAttached = false;
-            StopScheduledInfoTimer();
-        }
-
-        private async void OnNoteScheduled(object sender, DateTimeOffset when)
-        {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        ShowScheduledInfoBar(when);
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("MainPage: could not show the scheduled note banner", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("MainPage: scheduled note handler failed", ex);
-            }
+            Dispatcher.RunGuarded("MainPage: could not show the scheduled note banner", () => ShowScheduledInfoBar(when));
         }
 
         private void ShowScheduledInfoBar(DateTimeOffset when)

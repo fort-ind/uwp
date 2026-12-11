@@ -31,7 +31,7 @@ namespace Fort.ind_UWP
 
         private CancellationTokenSource _loadCts;
 
-        private bool _handlersAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private bool _twoPanes = true;
 
@@ -49,6 +49,15 @@ namespace Fort.ind_UWP
             ChatView.Left += ChatView_Left;
             _timeTimer.Interval = TimeRefreshInterval;
             _timeTimer.Tick += TimeTimer_Tick;
+
+            _handlers.Add(() => ProfileService.AuthStateChanged += OnAuthStateChanged,
+                          () => ProfileService.AuthStateChanged -= OnAuthStateChanged)
+                     .Add(() => SocialPermissions.Changed += OnPermissionsChanged,
+                          () => SocialPermissions.Changed -= OnPermissionsChanged)
+                     .Add(() => SocialChatService.Changed += OnChatChanged,
+                          () => SocialChatService.Changed -= OnChatChanged)
+                     .Add(() => SocialChatService.UnreadChanged += OnUnreadChanged,
+                          () => SocialChatService.UnreadChanged -= OnUnreadChanged);
 
             Loaded += SocialChatPage_Loaded;
             Unloaded += SocialChatPage_Unloaded;
@@ -104,7 +113,7 @@ namespace Fort.ind_UWP
 
         public void Release()
         {
-            Detach();
+            _handlers.Detach();
             CancelLoad();
             _searchDebounce.Cancel();
             ChatView.Release();
@@ -129,7 +138,7 @@ namespace Fort.ind_UWP
 
             try
             {
-                Attach();
+                _handlers.Attach();
                 _twoPanes = IsTwoPane();
                 PaintTabs();
                 UpdateInvitations();
@@ -148,35 +157,13 @@ namespace Fort.ind_UWP
 
             try
             {
-                Detach();
+                _handlers.Detach();
                 _timeTimer.Stop();
             }
             catch (Exception ex)
             {
                 AppLog.Error("SocialChatPage: could not unload", ex);
             }
-        }
-
-        private void Attach()
-        {
-            if (_handlersAttached) return;
-
-            ProfileService.AuthStateChanged += OnAuthStateChanged;
-            SocialPermissions.Changed += OnPermissionsChanged;
-            SocialChatService.Changed += OnChatChanged;
-            SocialChatService.UnreadChanged += OnUnreadChanged;
-            _handlersAttached = true;
-        }
-
-        private void Detach()
-        {
-            if (!_handlersAttached) return;
-
-            ProfileService.AuthStateChanged -= OnAuthStateChanged;
-            SocialPermissions.Changed -= OnPermissionsChanged;
-            SocialChatService.Changed -= OnChatChanged;
-            SocialChatService.UnreadChanged -= OnUnreadChanged;
-            _handlersAttached = false;
         }
 
         private bool IsTwoPane()

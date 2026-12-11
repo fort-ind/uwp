@@ -16,7 +16,7 @@ namespace Fort.ind_UWP
 
         private IReadOnlyList<SearchItem> _favoriteSource = s_noItems;
 
-        private bool _favoritesHandlerAttached = false;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private bool _favoritesItemsSourceSet = false;
 
@@ -26,6 +26,9 @@ namespace Fort.ind_UWP
         {
             this.InitializeComponent();
             NavigationCacheMode = NavigationCacheMode.Required;
+
+            _handlers.Add(() => FavoritesService.FavoritesChanged += OnFavoritesChanged,
+                          () => FavoritesService.FavoritesChanged -= OnFavoritesChanged);
 
             Loaded += HomePage_Loaded;
             Unloaded += HomePage_Unloaded;
@@ -38,11 +41,7 @@ namespace Fort.ind_UWP
 
         private void HomePage_Loaded(object sender, RoutedEventArgs e)
         {
-            if (!_favoritesHandlerAttached)
-            {
-                FavoritesService.FavoritesChanged += OnFavoritesChanged;
-                _favoritesHandlerAttached = true;
-            }
+            _handlers.Attach();
 
             if (_favoritesRequested)
             {
@@ -63,11 +62,7 @@ namespace Fort.ind_UWP
 
         public void Release()
         {
-            if (_favoritesHandlerAttached)
-            {
-                FavoritesService.FavoritesChanged -= OnFavoritesChanged;
-                _favoritesHandlerAttached = false;
-            }
+            _handlers.Detach();
         }
 
         private async void InitializeFavorites()

@@ -9,7 +9,7 @@ namespace Fort.ind_UWP
     {
         private bool _loadingSettings = true;
 
-        private bool _appearanceHandlerAttached = false;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private string _pendingRevealSection;
 
@@ -18,6 +18,9 @@ namespace Fort.ind_UWP
             this.InitializeComponent();
 
             LoadSettingsControls();
+
+            _handlers.Add(() => AppearanceService.Changed += OnAppearanceChanged,
+                          () => AppearanceService.Changed -= OnAppearanceChanged);
 
             Loaded += SettingsPersonalizationPage_Loaded;
             Unloaded += SettingsPersonalizationPage_Unloaded;
@@ -38,11 +41,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                if (!_appearanceHandlerAttached)
-                {
-                    AppearanceService.Changed += OnAppearanceChanged;
-                    _appearanceHandlerAttached = true;
-                }
+                _handlers.Attach();
 
                 RevealPendingSection();
             }
@@ -54,11 +53,7 @@ namespace Fort.ind_UWP
 
         private void SettingsPersonalizationPage_Unloaded(object sender, RoutedEventArgs e)
         {
-            if (_appearanceHandlerAttached)
-            {
-                AppearanceService.Changed -= OnAppearanceChanged;
-                _appearanceHandlerAttached = false;
-            }
+            _handlers.Detach();
 
             AppearanceService.FlushAcrylicPersist();
         }

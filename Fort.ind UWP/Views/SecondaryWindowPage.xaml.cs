@@ -28,7 +28,7 @@ namespace Fort.ind_UWP
 
         private DisplayInformation _displayInformation;
 
-        private bool _handlersAttached = false;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private bool _backButtonShown = false;
 
@@ -45,6 +45,7 @@ namespace Fort.ind_UWP
             this.InitializeComponent();
 
             AddBackAccelerators();
+            _handlers.Add(SubscribeWindow, UnsubscribeWindow);
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -59,7 +60,7 @@ namespace Fort.ind_UWP
             ApplyAppearance();
             SetupTitleBar();
             SetupKeepOnTop();
-            AttachHandlers();
+            _handlers.Attach();
 
             ShowContent();
         }
@@ -68,7 +69,7 @@ namespace Fort.ind_UWP
         {
             ReleaseContent();
             ForgetImmersivePage();
-            DetachHandlers();
+            _handlers.Detach();
 
             try
             {
@@ -407,11 +408,8 @@ namespace Fort.ind_UWP
                                       isDark);
         }
 
-        private void AttachHandlers()
+        private void SubscribeWindow()
         {
-            if (_handlersAttached) return;
-            _handlersAttached = true;
-
             try
             {
                 var coreTitleBar = CoreApplication.GetCurrentView().TitleBar;
@@ -499,11 +497,8 @@ namespace Fort.ind_UWP
             }
         }
 
-        private void DetachHandlers()
+        private void UnsubscribeWindow()
         {
-            if (!_handlersAttached) return;
-            _handlersAttached = false;
-
             try
             {
                 var coreTitleBar = CoreApplication.GetCurrentView().TitleBar;

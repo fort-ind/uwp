@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Windows.Globalization.DateTimeFormatting;
-using Windows.UI.Core;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
@@ -12,7 +11,6 @@ using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Data;
 using Windows.UI.Xaml.Documents;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -28,11 +26,14 @@ namespace Fort.ind_UWP
 
         private bool _tagsHighContrast;
 
-        private bool _highContrastAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         public SocialProfileDetails()
         {
             this.InitializeComponent();
+
+            _handlers.Add(() => _accessibilitySettings.HighContrastChanged += AccessibilitySettings_HighContrastChanged,
+                          () => _accessibilitySettings.HighContrastChanged -= AccessibilitySettings_HighContrastChanged);
         }
 
         public event EventHandler<SocialFollowList> FollowListRequested;
@@ -115,11 +116,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                if (!_highContrastAttached)
-                {
-                    _accessibilitySettings.HighContrastChanged += AccessibilitySettings_HighContrastChanged;
-                    _highContrastAttached = true;
-                }
+                _handlers.Attach();
 
                 RepaintTagsIfContrastChanged();
             }
@@ -131,32 +128,12 @@ namespace Fort.ind_UWP
 
         private void Details_Unloaded(object sender, RoutedEventArgs e)
         {
-            if (!_highContrastAttached) return;
-
-            _accessibilitySettings.HighContrastChanged -= AccessibilitySettings_HighContrastChanged;
-            _highContrastAttached = false;
+            _handlers.Detach();
         }
 
-        private async void AccessibilitySettings_HighContrastChanged(AccessibilitySettings sender, object args)
+        private void AccessibilitySettings_HighContrastChanged(AccessibilitySettings sender, object args)
         {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        RepaintTagsIfContrastChanged();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialProfileDetails: could not repaint the role tags", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialProfileDetails: high contrast handler failed", ex);
-            }
+            Dispatcher.RunGuarded("SocialProfileDetails: could not repaint the role tags", RepaintTagsIfContrastChanged);
         }
 
         private void RepaintTagsIfContrastChanged()
@@ -208,10 +185,7 @@ namespace Fort.ind_UWP
             var iconUri = WebLauncher.TryCreateFetchUri(role.IconUrl);
             if (iconUri != null)
             {
-                var bitmap = new BitmapImage();
-                bitmap.DecodePixelType = DecodePixelType.Logical;
-                bitmap.DecodePixelHeight = RoleIconSize;
-                RemoteImage.SetUri(bitmap, iconUri);
+                var bitmap = RemoteImage.Load(iconUri, height: RoleIconSize);
 
                 var icon = new Image
                 {

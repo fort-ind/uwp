@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
@@ -10,8 +9,6 @@ namespace Fort.ind_UWP
     public sealed partial class SettingsAccountPage
     {
         private bool _loadingPrivacy;
-
-        private bool _authHandlerAttached;
 
         private readonly HashSet<Control> _privacyBusy = new HashSet<Control>();
 
@@ -52,46 +49,19 @@ namespace Fort.ind_UWP
             get { return new[] { PrivacyFollowingVisibilityCombo, PrivacyFollowersVisibilityCombo, PrivacyChatScopeCombo }; }
         }
 
-        private void AttachPrivacy()
+        private void AddPrivacyHandler(EventHookups handlers)
         {
-            if (!_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged += OnAuthStateChanged;
-                _authHandlerAttached = true;
-            }
-
-            LoadPrivacy();
+            handlers.Add(() => ProfileService.AuthStateChanged += OnAuthStateChanged,
+                         () => ProfileService.AuthStateChanged -= OnAuthStateChanged);
         }
 
-        private void DetachPrivacy()
+        private void OnAuthStateChanged(object sender, bool isLoggedIn)
         {
-            if (!_authHandlerAttached) return;
-
-            ProfileService.AuthStateChanged -= OnAuthStateChanged;
-            _authHandlerAttached = false;
-        }
-
-        private async void OnAuthStateChanged(object sender, bool isLoggedIn)
-        {
-            try
+            Dispatcher.RunGuarded("SettingsAccountPage: could not show the privacy settings", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        LoadPrivacy();
-                        LoadModeration();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SettingsAccountPage: could not show the privacy settings", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SettingsAccountPage: auth state change handler failed", ex);
-            }
+                LoadPrivacy();
+                LoadModeration();
+            });
         }
 
         private void LoadPrivacy()

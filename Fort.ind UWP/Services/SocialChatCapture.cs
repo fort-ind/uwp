@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 
 namespace Fort.ind_UWP
@@ -55,10 +53,6 @@ namespace Fort.ind_UWP
 
         private const string ChatRoomChannel = "chatRoom";
 
-        private static readonly TimeSpan MinimumReconnectDelay = TimeSpan.FromSeconds(10);
-
-        private static readonly TimeSpan MaximumReconnectDelay = TimeSpan.FromMinutes(5);
-
         private static readonly object s_lock = new object();
 
         private static readonly Dictionary<string, int> s_counts = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -71,34 +65,20 @@ namespace Fort.ind_UWP
 
         private static int s_watchers;
 
-        private static SocialStream s_stream;
-
-        private static bool s_connected;
-
-        private static int s_generation;
-
-        private static int s_lingerGeneration;
-
-        private static bool s_suspended;
-
-        private static bool s_initialized;
-
-        private static bool s_wasConnected;
-
-        private static string s_accountId;
-
-        private static TimeSpan s_reconnectDelay = MinimumReconnectDelay;
+        private static readonly SocialStreamKeeper s_stream =
+            new SocialStreamKeeper(s_lock, "SocialChatCapture", null, () => s_watchers > 0,
+                                   TimeSpan.FromSeconds(AppConstants.SocialChatCaptureLingerSeconds))
+            {
+                MayConnect = () => LabsService.ChatEnabled && SocialPermissions.Has(SocialPermissions.ReadChat),
+                Attach = stream => stream.ChannelMessageReceived += OnChannelMessage,
+                Detach = stream => stream.ChannelMessageReceived -= OnChannelMessage,
+                Connected = OnConnected,
+                Dropped = ForgetChannels
+            };
 
         public static void Initialize()
         {
-            lock (s_lock)
-            {
-                if (s_initialized) return;
-                s_initialized = true;
-                s_accountId = SocialContentService.CurrentAccountId();
-            }
-
-            ProfileService.AuthStateChanged += OnAuthStateChanged;
+            s_stream.FollowAccount();
         }
 
         public static SocialChatWatch Watch()
@@ -107,48 +87,34 @@ namespace Fort.ind_UWP
             lock (s_lock)
             {
                 s_watchers++;
-                s_lingerGeneration++;
-                start = s_stream == null && !s_suspended;
+                s_stream.OnDemandChanged();
+                start = s_stream.NeedsStart;
             }
 
-            if (start) StartStream();
+            if (start) s_stream.Start();
             return new SocialChatWatch();
         }
 
         public static void OnSuspending()
         {
-            lock (s_lock)
-            {
-                s_suspended = true;
-            }
-
-            StopStream();
+            s_stream.Suspend();
         }
 
         public static void OnResuming()
         {
-            bool wanted;
-            lock (s_lock)
-            {
-                s_suspended = false;
-                wanted = s_watchers > 0;
-            }
-
-            if (wanted) StartStream();
+            s_stream.Resume();
         }
 
         internal static void Release()
         {
-            bool linger;
-            int generation = 0;
+            int idleTicket;
             lock (s_lock)
             {
                 if (s_watchers > 0) s_watchers--;
-                linger = s_watchers == 0 && s_stream != null;
-                if (linger) generation = ++s_lingerGeneration;
+                idleTicket = s_stream.OnDemandChanged();
             }
 
-            if (linger) CloseAfterLinger(generation);
+            s_stream.CloseWhenIdle(idleTicket);
         }
 
         internal static void Change(string added, string removed)
@@ -159,7 +125,7 @@ namespace Fort.ind_UWP
 
             lock (s_lock)
             {
-                stream = s_connected ? s_stream : null;
+                stream = s_stream.Live;
 
                 if (added != null)
                 {
@@ -204,7 +170,7 @@ namespace Fort.ind_UWP
             SocialStream stream;
             lock (s_lock)
             {
-                stream = s_connected ? s_stream : null;
+                stream = s_stream.Live;
                 if (stream == null || !s_counts.ContainsKey(key)) return;
             }
 
@@ -217,7 +183,7 @@ namespace Fort.ind_UWP
             string channelId;
             lock (s_lock)
             {
-                stream = s_connected ? s_stream : null;
+                stream = s_stream.Live;
                 if (stream == null || !s_channelIds.TryGetValue(key, out channelId)) return;
             }
 
@@ -272,98 +238,16 @@ namespace Fort.ind_UWP
             }
         }
 
-        private static async void CloseAfterLinger(int generation)
+        private static Action OnConnected(SocialStream stream, bool reconnected)
         {
-            try
+            string mainId = Guid.NewGuid().ToString("N");
+            s_mainChannelId = mainId;
+            s_channelIds.Clear();
+            s_channelOwners.Clear();
+            var others = new List<string>(s_counts.Keys);
+
+            return () =>
             {
-                await Task.Delay(TimeSpan.FromSeconds(AppConstants.SocialChatCaptureLingerSeconds));
-
-                lock (s_lock)
-                {
-                    if (generation != s_lingerGeneration || s_watchers > 0) return;
-                    s_wasConnected = false;
-                }
-
-                StopStream();
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialChatCapture: could not close the idle stream", ex);
-            }
-        }
-
-        private static void StartStream()
-        {
-            int generation;
-            lock (s_lock)
-            {
-                if (s_stream != null || s_suspended || s_watchers == 0) return;
-                generation = ++s_generation;
-            }
-
-            Connect(generation);
-        }
-
-        private static void StopStream()
-        {
-            SocialStream stream;
-            lock (s_lock)
-            {
-                stream = s_stream;
-                s_stream = null;
-                s_connected = false;
-                s_generation++;
-                s_reconnectDelay = MinimumReconnectDelay;
-                s_channelIds.Clear();
-                s_channelOwners.Clear();
-                s_mainChannelId = null;
-            }
-
-            if (stream == null) return;
-
-            stream.ChannelMessageReceived -= OnChannelMessage;
-            stream.Closed -= OnStreamClosed;
-            stream.Dispose();
-        }
-
-        private static async void Connect(int generation)
-        {
-            try
-            {
-                if (!LabsService.ChatEnabled || !SocialPermissions.Has(SocialPermissions.ReadChat)) return;
-
-                var token = await MisskeyAuthService.TryGetTokenAsync();
-                if (string.IsNullOrEmpty(token)) return;
-
-                var stream = new SocialStream(null);
-                lock (s_lock)
-                {
-                    if (generation != s_generation || s_stream != null || s_suspended || s_watchers == 0) return;
-                    s_stream = stream;
-                }
-
-                stream.ChannelMessageReceived += OnChannelMessage;
-                stream.Closed += OnStreamClosed;
-
-                if (!await stream.ConnectAsync(token, CancellationToken.None)) return;
-
-                List<string> others;
-                bool resumed;
-                string mainId = Guid.NewGuid().ToString("N");
-                lock (s_lock)
-                {
-                    if (!ReferenceEquals(s_stream, stream)) return;
-
-                    resumed = s_wasConnected;
-                    s_wasConnected = true;
-                    s_connected = true;
-                    s_reconnectDelay = MinimumReconnectDelay;
-                    s_mainChannelId = mainId;
-                    s_channelIds.Clear();
-                    s_channelOwners.Clear();
-                    others = new List<string>(s_counts.Keys);
-                }
-
                 JObject main = new JObject();
                 main.Add("channel", new JValue(MainChannel));
                 main.Add("id", new JValue(mainId));
@@ -374,86 +258,15 @@ namespace Fort.ind_UWP
                     JoinConversation(stream, other);
                 }
 
-                if (resumed) SocialChatService.OnLiveReconnected();
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialChatCapture: connect failed", ex);
-            }
+                if (reconnected) SocialChatService.OnLiveReconnected();
+            };
         }
 
-        private static void OnStreamClosed(object sender, EventArgs e)
+        private static void ForgetChannels()
         {
-            var stream = sender as SocialStream;
-            if (stream == null) return;
-
-            stream.ChannelMessageReceived -= OnChannelMessage;
-            stream.Closed -= OnStreamClosed;
-
-            int generation;
-            TimeSpan delay;
-            lock (s_lock)
-            {
-                if (!ReferenceEquals(s_stream, stream)) return;
-
-                s_stream = null;
-                s_connected = false;
-                s_channelIds.Clear();
-                s_channelOwners.Clear();
-                s_mainChannelId = null;
-                generation = s_generation;
-
-                delay = s_reconnectDelay;
-                var doubled = TimeSpan.FromTicks(s_reconnectDelay.Ticks * 2);
-                s_reconnectDelay = doubled > MaximumReconnectDelay ? MaximumReconnectDelay : doubled;
-            }
-
-            if (stream.Unauthorized) return;
-
-            ReconnectAfter(delay, generation);
-        }
-
-        private static async void ReconnectAfter(TimeSpan delay, int generation)
-        {
-            try
-            {
-                await Task.Delay(delay);
-
-                lock (s_lock)
-                {
-                    if (generation != s_generation || s_stream != null) return;
-                }
-
-                StartStream();
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialChatCapture: reconnect failed", ex);
-            }
-        }
-
-        private static void OnAuthStateChanged(object sender, bool isSignedIn)
-        {
-            try
-            {
-                var account = SocialContentService.CurrentAccountId();
-                bool wanted;
-                lock (s_lock)
-                {
-                    if (string.Equals(account, s_accountId, StringComparison.Ordinal)) return;
-
-                    s_accountId = account;
-                    s_wasConnected = false;
-                    wanted = s_watchers > 0;
-                }
-
-                StopStream();
-                if (wanted && account != null) StartStream();
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialChatCapture: account change handling failed", ex);
-            }
+            s_channelIds.Clear();
+            s_channelOwners.Clear();
+            s_mainChannelId = null;
         }
 
         private static void OnChannelMessage(object sender, SocialChannelEventArgs e)

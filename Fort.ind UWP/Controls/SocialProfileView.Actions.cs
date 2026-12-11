@@ -6,28 +6,15 @@ namespace Fort.ind_UWP
 {
     public sealed partial class SocialProfileView
     {
-        private bool _followHandlerAttached;
-
-        private bool _noteHandlerAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private bool _followBusy;
 
-        private void AttachNoteHandler()
+        private void AddNoteHandler(EventHookups handlers)
         {
-            if (_noteHandlerAttached || _released) return;
-
-            SocialNoteService.Changed += SocialNoteService_Changed;
-            _noteHandlerAttached = true;
-
-            _feeds.Sweep();
-        }
-
-        private void DetachNoteHandler()
-        {
-            if (!_noteHandlerAttached) return;
-
-            SocialNoteService.Changed -= SocialNoteService_Changed;
-            _noteHandlerAttached = false;
+            handlers.Add(() => SocialNoteService.Changed += SocialNoteService_Changed,
+                         () => SocialNoteService.Changed -= SocialNoteService_Changed,
+                         () => _feeds.Sweep());
         }
 
         private async void SocialNoteService_Changed(object sender, SocialNoteChange change)
@@ -54,46 +41,27 @@ namespace Fort.ind_UWP
             }
         }
 
-        private void AttachFollowHandler()
+        private void AddFollowHandlers(EventHookups handlers)
         {
-            if (_followHandlerAttached || _released) return;
-
-            SocialFollowService.Changed += SocialFollowService_Changed;
-            LabsService.ChatChanged += LabsService_ChatChanged;
-            _followHandlerAttached = true;
-
-            UpdateFollowButtons();
+            handlers.Add(() =>
+                         {
+                             SocialFollowService.Changed += SocialFollowService_Changed;
+                             LabsService.ChatChanged += LabsService_ChatChanged;
+                         },
+                         () =>
+                         {
+                             SocialFollowService.Changed -= SocialFollowService_Changed;
+                             LabsService.ChatChanged -= LabsService_ChatChanged;
+                         },
+                         UpdateFollowButtons);
         }
 
-        private void DetachFollowHandler()
+        private void LabsService_ChatChanged(object sender, EventArgs e)
         {
-            if (!_followHandlerAttached) return;
-
-            SocialFollowService.Changed -= SocialFollowService_Changed;
-            LabsService.ChatChanged -= LabsService_ChatChanged;
-            _followHandlerAttached = false;
-        }
-
-        private async void LabsService_ChatChanged(object sender, EventArgs e)
-        {
-            try
+            Dispatcher.RunGuarded("SocialProfileView: could not update the message button", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        if (!_released) UpdateMessageButtons();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialProfileView: could not update the message button", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialProfileView: chat lab handler failed", ex);
-            }
+                if (!_released) UpdateMessageButtons();
+            });
         }
 
         private void UpdateMessageButtons()
@@ -125,26 +93,9 @@ namespace Fort.ind_UWP
             }
         }
 
-        private async void SocialFollowService_Changed(object sender, SocialFollowChangedEventArgs e)
+        private void SocialFollowService_Changed(object sender, SocialFollowChangedEventArgs e)
         {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        ApplyFollowChange(e.User);
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialProfileView: could not show a follow change", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialProfileView: follow change handler failed", ex);
-            }
+            Dispatcher.RunGuarded("SocialProfileView: could not show a follow change", () => ApplyFollowChange(e.User));
         }
 
         private void ApplyFollowChange(SocialUserDetail updated)

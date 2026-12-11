@@ -58,7 +58,7 @@ namespace Fort.ind_UWP
 
         private bool _isLoaded;
 
-        private bool _handlersAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private bool _windowActive = true;
 
@@ -85,6 +85,20 @@ namespace Fort.ind_UWP
             this.InitializeComponent();
 
             MessageList.ItemsSource = _items;
+            _handlers.Add(() => SocialChatService.Changed += OnChatChanged,
+                          () => SocialChatService.Changed -= OnChatChanged)
+                     .Add(() => Window.Current.Activated += Window_Activated,
+                          () =>
+                          {
+                              try
+                              {
+                                  Window.Current.Activated -= Window_Activated;
+                              }
+                              catch (Exception ex)
+                              {
+                                  AppLog.Error("SocialChatView: could not remove the activation handler", ex);
+                              }
+                          });
             Loaded += SocialChatView_Loaded;
             Unloaded += SocialChatView_Unloaded;
             RoomPanel.CloseRequested += RoomPanel_CloseRequested;
@@ -270,7 +284,7 @@ namespace Fort.ind_UWP
             try
             {
                 _viewId = ApplicationView.GetForCurrentView().Id;
-                Attach();
+                _handlers.Attach();
 
                 if (_watch == null)
                 {
@@ -305,30 +319,9 @@ namespace Fort.ind_UWP
             }
         }
 
-        private void Attach()
-        {
-            if (_handlersAttached) return;
-
-            SocialChatService.Changed += OnChatChanged;
-            Window.Current.Activated += Window_Activated;
-            _handlersAttached = true;
-        }
-
         private void Detach()
         {
-            if (_handlersAttached)
-            {
-                SocialChatService.Changed -= OnChatChanged;
-                try
-                {
-                    Window.Current.Activated -= Window_Activated;
-                }
-                catch (Exception ex)
-                {
-                    AppLog.Error("SocialChatView: could not remove the activation handler", ex);
-                }
-                _handlersAttached = false;
-            }
+            _handlers.Detach();
 
             if (_viewId >= 0) SocialChatService.SetActive(_viewId, null);
 
@@ -665,26 +658,9 @@ namespace Fort.ind_UWP
             else _missedWhileAway = true;
         }
 
-        private async void OnChatChanged(object sender, SocialChatChange change)
+        private void OnChatChanged(object sender, SocialChatChange change)
         {
-            try
-            {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        Apply(change);
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialChatView: could not apply a chat change", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialChatView: chat change handler failed", ex);
-            }
+            Dispatcher.RunGuarded("SocialChatView: could not apply a chat change", () => Apply(change));
         }
 
         private void Apply(SocialChatChange change)
@@ -899,12 +875,7 @@ namespace Fort.ind_UWP
             var uri = WebLauncher.TryCreateFetchUri(user == null ? null : user.AvatarUrl);
             if (uri == null) return null;
 
-            BitmapImage bitmap = new BitmapImage();
-            bitmap.DecodePixelType = DecodePixelType.Logical;
-            bitmap.DecodePixelWidth = 32;
-            bitmap.DecodePixelHeight = 32;
-            RemoteImage.SetUri(bitmap, uri);
-            return bitmap;
+            return RemoteImage.Load(uri, 32, 32);
         }
 
         private void ShowLoading(bool loading)

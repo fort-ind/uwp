@@ -4,7 +4,6 @@ using System.Numerics;
 using Microsoft.Graphics.Canvas.Effects;
 using Windows.System.Power;
 using Windows.UI.Composition;
-using Windows.UI.Core;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -91,7 +90,7 @@ namespace Fort.ind_UWP
 
         private double _titleBarInset;
 
-        private bool _effectsHandlersAttached;
+        private readonly EventHookups _effectsHandlers = new EventHookups();
 
         private bool _effectsEnabled = true;
 
@@ -168,9 +167,10 @@ namespace Fort.ind_UWP
         {
             try
             {
-                AttachEffectsSettings();
-                AttachFollowHandler();
-                AttachNoteHandler();
+                if (_released) return;
+
+                _effectsHandlers.Attach();
+                _handlers.Attach();
             }
             catch (Exception ex)
             {
@@ -180,41 +180,35 @@ namespace Fort.ind_UWP
 
         private void View_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachEffectsSettings();
-            DetachFollowHandler();
-            DetachNoteHandler();
+            _effectsHandlers.Detach();
+            _handlers.Detach();
 
             if (KeepListsOnNextUnload) KeepListsOnNextUnload = false;
             else Trim();
         }
 
-        private void AttachEffectsSettings()
+        private void AddEffectsHandlers(EventHookups handlers)
         {
-            if (_effectsHandlersAttached || _released) return;
-            _effectsHandlersAttached = true;
-
-            _uiSettings.AdvancedEffectsEnabledChanged += UISettings_AdvancedEffectsEnabledChanged;
-            _accessibilitySettings.HighContrastChanged += AccessibilitySettings_HighContrastChanged;
-            PowerManager.EnergySaverStatusChanged += PowerManager_EnergySaverStatusChanged;
-
-            ApplyEffectsMode();
-        }
-
-        private void DetachEffectsSettings()
-        {
-            if (!_effectsHandlersAttached) return;
-            _effectsHandlersAttached = false;
-
-            try
-            {
-                _uiSettings.AdvancedEffectsEnabledChanged -= UISettings_AdvancedEffectsEnabledChanged;
-                _accessibilitySettings.HighContrastChanged -= AccessibilitySettings_HighContrastChanged;
-                PowerManager.EnergySaverStatusChanged -= PowerManager_EnergySaverStatusChanged;
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialProfileView: could not stop watching the effects settings", ex);
-            }
+            handlers.Add(() =>
+                         {
+                             _uiSettings.AdvancedEffectsEnabledChanged += UISettings_AdvancedEffectsEnabledChanged;
+                             _accessibilitySettings.HighContrastChanged += AccessibilitySettings_HighContrastChanged;
+                             PowerManager.EnergySaverStatusChanged += PowerManager_EnergySaverStatusChanged;
+                         },
+                         () =>
+                         {
+                             try
+                             {
+                                 _uiSettings.AdvancedEffectsEnabledChanged -= UISettings_AdvancedEffectsEnabledChanged;
+                                 _accessibilitySettings.HighContrastChanged -= AccessibilitySettings_HighContrastChanged;
+                                 PowerManager.EnergySaverStatusChanged -= PowerManager_EnergySaverStatusChanged;
+                             }
+                             catch (Exception ex)
+                             {
+                                 AppLog.Error("SocialProfileView: could not stop watching the effects settings", ex);
+                             }
+                         },
+                         ApplyEffectsMode);
         }
 
         private void UISettings_AdvancedEffectsEnabledChanged(UISettings sender, object args)
@@ -232,26 +226,12 @@ namespace Fort.ind_UWP
             QueueEffectsMode();
         }
 
-        private async void QueueEffectsMode()
+        private void QueueEffectsMode()
         {
-            try
+            Dispatcher.RunGuarded("SocialProfileView: could not switch the banner effect", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-                {
-                    try
-                    {
-                        if (_effectsHandlersAttached) ApplyEffectsMode();
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialProfileView: could not switch the banner effect", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialProfileView: could not queue the banner effect switch", ex);
-            }
+                if (_effectsHandlers.IsAttached) ApplyEffectsMode();
+            });
         }
 
         private void ApplyEffectsMode()

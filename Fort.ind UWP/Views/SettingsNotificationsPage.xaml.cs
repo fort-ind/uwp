@@ -11,11 +11,15 @@ namespace Fort.ind_UWP
 
         private string _pendingRevealSection;
 
+        private readonly EventHookups _handlers = new EventHookups();
+
         public SettingsNotificationsPage()
         {
             this.InitializeComponent();
 
             LoadSettingsControls();
+
+            AddFilterHandler(_handlers);
 
             Loaded += SettingsNotificationsPage_Loaded;
             Unloaded += SettingsNotificationsPage_Unloaded;
@@ -38,7 +42,8 @@ namespace Fort.ind_UWP
             {
                 UpdateTileNotificationsVisibility();
                 UpdateBackgroundDeniedNotice(false);
-                AttachFilters();
+                _handlers.Attach();
+                LoadFilters();
                 RevealPendingSection();
             }
             catch (Exception ex)
@@ -49,7 +54,7 @@ namespace Fort.ind_UWP
 
         private void SettingsNotificationsPage_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachFilters();
+            _handlers.Detach();
         }
 
         private void LoadSettingsControls()

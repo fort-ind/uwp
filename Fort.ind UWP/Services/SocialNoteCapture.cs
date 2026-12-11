@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 
 namespace Fort.ind_UWP
@@ -45,40 +44,22 @@ namespace Fort.ind_UWP
 
     public static class SocialNoteCapture
     {
-        private static readonly TimeSpan MinimumReconnectDelay = TimeSpan.FromSeconds(10);
-
-        private static readonly TimeSpan MaximumReconnectDelay = TimeSpan.FromMinutes(5);
-
         private static readonly object s_lock = new object();
 
         private static readonly Dictionary<string, int> s_counts = new Dictionary<string, int>(StringComparer.Ordinal);
 
-        private static SocialStream s_stream;
-
-        private static bool s_connected;
-
-        private static int s_generation;
-
-        private static int s_lingerGeneration;
-
-        private static bool s_suspended;
-
-        private static bool s_initialized;
-
-        private static string s_accountId;
-
-        private static TimeSpan s_reconnectDelay = MinimumReconnectDelay;
+        private static readonly SocialStreamKeeper s_stream =
+            new SocialStreamKeeper(s_lock, "SocialNoteCapture", null, () => s_counts.Count > 0,
+                                   TimeSpan.FromSeconds(AppConstants.SocialNoteCaptureLingerSeconds))
+            {
+                Attach = stream => stream.NoteUpdated += OnNoteUpdated,
+                Detach = stream => stream.NoteUpdated -= OnNoteUpdated,
+                Connected = OnConnected
+            };
 
         public static void Initialize()
         {
-            lock (s_lock)
-            {
-                if (s_initialized) return;
-                s_initialized = true;
-                s_accountId = SocialContentService.CurrentAccountId();
-            }
-
-            ProfileService.AuthStateChanged += OnAuthStateChanged;
+            s_stream.FollowAccount();
         }
 
         public static SocialNoteWatch Watch()
@@ -88,24 +69,12 @@ namespace Fort.ind_UWP
 
         public static void OnSuspending()
         {
-            lock (s_lock)
-            {
-                s_suspended = true;
-            }
-
-            StopStream();
+            s_stream.Suspend();
         }
 
         public static void OnResuming()
         {
-            bool wanted;
-            lock (s_lock)
-            {
-                s_suspended = false;
-                wanted = s_counts.Count > 0;
-            }
-
-            if (wanted) StartStream();
+            s_stream.Resume();
         }
 
         internal static void Change(IReadOnlyList<string> added, IReadOnlyList<string> removed)
@@ -113,8 +82,8 @@ namespace Fort.ind_UWP
             var subscribe = new List<string>();
             var unsubscribe = new List<string>();
             SocialStream stream;
-            bool start, linger;
-            int lingerGeneration = 0;
+            bool start;
+            int idleTicket;
 
             lock (s_lock)
             {
@@ -142,12 +111,9 @@ namespace Fort.ind_UWP
                     }
                 }
 
-                stream = s_connected ? s_stream : null;
-                start = s_counts.Count > 0 && s_stream == null && !s_suspended;
-                linger = s_counts.Count == 0 && s_stream != null;
-
-                if (s_counts.Count > 0) s_lingerGeneration++;
-                if (linger) lingerGeneration = ++s_lingerGeneration;
+                stream = s_stream.Live;
+                start = s_stream.NeedsStart;
+                idleTicket = s_stream.OnDemandChanged();
             }
 
             if (stream != null)
@@ -156,8 +122,14 @@ namespace Fort.ind_UWP
                 Send(stream, "unsubNote", unsubscribe);
             }
 
-            if (start) StartStream();
-            if (linger) CloseAfterLinger(lingerGeneration);
+            if (start) s_stream.Start();
+            s_stream.CloseWhenIdle(idleTicket);
+        }
+
+        private static Action OnConnected(SocialStream stream, bool reconnected)
+        {
+            var ids = new List<string>(s_counts.Keys);
+            return () => Send(stream, "subNote", ids);
         }
 
         private static async void Send(SocialStream stream, string type, IReadOnlyList<string> ids)
@@ -174,163 +146,6 @@ namespace Fort.ind_UWP
             catch (Exception ex)
             {
                 AppLog.Error($"SocialNoteCapture: could not send {type}", ex);
-            }
-        }
-
-        private static async void CloseAfterLinger(int generation)
-        {
-            try
-            {
-                await Task.Delay(TimeSpan.FromSeconds(AppConstants.SocialNoteCaptureLingerSeconds));
-
-                lock (s_lock)
-                {
-                    if (generation != s_lingerGeneration || s_counts.Count > 0) return;
-                }
-
-                StopStream();
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialNoteCapture: could not close the idle stream", ex);
-            }
-        }
-
-        private static void StartStream()
-        {
-            int generation;
-            lock (s_lock)
-            {
-                if (s_stream != null || s_suspended || s_counts.Count == 0) return;
-                generation = ++s_generation;
-            }
-
-            Connect(generation);
-        }
-
-        private static void StopStream()
-        {
-            SocialStream stream;
-            lock (s_lock)
-            {
-                stream = s_stream;
-                s_stream = null;
-                s_connected = false;
-                s_generation++;
-                s_reconnectDelay = MinimumReconnectDelay;
-            }
-
-            if (stream == null) return;
-
-            stream.NoteUpdated -= OnNoteUpdated;
-            stream.Closed -= OnStreamClosed;
-            stream.Dispose();
-        }
-
-        private static async void Connect(int generation)
-        {
-            try
-            {
-                var token = await MisskeyAuthService.TryGetTokenAsync();
-                if (string.IsNullOrEmpty(token)) return;
-
-                var stream = new SocialStream(null);
-                lock (s_lock)
-                {
-                    if (generation != s_generation || s_stream != null || s_suspended || s_counts.Count == 0) return;
-                    s_stream = stream;
-                }
-
-                stream.NoteUpdated += OnNoteUpdated;
-                stream.Closed += OnStreamClosed;
-
-                if (!await stream.ConnectAsync(token, CancellationToken.None)) return;
-
-                List<string> ids;
-                lock (s_lock)
-                {
-                    if (!ReferenceEquals(s_stream, stream)) return;
-
-                    s_connected = true;
-                    s_reconnectDelay = MinimumReconnectDelay;
-                    ids = new List<string>(s_counts.Keys);
-                }
-
-                Send(stream, "subNote", ids);
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialNoteCapture: connect failed", ex);
-            }
-        }
-
-        private static void OnStreamClosed(object sender, EventArgs e)
-        {
-            var stream = sender as SocialStream;
-            if (stream == null) return;
-
-            stream.NoteUpdated -= OnNoteUpdated;
-            stream.Closed -= OnStreamClosed;
-
-            int generation;
-            TimeSpan delay;
-            lock (s_lock)
-            {
-                if (!ReferenceEquals(s_stream, stream)) return;
-
-                s_stream = null;
-                s_connected = false;
-                generation = s_generation;
-
-                delay = s_reconnectDelay;
-                var doubled = TimeSpan.FromTicks(s_reconnectDelay.Ticks * 2);
-                s_reconnectDelay = doubled > MaximumReconnectDelay ? MaximumReconnectDelay : doubled;
-            }
-
-            if (stream.Unauthorized) return;
-
-            ReconnectAfter(delay, generation);
-        }
-
-        private static async void ReconnectAfter(TimeSpan delay, int generation)
-        {
-            try
-            {
-                await Task.Delay(delay);
-
-                lock (s_lock)
-                {
-                    if (generation != s_generation || s_stream != null) return;
-                }
-
-                StartStream();
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialNoteCapture: reconnect failed", ex);
-            }
-        }
-
-        private static void OnAuthStateChanged(object sender, bool isSignedIn)
-        {
-            try
-            {
-                var account = SocialContentService.CurrentAccountId();
-                bool wanted;
-                lock (s_lock)
-                {
-                    if (string.Equals(account, s_accountId, StringComparison.Ordinal)) return;
-
-                    s_accountId = account;
-                    wanted = s_counts.Count > 0;
-                }
-
-                StopStream();
-                if (wanted && account != null) StartStream();
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialNoteCapture: account change handling failed", ex);
             }
         }
 

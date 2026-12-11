@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
@@ -35,9 +34,9 @@ namespace Fort.ind_UWP
 
         private readonly CancellationTokenSource _cancellation = new CancellationTokenSource();
 
-        private bool _followHandlerAttached;
+        private readonly EventHookups _handlers = new EventHookups();
 
-        private bool _requestHandlerAttached;
+        private readonly EventHookups _requestHandlers = new EventHookups();
 
         private bool _released;
 
@@ -51,6 +50,13 @@ namespace Fort.ind_UWP
                 new ListFeed(this, SocialFollowList.Followers),
                 new ListFeed(this, SocialFollowList.Requests)
             };
+
+            _handlers.Add(() => SocialFollowService.Changed += SocialFollowService_Changed,
+                          () => SocialFollowService.Changed -= SocialFollowService_Changed,
+                          RefreshFollowStates);
+            _requestHandlers.Add(() => SocialFollowRequestService.Changed += SocialFollowRequestService_Changed,
+                                 () => SocialFollowRequestService.Changed -= SocialFollowRequestService_Changed,
+                                 RefreshPendingRequests);
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -108,8 +114,8 @@ namespace Fort.ind_UWP
             if (_released) return;
             _released = true;
 
-            DetachFollowHandler();
-            DetachRequestHandler();
+            _handlers.Detach();
+            _requestHandlers.Detach();
 
             try
             {
@@ -133,19 +139,8 @@ namespace Fort.ind_UWP
             {
                 if (_released) return;
 
-                if (!_requestHandlerAttached && IsOwnList)
-                {
-                    SocialFollowRequestService.Changed += SocialFollowRequestService_Changed;
-                    _requestHandlerAttached = true;
-                    RefreshPendingRequests();
-                }
-
-                if (_followHandlerAttached) return;
-
-                SocialFollowService.Changed += SocialFollowService_Changed;
-                _followHandlerAttached = true;
-
-                RefreshFollowStates();
+                if (IsOwnList) _requestHandlers.Attach();
+                _handlers.Attach();
             }
             catch (Exception ex)
             {
@@ -155,8 +150,8 @@ namespace Fort.ind_UWP
 
         private void Page_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachFollowHandler();
-            DetachRequestHandler();
+            _handlers.Detach();
+            _requestHandlers.Detach();
             Trim();
         }
 
@@ -170,50 +165,28 @@ namespace Fort.ind_UWP
             }
         }
 
-        private void DetachFollowHandler()
+        private void SocialFollowService_Changed(object sender, SocialFollowChangedEventArgs e)
         {
-            if (!_followHandlerAttached) return;
-
-            SocialFollowService.Changed -= SocialFollowService_Changed;
-            _followHandlerAttached = false;
-        }
-
-        private async void SocialFollowService_Changed(object sender, SocialFollowChangedEventArgs e)
-        {
-            try
+            Dispatcher.RunGuarded("SocialUserListPage: could not show a follow change", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+                if (_released) return;
+
+                if (e.User == null)
                 {
-                    try
+                    if (LeaveIfAccountChanged()) return;
+
+                    RefreshFollowStates();
+                    return;
+                }
+
+                foreach (var feed in _feeds)
+                {
+                    foreach (var item in feed.Collection)
                     {
-                        if (_released) return;
-
-                        if (e.User == null)
-                        {
-                            if (LeaveIfAccountChanged()) return;
-
-                            RefreshFollowStates();
-                            return;
-                        }
-
-                        foreach (var feed in _feeds)
-                        {
-                            foreach (var item in feed.Collection)
-                            {
-                                item.Apply(e.User);
-                            }
-                        }
+                        item.Apply(e.User);
                     }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialUserListPage: could not show a follow change", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialUserListPage: follow change handler failed", ex);
-            }
+                }
+            });
         }
 
         private bool LeaveIfAccountChanged()
@@ -514,43 +487,21 @@ namespace Fort.ind_UWP
             }
         }
 
-        private void DetachRequestHandler()
+        private void SocialFollowRequestService_Changed(object sender, SocialFollowRequestChangedEventArgs e)
         {
-            if (!_requestHandlerAttached) return;
-
-            SocialFollowRequestService.Changed -= SocialFollowRequestService_Changed;
-            _requestHandlerAttached = false;
-        }
-
-        private async void SocialFollowRequestService_Changed(object sender, SocialFollowRequestChangedEventArgs e)
-        {
-            try
+            Dispatcher.RunGuarded("SocialUserListPage: could not show a follow request change", () =>
             {
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+                if (_released) return;
+
+                UpdateRequestsTab();
+                if (e.UserId == null) return;
+
+                var feed = _feeds[(int)SocialFollowList.Requests];
+                foreach (var item in feed.Collection.Where(i => string.Equals(i.User.Id, e.UserId, StringComparison.Ordinal)))
                 {
-                    try
-                    {
-                        if (_released) return;
-
-                        UpdateRequestsTab();
-                        if (e.UserId == null) return;
-
-                        var feed = _feeds[(int)SocialFollowList.Requests];
-                        foreach (var item in feed.Collection.Where(i => string.Equals(i.User.Id, e.UserId, StringComparison.Ordinal)))
-                        {
-                            item.RequestState = e.State;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        AppLog.Error("SocialUserListPage: could not show a follow request change", ex);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SocialUserListPage: follow request change handler failed", ex);
-            }
+                    item.RequestState = e.State;
+                }
+            });
         }
 
         private async void SignInAgain()

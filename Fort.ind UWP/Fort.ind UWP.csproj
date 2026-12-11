@@ -275,6 +275,8 @@
     <Compile Include="Helpers\ColorHelper.cs" />
     <Compile Include="Helpers\CountText.cs" />
     <Compile Include="Helpers\Debouncer.cs" />
+    <Compile Include="Helpers\EventHookups.cs" />
+    <Compile Include="Helpers\GuardedDispatch.cs" />
     <Compile Include="Helpers\RemoteImage.cs" />
     <Compile Include="Helpers\ElementLoadedState.cs" />
     <Compile Include="Helpers\IconFont.cs" />
@@ -381,6 +383,7 @@
     <Compile Include="Services\SocialProfileEditService.cs" />
     <Compile Include="Services\SocialWordMuteService.cs" />
     <Compile Include="Services\SocialStream.cs" />
+    <Compile Include="Services\SocialStreamKeeper.cs" />
     <Compile Include="Services\LabsService.cs" />
     <Compile Include="Services\SocialChatCapture.cs" />
     <Compile Include="Services\SocialChatService.cs" />

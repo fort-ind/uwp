@@ -7,24 +7,15 @@ namespace Fort.ind_UWP
     {
         private Action<AudioPlaybackSnapshot> _audioHandler;
 
-        private bool _audioHandlerAttached;
-
-        private void AttachAudioHandler()
+        private void AddAudioHandler(EventHookups handlers)
         {
-            if (_audioHandlerAttached) return;
-
-            _audioHandler = OnAudioChanged;
-            AudioPlayerService.Subscribe(_audioHandler);
-            _audioHandlerAttached = true;
-            OnAudioChanged(AudioPlayerService.Current);
-        }
-
-        private void DetachAudioHandler()
-        {
-            if (!_audioHandlerAttached) return;
-
-            AudioPlayerService.Unsubscribe(_audioHandler);
-            _audioHandlerAttached = false;
+            handlers.Add(() =>
+                         {
+                             _audioHandler = OnAudioChanged;
+                             AudioPlayerService.Subscribe(_audioHandler);
+                         },
+                         () => AudioPlayerService.Unsubscribe(_audioHandler),
+                         () => OnAudioChanged(AudioPlayerService.Current));
         }
 
         private void OnAudioChanged(AudioPlaybackSnapshot snapshot)

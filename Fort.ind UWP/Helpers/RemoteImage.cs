@@ -52,6 +52,16 @@ namespace Fort.ind_UWP
             get { return s_systemDecodesWebp.Value; }
         }
 
+        public static BitmapImage Load(Uri uri, int width = 0, int height = 0)
+        {
+            var bitmap = new BitmapImage();
+            bitmap.DecodePixelType = DecodePixelType.Logical;
+            if (width != 0) bitmap.DecodePixelWidth = width;
+            if (height != 0) bitmap.DecodePixelHeight = height;
+            SetUri(bitmap, uri);
+            return bitmap;
+        }
+
         public static void SetUri(BitmapImage bitmap, Uri uri)
         {
             SetUri(bitmap, uri, null);

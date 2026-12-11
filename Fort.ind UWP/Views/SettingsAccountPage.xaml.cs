@@ -12,11 +12,15 @@ namespace Fort.ind_UWP
 
         private string _pendingRevealSection;
 
+        private readonly EventHookups _handlers = new EventHookups();
+
         public SettingsAccountPage()
         {
             this.InitializeComponent();
 
             LoadSettingsControls();
+
+            AddPrivacyHandler(_handlers);
 
             Loaded += SettingsAccountPage_Loaded;
             Unloaded += SettingsAccountPage_Unloaded;
@@ -47,7 +51,8 @@ namespace Fort.ind_UWP
         {
             try
             {
-                AttachPrivacy();
+                _handlers.Attach();
+                LoadPrivacy();
                 LoadModeration();
                 ProfileEditor.RefreshFromServer();
                 RevealPendingSection();
@@ -60,7 +65,7 @@ namespace Fort.ind_UWP
 
         private void SettingsAccountPage_Unloaded(object sender, RoutedEventArgs e)
         {
-            DetachPrivacy();
+            _handlers.Detach();
         }
 
         private void LoadSettingsControls()

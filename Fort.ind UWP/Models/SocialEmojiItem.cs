@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -143,11 +142,7 @@ namespace Fort.ind_UWP
             {
                 if (_image != null || !Entry.IsCustom) return _image;
 
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.DecodePixelType = DecodePixelType.Logical;
-                bitmap.DecodePixelHeight = ImageDecodeSize;
-                RemoteImage.SetUri(bitmap, Entry.ImageUri);
-                _image = bitmap;
+                _image = RemoteImage.Load(Entry.ImageUri, height: ImageDecodeSize);
                 return _image;
             }
         }

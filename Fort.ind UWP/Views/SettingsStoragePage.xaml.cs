@@ -10,7 +10,7 @@ namespace Fort.ind_UWP
     {
         private bool _loadingSettings = true;
 
-        private bool _authHandlerAttached = false;
+        private readonly EventHookups _handlers = new EventHookups();
 
         private string _pendingRevealSection;
 
@@ -36,6 +36,9 @@ namespace Fort.ind_UWP
 
             LoadSettingsControls();
 
+            _handlers.Add(() => ProfileService.AuthStateChanged += OnAuthStateChanged,
+                          () => ProfileService.AuthStateChanged -= OnAuthStateChanged);
+
             Loaded += SettingsStoragePage_Loaded;
             Unloaded += SettingsStoragePage_Unloaded;
         }
@@ -55,11 +58,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                if (!_authHandlerAttached)
-                {
-                    ProfileService.AuthStateChanged += OnAuthStateChanged;
-                    _authHandlerAttached = true;
-                }
+                _handlers.Attach();
 
                 UpdateStorageInfo();
                 RevealPendingSection();
@@ -72,34 +71,12 @@ namespace Fort.ind_UWP
 
         private void SettingsStoragePage_Unloaded(object sender, RoutedEventArgs e)
         {
-            if (_authHandlerAttached)
-            {
-                ProfileService.AuthStateChanged -= OnAuthStateChanged;
-                _authHandlerAttached = false;
-            }
+            _handlers.Detach();
         }
 
-        private async void OnAuthStateChanged(object sender, bool isLoggedIn)
+        private void OnAuthStateChanged(object sender, bool isLoggedIn)
         {
-            try
-            {
-                await Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal,
-                    () =>
-                    {
-                        try
-                        {
-                            UpdateStorageInfo();
-                        }
-                        catch (Exception ex)
-                        {
-                            AppLog.Error("SettingsStoragePage: UpdateStorageInfo failed", ex);
-                        }
-                    });
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("SettingsStoragePage: Auth state change handler failed", ex);
-            }
+            Dispatcher.RunGuarded("SettingsStoragePage: UpdateStorageInfo failed", UpdateStorageInfo);
         }
 
         private void LoadSettingsControls()
