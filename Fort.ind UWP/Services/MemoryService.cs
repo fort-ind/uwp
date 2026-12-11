@@ -82,6 +82,11 @@ namespace Fort.ind_UWP
             get { return !IsLowMemoryMode; }
         }
 
+        public static int PlaceholderCacheSize
+        {
+            get { return IsLowMemoryMode ? AppConstants.LowMemoryPlaceholderCacheSize : AppConstants.PlaceholderCacheSize; }
+        }
+
         public static void SetLowMemoryChoice(LowMemoryModeChoice choice)
         {
             AppSettings.Write(AppConstants.SettingLowMemoryMode, choice.ToString());

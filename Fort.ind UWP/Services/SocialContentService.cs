@@ -222,8 +222,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                var token = await MisskeyAuthService.TryGetTokenAsync();
-                var result = await SocialApiService.GetEmojisAsync(token, CancellationToken.None);
+                var result = await SocialApiService.GetEmojisAsync(CancellationToken.None);
                 if (result.Status != SocialApiStatus.Ok)
                 {
                     ForgetEmojiTask(generation);
@@ -232,14 +231,17 @@ namespace Fort.ind_UWP
 
                 var map = new Dictionary<string, Uri>(StringComparer.Ordinal);
                 var custom = new List<SocialCustomEmoji>(result.Value.Count);
-                foreach (var emoji in result.Value)
+                await Task.Run(() =>
                 {
-                    var uri = SocialLinks.StaticEmojiUri(emoji.Url);
-                    if (uri == null) continue;
+                    foreach (var emoji in result.Value)
+                    {
+                        var uri = SocialLinks.StaticEmojiUri(emoji.Url);
+                        if (uri == null) continue;
 
-                    map[emoji.Name] = uri;
-                    custom.Add(emoji);
-                }
+                        map[emoji.Name] = uri;
+                        custom.Add(emoji);
+                    }
+                });
 
                 lock (s_lock)
                 {

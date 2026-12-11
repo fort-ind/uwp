@@ -1,4 +1,5 @@
 using System;
+using Windows.Foundation;
 using Windows.Media.Core;
 using Windows.Media.Playback;
 using Windows.System;
@@ -15,6 +16,8 @@ namespace Fort.ind_UWP
     public sealed class SocialInlineVideo
     {
         private const string TransportControlsStyleKey = "SocialMediaTransportControlsStyle";
+
+        private const double FocusVisualAllowance = 3;
 
         [ThreadStatic]
         private static SocialInlineVideo t_playing;
@@ -108,6 +111,7 @@ namespace Fort.ind_UWP
             AutomationProperties.SetName(_element, AutomationNameFor(file));
 
             _element.PreviewKeyDown += Element_PreviewKeyDown;
+            _element.SizeChanged += Element_SizeChanged;
             _fullWindowToken = _element.RegisterPropertyChangedCallback(MediaPlayerElement.IsFullWindowProperty, Element_IsFullWindowChanged);
             _element.Loaded += Element_Loaded;
             _element.SetMediaPlayer(_player);
@@ -270,10 +274,51 @@ namespace Fort.ind_UWP
             e.Handled = ExitFullWindow();
         }
 
+        private void Element_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            try
+            {
+                var element = sender as MediaPlayerElement;
+                if (element != null) ClipToBounds(element);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialInlineVideo: could not clip the player", ex);
+            }
+        }
+
+        private static void ClipToBounds(MediaPlayerElement element)
+        {
+            var width = element.ActualWidth;
+            var height = element.ActualHeight;
+            if (element.IsFullWindow || width <= 0 || height <= 0)
+            {
+                element.Clip = null;
+                return;
+            }
+
+            element.Clip = new RectangleGeometry
+            {
+                Rect = new Rect(-FocusVisualAllowance, -FocusVisualAllowance,
+                                width + 2 * FocusVisualAllowance, height + 2 * FocusVisualAllowance)
+            };
+        }
+
         private void Element_IsFullWindowChanged(DependencyObject sender, DependencyProperty property)
         {
             var element = sender as MediaPlayerElement;
-            if (element == null || !element.IsFullWindow) return;
+            if (element == null) return;
+
+            try
+            {
+                ClipToBounds(element);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialInlineVideo: could not clip the player", ex);
+            }
+
+            if (!element.IsFullWindow) return;
 
             var ignored = _host.Dispatcher.RunAsync(CoreDispatcherPriority.Low, () =>
             {
@@ -316,6 +361,7 @@ namespace Fort.ind_UWP
 
             element.Loaded -= Element_Loaded;
             element.PreviewKeyDown -= Element_PreviewKeyDown;
+            element.SizeChanged -= Element_SizeChanged;
             element.UnregisterPropertyChangedCallback(MediaPlayerElement.IsFullWindowProperty, _fullWindowToken);
         }
 

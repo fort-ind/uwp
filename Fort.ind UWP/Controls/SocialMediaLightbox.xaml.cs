@@ -121,6 +121,7 @@ namespace Fort.ind_UWP
                 if (i == fileIndex) selected = _slots.Count;
 
                 var slot = new LightboxSlot(this, file, i, placeholderFor == null ? null : placeholderFor(i));
+                if (i != fileIndex) slot.Conceal();
                 _slots.Add(slot);
                 MediaFlipView.Items.Add(slot.Root);
             }
@@ -154,8 +155,22 @@ namespace Fort.ind_UWP
             ShownInWindow = this;
             _popup.IsOpen = true;
 
-            Fade(true, anchor == null ? MediaFlipView : null);
+            var opening = Fade(true, anchor == null ? MediaFlipView : null);
+            opening.Completed += OpenStoryboard_Completed;
             return true;
+        }
+
+        private void OpenStoryboard_Completed(object sender, object e)
+        {
+            RevealSlots();
+        }
+
+        private void RevealSlots()
+        {
+            foreach (var slot in _slots)
+            {
+                slot.Reveal();
+            }
         }
 
         private void Close(bool animate)
@@ -369,6 +384,8 @@ namespace Fort.ind_UWP
 
             try
             {
+                RevealSlots();
+
                 var index = MediaFlipView.SelectedIndex;
                 for (var i = 0; i < _slots.Count; i++)
                 {
@@ -594,6 +611,16 @@ namespace Fort.ind_UWP
             public void Leave()
             {
                 ResetZoom();
+            }
+
+            public void Conceal()
+            {
+                _content.Opacity = 0;
+            }
+
+            public void Reveal()
+            {
+                _content.Opacity = 1;
             }
 
             public bool Zoom(float factor)

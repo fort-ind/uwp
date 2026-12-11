@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.UI;
 using Windows.UI.Xaml.Media;
@@ -8,6 +9,22 @@ namespace Fort.ind_UWP
 {
     public static class BlurhashImage
     {
+        [ThreadStatic]
+        private static PlaceholderCache t_placeholders;
+
+        public static WriteableBitmap CachedBitmap(string blurhash, int width, int height)
+        {
+            if (string.IsNullOrEmpty(blurhash)) return null;
+
+            var cache = t_placeholders ?? (t_placeholders = new PlaceholderCache());
+            return cache.Get(new PlaceholderKey(blurhash, width, height));
+        }
+
+        public static void ForgetCurrentView()
+        {
+            t_placeholders = null;
+        }
+
         public static byte[] Decode(string blurhash, int width, int height)
         {
             if (string.IsNullOrEmpty(blurhash)) return null;
@@ -84,6 +101,89 @@ namespace Fort.ind_UWP
             if (count == 0) return null;
 
             return Color.FromArgb(255, (byte)(r / count), (byte)(g / count), (byte)(b / count));
+        }
+
+        private struct PlaceholderKey : IEquatable<PlaceholderKey>
+        {
+            public PlaceholderKey(string blurhash, int width, int height)
+            {
+                Blurhash = blurhash;
+                Width = width;
+                Height = height;
+            }
+
+            public string Blurhash { get; }
+
+            public int Width { get; }
+
+            public int Height { get; }
+
+            public bool Equals(PlaceholderKey other)
+            {
+                return Width == other.Width
+                       && Height == other.Height
+                       && string.Equals(Blurhash, other.Blurhash, StringComparison.Ordinal);
+            }
+
+            public override bool Equals(object obj)
+            {
+                return obj is PlaceholderKey && Equals((PlaceholderKey)obj);
+            }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    return (StringComparer.Ordinal.GetHashCode(Blurhash) * 31 + Width) * 31 + Height;
+                }
+            }
+        }
+
+        private sealed class PlaceholderEntry
+        {
+            public PlaceholderEntry(PlaceholderKey key, WriteableBitmap bitmap)
+            {
+                Key = key;
+                Bitmap = bitmap;
+            }
+
+            public PlaceholderKey Key { get; }
+
+            public WriteableBitmap Bitmap { get; }
+        }
+
+        private sealed class PlaceholderCache
+        {
+            private readonly Dictionary<PlaceholderKey, LinkedListNode<PlaceholderEntry>> _entries =
+                new Dictionary<PlaceholderKey, LinkedListNode<PlaceholderEntry>>();
+
+            private readonly LinkedList<PlaceholderEntry> _recent = new LinkedList<PlaceholderEntry>();
+
+            public WriteableBitmap Get(PlaceholderKey key)
+            {
+                LinkedListNode<PlaceholderEntry> node;
+                if (_entries.TryGetValue(key, out node))
+                {
+                    _recent.Remove(node);
+                    _recent.AddFirst(node);
+                    return node.Value.Bitmap;
+                }
+
+                var bitmap = CreateBitmap(key.Blurhash, key.Width, key.Height);
+                if (bitmap == null) return null;
+
+                _entries[key] = _recent.AddFirst(new PlaceholderEntry(key, bitmap));
+
+                var capacity = MemoryService.PlaceholderCacheSize;
+                while (_recent.Count > capacity)
+                {
+                    var oldest = _recent.Last;
+                    _recent.RemoveLast();
+                    _entries.Remove(oldest.Value.Key);
+                }
+
+                return bitmap;
+            }
         }
     }
 }

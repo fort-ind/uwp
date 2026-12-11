@@ -490,6 +490,7 @@ namespace Fort.ind_UWP
                 if (page != null) page.Trim();
 
                 SocialEmojiPicker.TrimCurrentView();
+                BlurhashImage.ForgetCurrentView();
             }
             catch (Exception ex)
             {

@@ -88,6 +88,7 @@ namespace Fort.ind_UWP
             {
                 UnloadAllInactivePages();
                 SocialEmojiPicker.TrimCurrentView();
+                BlurhashImage.ForgetCurrentView();
 
                 if (e.IncludeCurrentPages)
                 {

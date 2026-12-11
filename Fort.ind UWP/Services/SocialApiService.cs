@@ -713,10 +713,10 @@ namespace Fort.ind_UWP
                    : SocialApiResult<bool>.Failed(response.Status, response.ErrorCode);
         }
 
-        public static async Task<SocialApiResult<IReadOnlyList<SocialCustomEmoji>>> GetEmojisAsync(
-            string token, CancellationToken cancellationToken)
+        public static async Task<SocialApiResult<IReadOnlyList<SocialCustomEmoji>>> GetEmojisAsync(CancellationToken cancellationToken)
         {
-            var response = await PostOptionalTokenAsync("emojis", token, new JObject(), cancellationToken);
+            var uri = new Uri($"https://{MisskeyAuthService.InstanceHost}/api/emojis");
+            var response = await SendAsync("emojis", uri, null, cancellationToken);
             if (response.Status != SocialApiStatus.Ok)
             {
                 return SocialApiResult<IReadOnlyList<SocialCustomEmoji>>.Failed(response.Status);

@@ -1131,7 +1131,7 @@ namespace Fort.ind_UWP
 
             public void PlayVideo(SocialDriveFile file, FocusState focusState)
             {
-                var poster = _thumbnail.Source ?? BlurhashImage.CreateBitmap(file.Blurhash, BlurhashSize, VideoPosterBlurhashHeight);
+                var poster = _thumbnail.Source ?? BlurhashImage.CachedBitmap(file.Blurhash, BlurhashSize, VideoPosterBlurhashHeight);
                 _video.Play(file, poster, focusState);
             }
 
@@ -1157,7 +1157,7 @@ namespace Fort.ind_UWP
                 var hidden = file.IsSensitive && !revealed;
                 var visual = file.IsVisual;
 
-                _placeholder.Source = visual ? BlurhashImage.CreateBitmap(file.Blurhash, BlurhashSize, BlurhashSize) : null;
+                _placeholder.Source = visual ? BlurhashImage.CachedBitmap(file.Blurhash, BlurhashSize, BlurhashSize) : null;
                 _thumbnail.Source = hidden || !visual ? null : Thumbnail(file, shown == 1 ? SingleDecodeWidth : GridDecodeWidth);
 
                 _sensitive.Visibility = hidden ? Visibility.Visible : Visibility.Collapsed;

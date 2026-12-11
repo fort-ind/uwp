@@ -157,6 +157,8 @@ namespace Fort.ind_UWP
         public const int LowMemoryPageUnloadSeconds = 10;
         public const double ListCacheLength = 2.0;
         public const double LowMemoryListCacheLength = 1.0;
+        public const int PlaceholderCacheSize = 128;
+        public const int LowMemoryPlaceholderCacheSize = 64;
 
         public const int SocialThreadReplyDepthLimit = 4;
         public const int SocialThreadPageSize = 20;

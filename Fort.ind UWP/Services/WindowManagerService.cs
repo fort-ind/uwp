@@ -495,6 +495,7 @@ namespace Fort.ind_UWP
                 SocialInlineVideo.StopCurrentView();
                 AudioPlayerService.ForgetView(view.Id);
                 SocialEmojiPicker.ForgetCurrentView();
+                BlurhashImage.ForgetCurrentView();
                 SearchItem.ForgetSubscribersOnView(view.Id);
                 SocialNoteHub.ForgetView(view.Id);
                 SocialChatService.ForgetView(view.Id);
