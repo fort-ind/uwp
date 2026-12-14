@@ -336,9 +336,7 @@ namespace Fort.ind_UWP
                               ? name
                               : LocalizedStrings.Format("SocialProfileTickerFormat", name, user.Host);
 
-            var icon = instance == null ? null : instance.ImageUri;
-            TickerIcon.Source = icon == null ? null : RemoteImage.Load(icon, ProfileTickerIconSize, ProfileTickerIconSize);
-            TickerIcon.Visibility = icon == null ? Visibility.Collapsed : Visibility.Visible;
+            ServerIcon.Show(TickerIcon, instance, ProfileTickerIconSize);
 
             Windows.UI.Color tint;
             var tinted = instance != null && !_accessibilitySettings.HighContrast && ColorHelper.TryHexToColor(instance.ThemeColor, out tint);

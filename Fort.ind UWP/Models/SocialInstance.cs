@@ -32,6 +32,15 @@ namespace Fort.ind_UWP
             get { return WebLauncher.TryCreateFetchUri(FaviconUrl) ?? WebLauncher.TryCreateFetchUri(IconUrl); }
         }
 
+        public bool ImageIsSvg
+        {
+            get
+            {
+                var uri = ImageUri;
+                return uri != null && uri.AbsolutePath.EndsWith(".svg", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
         internal static SocialInstance FromJson(JObject obj)
         {
             if (obj == null) return null;

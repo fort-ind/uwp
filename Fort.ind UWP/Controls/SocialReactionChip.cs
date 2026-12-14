@@ -5,6 +5,7 @@ using Windows.UI.Xaml.Automation.Peers;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Media;
+using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -13,6 +14,8 @@ namespace Fort.ind_UWP
         private const double ImageSize = 18;
 
         private const double EmojiFontSize = 16;
+
+        private const double NameMaxWidth = 120;
 
         [ThreadStatic]
         private static FontFamily t_emojiFont;
@@ -30,6 +33,8 @@ namespace Fort.ind_UWP
 
         private Uri _imageUri;
 
+        private bool _imageFailed;
+
         private string _name;
 
         public SocialReactionChip()
@@ -39,6 +44,8 @@ namespace Fort.ind_UWP
                 FontFamily = EmojiFont,
                 FontSize = EmojiFontSize,
                 VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = NameMaxWidth,
                 IsTextScaleFactorEnabled = false
             };
 
@@ -85,28 +92,30 @@ namespace Fort.ind_UWP
         {
             Key = reaction.Key;
 
-            if (uri != null)
+            if (uri == null)
+            {
+                _imageUri = null;
+                _imageFailed = false;
+                _emojiImage.Source = null;
+                ShowText(reaction.Key);
+            }
+            else if (Equals(uri, _imageUri) && _imageFailed)
+            {
+                ShowText(reaction.Key);
+            }
+            else
             {
                 if (!Equals(uri, _imageUri))
                 {
                     _imageUri = uri;
-                    _emojiImage.Source = RemoteImage.Load(uri, height: (int)ImageSize);
+                    _imageFailed = false;
+                    var bitmap = RemoteImage.Load(uri, height: (int)ImageSize);
+                    bitmap.ImageFailed += Bitmap_ImageFailed;
+                    _emojiImage.Source = bitmap;
                 }
 
                 _emojiImage.Visibility = Visibility.Visible;
                 _emojiText.Visibility = Visibility.Collapsed;
-            }
-            else
-            {
-                var custom = SocialReactions.IsCustom(reaction.Key);
-                _imageUri = null;
-                _emojiImage.Source = null;
-                _emojiImage.Visibility = Visibility.Collapsed;
-                if (custom) _emojiText.ClearValue(TextBlock.FontFamilyProperty);
-                else _emojiText.FontFamily = EmojiFont;
-                _emojiText.FontSize = custom ? _countText.FontSize : EmojiFontSize;
-                _emojiText.Text = SocialReactions.SpokenName(reaction.Key);
-                _emojiText.Visibility = Visibility.Visible;
             }
 
             _countText.Text = CountText.Format(reaction.Count);
@@ -119,6 +128,30 @@ namespace Fort.ind_UWP
                                               ? LocalizedStrings.Format("SocialReactionChipRemoteTooltipFormat", _name)
                                               : _name);
             Button.Visibility = Visibility.Visible;
+        }
+
+        private void ShowText(string key)
+        {
+            var custom = SocialReactions.IsCustom(key);
+            _emojiImage.Visibility = Visibility.Collapsed;
+            if (custom) _emojiText.ClearValue(TextBlock.FontFamilyProperty);
+            else _emojiText.FontFamily = EmojiFont;
+            _emojiText.FontSize = custom ? _countText.FontSize : EmojiFontSize;
+            _emojiText.Text = SocialReactions.SpokenName(key);
+            _emojiText.Visibility = Visibility.Visible;
+        }
+
+        private void Bitmap_ImageFailed(object sender, ExceptionRoutedEventArgs e)
+        {
+            var bitmap = sender as BitmapImage;
+            if (bitmap == null) return;
+
+            bitmap.ImageFailed -= Bitmap_ImageFailed;
+            if (!ReferenceEquals(bitmap, _emojiImage.Source) || Key == null) return;
+
+            _imageFailed = true;
+            _emojiImage.Source = null;
+            ShowText(Key);
         }
 
         public void SetAccessible(bool accessible)

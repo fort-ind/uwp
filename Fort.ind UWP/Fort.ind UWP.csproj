@@ -237,6 +237,7 @@
     <Compile Include="Controls\SocialReactionStrip.cs" />
     <Compile Include="Controls\SocialAvatarStack.cs" />
     <Compile Include="Controls\SocialPresenceDot.cs" />
+    <Compile Include="Controls\SocialNameLine.cs" />
     <Compile Include="Controls\SocialAchievementList.cs" />
     <Compile Include="Controls\SocialEditHistoryView.xaml.cs">
       <DependentUpon>SocialEditHistoryView.xaml</DependentUpon>
@@ -288,6 +289,7 @@
     <Compile Include="Helpers\EventHookups.cs" />
     <Compile Include="Helpers\GuardedDispatch.cs" />
     <Compile Include="Helpers\RemoteImage.cs" />
+    <Compile Include="Helpers\ServerIcon.cs" />
     <Compile Include="Helpers\ElementLoadedState.cs" />
     <Compile Include="Helpers\IconFont.cs" />
     <Compile Include="Helpers\JsonText.cs" />

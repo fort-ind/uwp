@@ -140,12 +140,21 @@
                             IsTabStop="False"
                             Click="AvatarButton_Click"
                             AutomationProperties.AccessibilityView="Raw">
-                        <RichTextBlock x:Name="NameText"
-                                       Style="{StaticResource BaseRichTextBlockStyle}"
-                                       IsTextSelectionEnabled="False"
+                        <local:SocialNameLine x:Name="NameLine">
+                            <RichTextBlock x:Name="NameText"
+                                           Style="{StaticResource BaseRichTextBlockStyle}"
+                                           IsTextSelectionEnabled="False"
+                                           TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxLines="1"/>
+                            <TextBlock x:Name="HandleText"
+                                       Margin="4,0,0,0"
+                                       Style="{StaticResource BodyTextBlockStyle}"
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                        TextWrapping="NoWrap"
                                        TextTrimming="CharacterEllipsis"
                                        MaxLines="1"/>
+                        </local:SocialNameLine>
                     </Button>
 
                     <FontIcon x:Name="VisibilityIcon"

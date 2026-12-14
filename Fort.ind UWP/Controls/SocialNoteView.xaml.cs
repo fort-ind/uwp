@@ -7,7 +7,6 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Data;
-using Windows.UI.Xaml.Documents;
 using Windows.UI.Xaml.Media;
 
 namespace Fort.ind_UWP
@@ -38,16 +37,12 @@ namespace Fort.ind_UWP
 
         private const double TickerGap = 6;
 
-        private const double TickerDrop = 3;
-
         private const double TickerTextMaxWidth = 160;
 
         private const int ReactedEmojiHeight = 16;
 
         [ThreadStatic]
         private static AccessibilitySettings t_accessibility;
-
-        private InlineUIContainer _tickerInline;
 
         private StackPanel _tickerChip;
 
@@ -329,16 +324,14 @@ namespace Fort.ind_UWP
             ReactedLine.Visibility = Visibility.Visible;
         }
 
-        private Inline TickerInline(SocialNoteItem item)
+        private void RenderTicker(SocialNoteItem item)
         {
-            if (_tickerInline != null)
-            {
-                _tickerInline.Child = null;
-                _tickerInline = null;
-            }
-
             var author = item.Author;
-            if (author == null || string.IsNullOrWhiteSpace(author.Host)) return null;
+            if (author == null || string.IsNullOrWhiteSpace(author.Host))
+            {
+                if (_tickerChip != null) _tickerChip.Visibility = Visibility.Collapsed;
+                return;
+            }
 
             if (_tickerChip == null) BuildTickerChip();
 
@@ -346,9 +339,7 @@ namespace Fort.ind_UWP
             var name = instance == null ? author.Host : instance.DisplayName(author.Host);
             _tickerText.Text = name;
 
-            var icon = instance == null ? null : instance.ImageUri;
-            _tickerIcon.Source = icon == null ? null : RemoteImage.Load(icon, TickerIconSize, TickerIconSize);
-            _tickerIcon.Visibility = icon == null ? Visibility.Collapsed : Visibility.Visible;
+            ServerIcon.Show(_tickerIcon, instance, TickerIconSize);
 
             Color tint;
             var tinted = instance != null && !IsHighContrast && ColorHelper.TryHexToColor(instance.ThemeColor, out tint);
@@ -356,9 +347,7 @@ namespace Fort.ind_UWP
             _tickerBar.Visibility = tinted ? Visibility.Visible : Visibility.Collapsed;
 
             ToolTipService.SetToolTip(_tickerChip, LocalizedStrings.Format("SocialTickerTooltipFormat", name, author.Host));
-
-            _tickerInline = new InlineUIContainer { Child = _tickerChip };
-            return _tickerInline;
+            _tickerChip.Visibility = Visibility.Visible;
         }
 
         private void BuildTickerChip()
@@ -395,11 +384,13 @@ namespace Fort.ind_UWP
             {
                 Orientation = Orientation.Horizontal,
                 Background = new SolidColorBrush(Colors.Transparent),
-                Margin = new Thickness(TickerGap, 0, 0, -TickerDrop)
+                Margin = new Thickness(TickerGap, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center
             };
             _tickerChip.Children.Add(_tickerBar);
             _tickerChip.Children.Add(_tickerIcon);
             _tickerChip.Children.Add(_tickerText);
+            NameLine.Children.Insert(1, _tickerChip);
         }
 
         private static bool IsHighContrast
@@ -429,16 +420,8 @@ namespace Fort.ind_UWP
             ToolTipService.SetToolTip(AvatarButton, viewLabel);
 
             MfmInlineBuilder.Fill(NameText, item.NameSegments, false, MfmInlineBuilder.NameEmojiSize);
-            var paragraph = NameText.Blocks.Count > 0 ? NameText.Blocks[0] as Paragraph : null;
-            var ticker = TickerInline(item);
-            if (paragraph != null)
-            {
-                if (ticker != null) paragraph.Inlines.Add(ticker);
-                var handle = new Run { Text = " " + item.AuthorHandle, FontWeight = Windows.UI.Text.FontWeights.Normal };
-                BindingOperations.SetBinding(handle, TextElement.ForegroundProperty,
-                                             new Binding { Source = TimeTextBlock, Path = new PropertyPath("Foreground") });
-                paragraph.Inlines.Add(handle);
-            }
+            RenderTicker(item);
+            HandleText.Text = item.AuthorHandle ?? "";
 
             if (string.IsNullOrEmpty(item.VisibilityGlyph))
             {
