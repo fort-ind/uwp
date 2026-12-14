@@ -366,3 +366,5 @@ FodyWeavers.xsd
 
 # XML documentation output from the project's DocumentationFile setting
 [Ff]ort.ind UWP/[Ff]ort.ind UWP.xml
+/scripts/Test-App.ps1
+/scripts/Test-Repo.ps1
