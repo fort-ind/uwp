@@ -93,37 +93,46 @@ namespace Fort.ind_UWP
                 var snapshot = _allSearchItems;
 
                 var profileResult = SearchCatalog.BuildProfileResultItem(ProfileService.CurrentUser);
-                var notesResult = SearchCatalog.BuildNoteSearchItem(query);
+                var searchResult = SearchCatalog.BuildNoteSearchItem(query) ?? SearchCatalog.BuildPeopleSearchItem(query);
+                var lookupResult = SearchCatalog.BuildLookupItem(query);
                 var openTag = SearchCatalog.BuildOpenTagItem(query);
                 var openTags = openTag == null ? null : new List<SearchItem> { openTag };
 
-                var results = await Task.Run(() => SearchCatalog.BuildSuggestions(query, snapshot, profileResult, notesResult, openTags), cancellationToken);
+                var results = await Task.Run(() => SearchCatalog.BuildSuggestions(query, snapshot, profileResult, searchResult, openTags,
+                                                                                  null, lookupResult), cancellationToken);
 
                 if (cancellationToken.IsCancellationRequested) return;
 
                 sender.ItemsSource = results;
 
-                if (SearchCatalog.TagNameOf(query) == null)
+                var tagTask = SearchCatalog.TagNameOf(query) == null ? null : FetchTagNamesAsync(query, cancellationToken);
+                var peopleTask = SearchCatalog.PeopleQueryOf(query) == null ? null : FetchPeopleAsync(query, cancellationToken);
+                if (tagTask == null && peopleTask == null)
                 {
                     AnnounceSearchResultCount(results.Count);
                     return;
                 }
 
-                var found = await FetchTagNamesAsync(query, cancellationToken);
+                var found = tagTask == null ? new string[0] : await tagTask;
+                var people = peopleTask == null ? new SocialUser[0] : await peopleTask;
                 if (cancellationToken.IsCancellationRequested) return;
 
+                IReadOnlyList<SearchItem> tagItems = openTags;
                 if (found.Count > 0)
                 {
-                    var tagItems = SearchCatalog.BuildTagSearchItems(query, found);
-                    if (openTags != null) tagItems.InsertRange(0, openTags);
+                    var built = SearchCatalog.BuildTagSearchItems(query, found);
+                    if (openTags != null) built.InsertRange(0, openTags);
+                    tagItems = built;
+                }
 
-                    if (tagItems.Count > 0)
-                    {
-                        results = await Task.Run(() => SearchCatalog.BuildSuggestions(query, snapshot, profileResult, notesResult, tagItems), cancellationToken);
-                        if (cancellationToken.IsCancellationRequested) return;
+                var personItems = SearchCatalog.BuildPersonItems(people);
+                if (found.Count > 0 || personItems.Count > 0)
+                {
+                    results = await Task.Run(() => SearchCatalog.BuildSuggestions(query, snapshot, profileResult, searchResult, tagItems,
+                                                                                  personItems, lookupResult), cancellationToken);
+                    if (cancellationToken.IsCancellationRequested) return;
 
-                        sender.ItemsSource = results;
-                    }
+                    sender.ItemsSource = results;
                 }
 
                 AnnounceSearchResultCount(results.Count);
@@ -157,6 +166,103 @@ namespace Fort.ind_UWP
             {
                 AppLog.Error("MainPage: hashtag suggestions failed", ex);
                 return new string[0];
+            }
+        }
+
+        private static async Task<IReadOnlyList<SocialUser>> FetchPeopleAsync(string query, CancellationToken cancellationToken)
+        {
+            var text = SearchCatalog.PeopleQueryOf(query);
+            if (text == null) return new SocialUser[0];
+
+            try
+            {
+                var result = await SocialContentService.SuggestPeopleAsync(text, cancellationToken);
+                return result.Status == SocialApiStatus.Ok ? result.Value : new SocialUser[0];
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("MainPage: people suggestions failed", ex);
+                return new SocialUser[0];
+            }
+        }
+
+        private async Task OpenLookupAsync(SocialLookupTarget target)
+        {
+            if (target == null) return;
+
+            if (SocialContentService.CurrentAccountId() == null)
+            {
+                await WebLauncher.LaunchAsync(target.FallbackUrl);
+                return;
+            }
+
+            switch (target.Kind)
+            {
+                case SocialLookupKind.Handle:
+                    AutomationHelper.AnnounceStatus(NavSearchBox, LocalizedStrings.Get("SearchLookupWorking"), "FortIndLookup");
+                    await WithWaitCursorAsync(() => SocialWindows.ShowUserByHandleAsync(target.Username, target.Host));
+                    return;
+                case SocialLookupKind.Note:
+                    ShowSocialThread(target.NoteId, false);
+                    return;
+            }
+
+            AutomationHelper.AnnounceStatus(NavSearchBox, LocalizedStrings.Get("SearchLookupWorking"), "FortIndLookup");
+            var result = await WithWaitCursorAsync(() => SocialContentService.LookupAsync(target.Link.AbsoluteUri, CancellationToken.None));
+            if (result.Status == SocialApiStatus.Ok)
+            {
+                if (result.Value.Note != null && !string.IsNullOrEmpty(result.Value.Note.Id))
+                {
+                    ShowSocialThread(result.Value.Note.Id, false);
+                    return;
+                }
+
+                if (result.Value.User != null && await SocialWindows.ShowUserDetailAsync(result.Value.User)) return;
+            }
+            else
+            {
+                AppLog.Warning($"MainPage: a link could not be looked up ({result.Status}, {result.ErrorCode})");
+            }
+
+            await WebLauncher.LaunchAsync(target.FallbackUrl);
+        }
+
+        private static async Task<T> WithWaitCursorAsync<T>(Func<Task<T>> work)
+        {
+            CoreWindow window = null;
+            CoreCursor previous = null;
+            try
+            {
+                window = CoreWindow.GetForCurrentThread();
+                if (window != null)
+                {
+                    previous = window.PointerCursor;
+                    window.PointerCursor = new CoreCursor(CoreCursorType.Wait, 0);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("MainPage: could not show the wait cursor", ex);
+            }
+
+            try
+            {
+                return await work();
+            }
+            finally
+            {
+                try
+                {
+                    if (window != null) window.PointerCursor = previous ?? new CoreCursor(CoreCursorType.Arrow, 0);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("MainPage: could not restore the cursor", ex);
+                }
             }
         }
 
@@ -210,6 +316,13 @@ namespace Fort.ind_UWP
 
         private async Task SubmitFreeTextQueryAsync(string query)
         {
+            var target = SocialLookupTarget.Parse(query);
+            if (target != null)
+            {
+                await OpenLookupAsync(target);
+                return;
+            }
+
             if (SearchCatalog.IsHashedQuery(query))
             {
                 var tag = SearchCatalog.TagNameOf(query);
@@ -281,7 +394,13 @@ namespace Fort.ind_UWP
             {
                 var notes = item as NoteSearchItem;
                 var tag = item as TagSearchItem;
-                sender.Text = notes != null ? notes.Query : tag != null ? "#" + tag.Tag : item.Title;
+                var people = item as PeopleSearchItem;
+                var lookup = item as LookupSearchItem;
+                sender.Text = notes != null ? notes.Query
+                              : tag != null ? "#" + tag.Tag
+                              : people != null ? people.Query
+                              : lookup != null ? lookup.Target.Display
+                              : item.Title;
             }
         }
 
@@ -312,12 +431,17 @@ namespace Fort.ind_UWP
 
         private void ShowNoteSearch(string query)
         {
+            ShowSearch(query, false);
+        }
+
+        private void ShowSearch(string query, bool people)
+        {
             try
             {
                 var account = SocialContentService.CurrentAccountId();
-                if (account == null || string.IsNullOrWhiteSpace(query)) return;
+                if ((account == null && !people) || string.IsNullOrWhiteSpace(query)) return;
 
-                if (HoldForUnsavedChanges(() => ShowNoteSearch(query))) return;
+                if (HoldForUnsavedChanges(() => ShowSearch(query, people))) return;
 
                 var current = ContentFrame.Content as SocialTagPage;
                 if (current != null && current.ShowsSearch(query)) return;
@@ -325,7 +449,8 @@ namespace Fort.ind_UWP
                 SelectNavItemForTag(AppConstants.NavigationSocial);
                 ClosePaneUnlessExpanded();
 
-                if (!ContentFrame.Navigate(typeof(SocialTagPage), SocialTagArgs.ForSearch(account, query)))
+                var args = people ? SocialTagArgs.ForPeopleSearch(account, query) : SocialTagArgs.ForSearch(account, query);
+                if (!ContentFrame.Navigate(typeof(SocialTagPage), args))
                 {
                     AppLog.Warning("MainPage: navigation to the note search returned false");
                 }
@@ -346,7 +471,22 @@ namespace Fort.ind_UWP
 
             var notes = item as NoteSearchItem;
             var tag = item as TagSearchItem;
-            if (notes != null)
+            var person = item as PersonSearchItem;
+            var people = item as PeopleSearchItem;
+            var lookup = item as LookupSearchItem;
+            if (lookup != null)
+            {
+                await OpenLookupAsync(lookup.Target);
+            }
+            else if (person != null)
+            {
+                await SocialWindows.ShowUserAsync(person.User);
+            }
+            else if (people != null)
+            {
+                ShowSearch(people.Query, true);
+            }
+            else if (notes != null)
             {
                 ShowNoteSearch(notes.Query);
             }

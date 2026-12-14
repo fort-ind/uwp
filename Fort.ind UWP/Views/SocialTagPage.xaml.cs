@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.UI.Core;
@@ -47,6 +48,20 @@ namespace Fort.ind_UWP
 
         private bool _filtersReady;
 
+        private readonly SocialFeedCollection<SocialUserItem> _people;
+
+        private bool _showingPeople;
+
+        private bool _notesRequested;
+
+        private bool _peopleRequested;
+
+        private ListState _peopleState = ListState.Loading;
+
+        private int _peopleVersion;
+
+        private bool _selectingTab;
+
         private bool IsReleased => _released;
 
         public SocialTagPage()
@@ -54,6 +69,7 @@ namespace Fort.ind_UWP
             this.InitializeComponent();
 
             _notes = new SocialFeedCollection<SocialNoteItem>(LoadMoreAsync, SocialFeedPaging.NonEmpty, true);
+            _people = new SocialFeedCollection<SocialUserItem>(LoadMorePeopleAsync, SocialFeedPaging.FullPage, false);
             NoteList.ItemsSource = _notes;
 
             _handlers.Add(() => SocialNoteService.Changed += SocialNoteService_Changed,
@@ -80,10 +96,23 @@ namespace Fort.ind_UWP
                 if (args == null) return;
 
                 _args = args;
-                var title = LocalizedStrings.Format(args.IsSearch ? "SocialSearchTitleFormat" : "SocialTagTitleFormat", args.Tag);
-                CaptionText.Text = LocalizedStrings.Format(args.IsSearch ? "SocialSearchCaptionFormat" : "SocialTagCaptionFormat", args.Tag);
-                AutomationProperties.SetName(NoteList, title);
+                var notesAllowed = !args.IsSearch
+                                   || (SocialContentService.CurrentAccountId() != null && SocialPolicies.Current.AllowsNoteSearch);
+                _showingPeople = args.IsSearch && (args.StartsWithPeople || !notesAllowed);
+                SearchTabStrip.Visibility = args.IsSearch && notesAllowed ? Visibility.Visible : Visibility.Collapsed;
+                _selectingTab = true;
+                try
+                {
+                    if (_showingPeople) PeopleTab.IsChecked = true;
+                    else NotesTab.IsChecked = true;
+                }
+                finally
+                {
+                    _selectingTab = false;
+                }
+
                 FilterPanel.Visibility = args.IsSearch ? Visibility.Visible : Visibility.Collapsed;
+                ApplyTab();
                 _filtersReady = true;
                 Load();
             }
@@ -130,6 +159,7 @@ namespace Fort.ind_UWP
             }
 
             _notes.ReplaceAll(new SocialNoteItem[0], false);
+            _people.ReplaceAll(new SocialUserItem[0], false);
         }
 
         public void Trim()
@@ -137,6 +167,7 @@ namespace Fort.ind_UWP
             if (_released) return;
 
             _notes.TrimToFirstPage();
+            _people.TrimToFirstPage();
         }
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -187,7 +218,12 @@ namespace Fort.ind_UWP
 
                         if (change.Kind == SocialNoteChangeKind.Reset)
                         {
-                            if (!string.Equals(_loadedAccountId, SocialContentService.CurrentAccountId(), StringComparison.Ordinal)) Load();
+                            if (!string.Equals(_loadedAccountId, SocialContentService.CurrentAccountId(), StringComparison.Ordinal))
+                            {
+                                _notesRequested = false;
+                                _peopleRequested = false;
+                                Load();
+                            }
                         }
                         else if (change.Kind == SocialNoteChangeKind.RelationChanged)
                         {
@@ -225,10 +261,17 @@ namespace Fort.ind_UWP
             }
         }
 
-        private async void Load()
+        private void Load()
+        {
+            if (_showingPeople) LoadPeople();
+            else LoadNotes();
+        }
+
+        private async void LoadNotes()
         {
             if (_args == null || _released) return;
 
+            _notesRequested = true;
             var version = ++_version;
             _loadedAccountId = SocialContentService.CurrentAccountId();
             SetState(ListState.Loading);
@@ -284,7 +327,17 @@ namespace Fort.ind_UWP
         private void SetState(ListState state)
         {
             _state = state;
+            if (!_showingPeople) ApplyState(state);
+        }
 
+        private void SetPeopleState(ListState state)
+        {
+            _peopleState = state;
+            if (_showingPeople) ApplyState(state);
+        }
+
+        private void ApplyState(ListState state)
+        {
             LoadingRing.IsActive = state == ListState.Loading;
             LoadingRing.Visibility = state == ListState.Loading ? Visibility.Visible : Visibility.Collapsed;
 
@@ -295,21 +348,108 @@ namespace Fort.ind_UWP
 
             if (state == ListState.Empty)
             {
-                StateGlyph.Glyph = "";
-                StateText.Text = LocalizedStrings.Format(_args != null && _args.IsSearch ? "SocialSearchEmptyFormat" : "SocialTagEmptyFormat",
-                                                         _args == null ? "" : _args.Tag);
+                StateGlyph.Glyph = _showingPeople ? "" : "";
+                var emptyKey = _showingPeople ? "SocialSearchPeopleEmptyFormat"
+                               : _args != null && _args.IsSearch ? "SocialSearchEmptyFormat" : "SocialTagEmptyFormat";
+                StateText.Text = LocalizedStrings.Format(emptyKey, _args == null ? "" : _args.Tag);
                 StateButton.Visibility = Visibility.Collapsed;
             }
             else
             {
                 StateGlyph.Glyph = "";
-                var unavailable = string.Equals(_failedKey, "SocialSearchUnavailable", StringComparison.Ordinal);
-                StateText.Text = LocalizedStrings.Get(_failedKey);
+                var unavailable = !_showingPeople && string.Equals(_failedKey, "SocialSearchUnavailable", StringComparison.Ordinal);
+                StateText.Text = LocalizedStrings.Get(_showingPeople ? "SocialSearchPeopleFailed" : _failedKey);
                 StateButton.Content = LocalizedStrings.Get("SocialRetryButton");
                 StateButton.Visibility = unavailable ? Visibility.Collapsed : Visibility.Visible;
             }
 
             AutomationHelper.AnnounceLiveRegion(StateText);
+        }
+
+        private void ApplyTab()
+        {
+            NoteList.ItemsSource = null;
+            NoteList.ItemTemplate = (DataTemplate)Resources[_showingPeople ? "SocialSearchUserTemplate" : "SocialNoteItemTemplate"];
+            NoteList.ItemsSource = _showingPeople ? (object)_people : _notes;
+
+            FileTypeBox.Visibility = _showingPeople ? Visibility.Collapsed : Visibility.Visible;
+            LocalOnlyBox.Margin = new Thickness(_showingPeople ? 0 : 16, 0, 0, 0);
+
+            if (_args == null) return;
+
+            var search = _args.IsSearch;
+            var title = LocalizedStrings.Format(search ? "SocialSearchTitleFormat" : "SocialTagTitleFormat", _args.Tag);
+            CaptionText.Text = LocalizedStrings.Format(_showingPeople ? "SocialSearchPeopleCaptionFormat"
+                                                       : search ? "SocialSearchCaptionFormat" : "SocialTagCaptionFormat",
+                                                       _args.Tag);
+            AutomationProperties.SetName(NoteList, title);
+        }
+
+        private void SearchTab_Checked(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (_selectingTab || _args == null || _released) return;
+
+                var people = ReferenceEquals(sender, PeopleTab);
+                if (people == _showingPeople) return;
+
+                _showingPeople = people;
+                ApplyTab();
+
+                if (people ? !_peopleRequested : !_notesRequested) Load();
+                else ApplyState(people ? _peopleState : _state);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialTagPage: could not switch the search tab", ex);
+            }
+        }
+
+        private async void LoadPeople()
+        {
+            if (_args == null || _released) return;
+
+            _peopleRequested = true;
+            var version = ++_peopleVersion;
+            SetPeopleState(ListState.Loading);
+
+            try
+            {
+                var result = await SocialContentService.SearchPeopleAsync(_args.Tag, _localOnly, 0, _cancellation.Token);
+                if (version != _peopleVersion || IsReleased) return;
+
+                if (result.Status != SocialApiStatus.Ok)
+                {
+                    SetPeopleState(ListState.Failed);
+                    return;
+                }
+
+                var items = SocialUserItem.CreateAll(result.Value, 0);
+                _people.ReplaceAll(items, result.Value.Count >= AppConstants.SocialFeedPageSize);
+                SetPeopleState(items.Count == 0 ? ListState.Empty : ListState.Ready);
+            }
+            catch (OperationCanceledException)
+            {
+                Debug.WriteLine("SocialTagPage: people search cancelled");
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialTagPage: people search failed", ex);
+                if (version == _peopleVersion && !IsReleased) SetPeopleState(ListState.Failed);
+            }
+        }
+
+        private async Task<IReadOnlyList<SocialUserItem>> LoadMorePeopleAsync(string untilId, CancellationToken cancellationToken)
+        {
+            if (_args == null || _released) return null;
+
+            int last;
+            var offset = int.TryParse(untilId, NumberStyles.Integer, CultureInfo.InvariantCulture, out last) ? last + 1 : _people.Count;
+            var result = await SocialContentService.SearchPeopleAsync(_args.Tag, _localOnly, offset, cancellationToken);
+            if (result.Status != SocialApiStatus.Ok) return null;
+
+            return SocialUserItem.CreateAll(result.Value, offset);
         }
 
         private void Filter_Changed(object sender, RoutedEventArgs e)
@@ -322,6 +462,8 @@ namespace Fort.ind_UWP
                 var type = item == null ? null : item.Tag as string;
                 _fileType = string.IsNullOrEmpty(type) ? null : type;
                 _localOnly = LocalOnlyBox.IsChecked.GetValueOrDefault();
+                _notesRequested = false;
+                _peopleRequested = false;
                 Load();
             }
             catch (Exception ex)
@@ -339,7 +481,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                if (_state == ListState.Failed) Load();
+                if ((_showingPeople ? _peopleState : _state) == ListState.Failed) Load();
             }
             catch (Exception ex)
             {
@@ -363,6 +505,13 @@ namespace Fort.ind_UWP
         {
             try
             {
+                var person = e.ClickedItem as SocialUserItem;
+                if (person != null)
+                {
+                    await SocialWindows.ShowUserAsync(person.User);
+                    return;
+                }
+
                 var item = e.ClickedItem as SocialNoteItem;
                 if (item == null) return;
 

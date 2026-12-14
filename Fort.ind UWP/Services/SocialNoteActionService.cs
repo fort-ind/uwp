@@ -57,6 +57,11 @@ namespace Fort.ind_UWP
             }
         }
 
+        public static bool CanQuote(SocialNoteItem item)
+        {
+            return CanRenote(item) && SocialPolicies.Current.AllowsQuotes;
+        }
+
         public static bool CanRenoteAs(SocialNoteItem item, string visibility)
         {
             if (!CanRenote(item)) return false;

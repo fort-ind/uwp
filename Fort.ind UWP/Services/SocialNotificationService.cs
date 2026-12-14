@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Background;
 using Windows.Storage;
+using Windows.UI.Xaml;
 
 namespace Fort.ind_UWP
 {
@@ -46,6 +47,22 @@ namespace Fort.ind_UWP
         public static event EventHandler<SocialNotification> NotificationArrived;
 
         public static event EventHandler NeedsSignInAgainChanged;
+
+        public static event EventHandler Flushed;
+
+        public static event EventHandler GroupingChanged;
+
+        public static bool GroupsNotifications
+        {
+            get { return AppSettings.ReadBool(AppConstants.SettingSocialGroupNotifications, true); }
+            set
+            {
+                if (value == GroupsNotifications) return;
+
+                AppSettings.Write(AppConstants.SettingSocialGroupNotifications, value);
+                Raise(GroupingChanged, "grouping");
+            }
+        }
 
         public static bool NeedsSignInAgain
         {
@@ -312,6 +329,60 @@ namespace Fort.ind_UWP
             catch (Exception ex)
             {
                 AppLog.Error("SocialNotificationService: mark read failed", ex);
+            }
+        }
+
+        public static async Task<string> MarkAllReadInBackgroundAsync(string account, CancellationToken cancellationToken)
+        {
+            if (!IsActiveAccount(account)) return LocalizedStrings.Get("SocialToastFailedAccount");
+
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            if (string.IsNullOrEmpty(token)) return LocalizedStrings.Get("SocialToastFailedSignedOut");
+
+            var result = await SocialApiService.GetNotificationsAsync(token, null, 1, true, cancellationToken);
+            ObservePermission(result.Status);
+            if (result.Status == SocialApiStatus.PermissionDenied) return LocalizedStrings.Get("SocialToastFailedPermission");
+            if (result.Status != SocialApiStatus.Ok) return LocalizedStrings.Get("SocialActionErrorGeneric");
+
+            ApplyUnreadCount(0);
+            return null;
+        }
+
+        public static async Task<bool?> FlushAsync(UIElement owner)
+        {
+            if (!await SocialPermissions.EnsureAsync(owner, SocialPermissions.WriteNotifications, SocialSignInPrompt.Notifications))
+            {
+                return null;
+            }
+
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            var result = await SocialApiService.FlushNotificationsAsync(token, CancellationToken.None);
+            if (result.Status == SocialApiStatus.PermissionDenied)
+            {
+                await SocialPermissions.HandleDeniedAsync(owner, SocialPermissions.WriteNotifications, SocialSignInPrompt.Notifications);
+                return null;
+            }
+
+            if (result.Status != SocialApiStatus.Ok)
+            {
+                AppLog.Warning($"SocialNotificationService: clearing notifications failed ({result.Status})");
+                return false;
+            }
+
+            ApplyUnreadCount(0);
+            Raise(Flushed, "flush");
+            return true;
+        }
+
+        private static void Raise(EventHandler handler, string what)
+        {
+            try
+            {
+                handler?.Invoke(null, EventArgs.Empty);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error($"SocialNotificationService: a {what} handler failed", ex);
             }
         }
 
@@ -914,6 +985,7 @@ namespace Fort.ind_UWP
                 if (item.IsFollowRequest) toast.FollowRequest = SocialToastActions.FollowRequestFor(notification.User, account);
             }
 
+            toast.MarkAllRead = SocialToastActions.MarkAllReadFor(account);
             LiveTileService.ShowGroupedToast(toast);
         }
 
@@ -934,6 +1006,7 @@ namespace Fort.ind_UWP
                 Tag = "summary"
             };
             toast.AddArgument(AppConstants.ToastArgumentOpen, AppConstants.ToastOpenNotifications);
+            toast.MarkAllRead = SocialToastActions.MarkAllReadFor(ReadActiveAccount());
 
             LiveTileService.ShowGroupedToast(toast);
         }
@@ -993,8 +1066,11 @@ namespace Fort.ind_UWP
                         break;
                     }
                 case "readAllNotifications":
+                    ApplyUnreadCount(0);
+                    break;
                 case "notificationFlushed":
                     ApplyUnreadCount(0);
+                    Raise(Flushed, "flush");
                     break;
                 case "newChatMessage":
                     SocialChatService.ApplyFromMainChannel(SocialChatMessage.FromJson(e.Body));

@@ -63,6 +63,7 @@ namespace Fort.ind_UWP
             try
             {
                 _args = e.Parameter as SocialChatArgs;
+                if (_args != null && e.NavigationMode == NavigationMode.Back) _args = _args.WithFocus(null);
                 ChatView.CanPopOut = !IsOwnWindow;
                 if (_args != null && SocialContentService.IsCurrentAccount(_args.Account)) ChatView.Open(_args);
             }
@@ -74,7 +75,7 @@ namespace Fort.ind_UWP
 
         private void SocialChatConversationPage_Loaded(object sender, RoutedEventArgs e)
         {
-            ChatView.FocusComposer();
+            if (_args == null || _args.FocusMessageId == null) ChatView.FocusComposer();
         }
 
         private void ChatView_Left(object sender, string key)

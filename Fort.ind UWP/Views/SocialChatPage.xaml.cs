@@ -89,7 +89,7 @@ namespace Fort.ind_UWP
                 EnsureAccount();
                 if (args == null || string.IsNullOrEmpty(args.Key) || _account == null) return;
 
-                _selected = args;
+                _selected = args.WithFocus(null);
                 SelectTab(args.IsRoom);
 
                 var row = Find(args.Key);
@@ -98,7 +98,7 @@ namespace Fort.ind_UWP
                     ChatView.Open(args);
                     ShowPicker(false);
                     ConversationList.SelectedItem = row;
-                    ChatView.FocusComposer();
+                    if (args.FocusMessageId == null) ChatView.FocusComposer();
                     return;
                 }
 
@@ -116,6 +116,7 @@ namespace Fort.ind_UWP
             _handlers.Detach();
             CancelLoad();
             _searchDebounce.Cancel();
+            _messageSearchDebounce.Cancel();
             ChatView.Release();
         }
 
@@ -221,6 +222,8 @@ namespace Fort.ind_UWP
                 _rooms.Clear();
                 _selected = null;
                 ChatView.Close();
+                EndMessageSearch();
+                MessageSearchBox.Text = "";
                 reload = true;
             }
 

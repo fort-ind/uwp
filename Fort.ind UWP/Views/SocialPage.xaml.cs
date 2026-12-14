@@ -24,7 +24,7 @@ namespace Fort.ind_UWP
 
         private const int ForYouIndex = 0;
 
-        private const int NotificationsIndex = 5;
+        private const int NotificationsIndex = 6;
 
         private static int LastPivotIndex { get; set; } = ForYouIndex;
 
@@ -35,6 +35,8 @@ namespace Fort.ind_UWP
         private readonly TimelineFeed _following;
 
         private readonly TimelineFeed _local;
+
+        private readonly TimelineFeed _social;
 
         private readonly TimelineFeed _global;
 
@@ -102,6 +104,10 @@ namespace Fort.ind_UWP
                                     LocalRefreshContainer, LocalRefreshFailedInfoBar, LocalLoadingRing, LocalStatePanel,
                                     LocalStateGlyph, LocalStateText, LocalStateButton,
                                     "SocialLocalEmpty", "SocialLocalFailed");
+            _social = CreateTimeline(SocialTimeline.Social, HybridPivotItem, HybridList,
+                                     HybridRefreshContainer, HybridRefreshFailedInfoBar, HybridLoadingRing, HybridStatePanel,
+                                     HybridStateGlyph, HybridStateText, HybridStateButton,
+                                     "SocialHybridEmpty", "SocialHybridFailed");
             _global = CreateTimeline(SocialTimeline.Global, GlobalPivotItem, GlobalList,
                                     GlobalRefreshContainer, GlobalRefreshFailedInfoBar, GlobalLoadingRing, GlobalStatePanel,
                                      GlobalStateGlyph, GlobalStateText, GlobalStateButton,
@@ -110,9 +116,9 @@ namespace Fort.ind_UWP
                                           CollectionsRefreshContainer, CollectionsRefreshFailedInfoBar, CollectionsLoadingRing, CollectionsStatePanel,
                                           CollectionsStateGlyph, CollectionsStateText, CollectionsStateButton,
                                           "SocialListEmpty", "SocialCollectionsFailed");
-            _timelines = new[] { _forYou, _following, _local, _global, _collections };
+            _timelines = new[] { _forYou, _following, _local, _social, _global, _collections };
             InitializeRefreshes();
-            _signedInPivotItems = new[] { ForYouPivotItem, FollowingPivotItem, LocalPivotItem, GlobalPivotItem, CollectionsPivotItem, NotificationsPivotItem };
+            _signedInPivotItems = new[] { ForYouPivotItem, FollowingPivotItem, LocalPivotItem, HybridPivotItem, GlobalPivotItem, CollectionsPivotItem, NotificationsPivotItem };
 
             _notifications = new SocialFeedCollection<SocialFeedItem>(LoadMoreNotificationsAsync, SocialFeedPaging.FullPage, true);
             _mentions = new SocialFeedCollection<SocialFeedItem>(LoadMoreMentionsAsync, SocialFeedPaging.FullPage, true);
@@ -134,6 +140,10 @@ namespace Fort.ind_UWP
                           () => ProfileService.AuthStateChanged -= OnAuthStateChanged)
                      .Add(() => SocialNotificationService.NotificationArrived += OnNotificationArrived,
                           () => SocialNotificationService.NotificationArrived -= OnNotificationArrived)
+                     .Add(() => SocialNotificationService.Flushed += OnNotificationsFlushed,
+                          () => SocialNotificationService.Flushed -= OnNotificationsFlushed)
+                     .Add(() => SocialNotificationService.GroupingChanged += OnNotificationGroupingChanged,
+                          () => SocialNotificationService.GroupingChanged -= OnNotificationGroupingChanged)
                      .Add(() => Window.Current.Activated += OnWindowActivated,
                           () =>
                           {
@@ -150,6 +160,7 @@ namespace Fort.ind_UWP
                           () => SocialNoteService.Changed -= OnNoteChanged);
 
             AddFollowRequestHandler(_handlers);
+            AddLiveHandlers(_handlers);
         }
 
         internal void ShowNotifications()
@@ -178,6 +189,7 @@ namespace Fort.ind_UWP
                 if (narrow == inRow) return;
 
                 TagsFlyout.Hide();
+                TimelineFilterFlyout.Hide();
                 if (narrow)
                 {
                     SocialPivot.RightHeader = null;
@@ -217,6 +229,8 @@ namespace Fort.ind_UWP
                 CatchUpNotifications();
             }
             _loadedBefore = true;
+
+            StartLive();
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -259,6 +273,7 @@ namespace Fort.ind_UWP
         public void Release()
         {
             _handlers.Detach();
+            StopLive();
         }
 
         private async void OnNoteChanged(object sender, SocialNoteChange change)
@@ -331,6 +346,7 @@ namespace Fort.ind_UWP
             }
 
             EnsureSelectedFeedLoaded();
+            UpdateLiveWatch();
         }
 
         private void ApplyPivotItems(bool signedOut)
@@ -366,6 +382,7 @@ namespace Fort.ind_UWP
                 feed.Version++;
                 feed.Requested = false;
                 feed.Items.ReplaceAll(new SocialNoteItem[0], false);
+                ClearPending(feed);
             }
             ResetCollections();
             _notificationsVersion++;
@@ -419,6 +436,8 @@ namespace Fort.ind_UWP
 
             if (!IsSignedOut) LastPivotIndex = SocialPivot.SelectedIndex;
             EnsureSelectedFeedLoaded();
+            UpdateLiveWatch();
+            UpdateFilterButton();
 
             if (IsViewingNotifications())
             {
@@ -518,12 +537,7 @@ namespace Fort.ind_UWP
                     return true;
                 }
 
-                var items = new List<SocialFeedItem>();
-                foreach (var notification in result.Value)
-                {
-                    var item = SocialFeedItem.FromNotification(notification, items.Count < unreadAtOpen);
-                    if (item != null) items.Add(item);
-                }
+                var items = SocialFeedItem.FromNotifications(result.Value, unreadAtOpen, SocialNotificationService.GroupsNotifications);
 
                 _notifications.ReplaceAll(items, result.Value.Count >= AppConstants.SocialFeedPageSize);
                 SetNotificationsState(items.Count == 0 ? FeedState.Empty : FeedState.Ready);
@@ -586,9 +600,7 @@ namespace Fort.ind_UWP
             var result = await SocialNotificationService.FetchNotificationsAsync(untilId, false, cancellationToken);
             if (result.Status != SocialApiStatus.Ok) return null;
 
-            return result.Value.Select(notification => SocialFeedItem.FromNotification(notification, false))
-                               .Where(item => item != null)
-                               .ToList();
+            return SocialFeedItem.FromNotifications(result.Value, 0, SocialNotificationService.GroupsNotifications);
         }
 
         private async Task<IReadOnlyList<SocialFeedItem>> LoadMoreMentionsAsync(string untilId, CancellationToken cancellationToken)
@@ -836,9 +848,9 @@ namespace Fort.ind_UWP
             if (_notificationsState != FeedState.Ready && _notificationsState != FeedState.Empty) return;
 
             if (_notifications.HasDroppedHead) return;
-            if (_notifications.Any(existing => string.Equals(existing.Id, notification.Id, StringComparison.Ordinal))) return;
+            if (_notifications.Any(existing => existing.Contains(notification.Id))) return;
 
-            var item = SocialFeedItem.FromNotification(notification, true);
+            var item = LiveNotificationRow(notification);
             if (item == null) return;
 
             _notifications.Insert(0, item);

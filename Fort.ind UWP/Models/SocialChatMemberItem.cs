@@ -1,3 +1,4 @@
+using System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Media;
 
@@ -13,6 +14,29 @@ namespace Fort.ind_UWP
         {
             User = user;
             IsOwner = isOwner;
+        }
+
+        public SocialChatMemberItem(SocialUser user, DateTimeOffset invitedAt)
+        {
+            User = user;
+            InvitedAt = invitedAt;
+        }
+
+        public DateTimeOffset? InvitedAt { get; private set; }
+
+        public string InvitedText
+        {
+            get
+            {
+                return InvitedAt.HasValue
+                       ? LocalizedStrings.Format("SocialChatRoomInvitedWhenFormat", RelativeTime.Short(InvitedAt.GetValueOrDefault(), DateTimeOffset.Now))
+                       : "";
+            }
+        }
+
+        public Visibility InvitedVisibility
+        {
+            get { return InvitedAt.HasValue ? Visibility.Visible : Visibility.Collapsed; }
         }
 
         public SocialUser User { get; private set; }
@@ -38,6 +62,11 @@ namespace Fort.ind_UWP
         {
             get
             {
+                if (InvitedAt.HasValue)
+                {
+                    return LocalizedStrings.Format("SocialChatRoomInvitedAutomationFormat", PlainName, Handle, InvitedText);
+                }
+
                 return LocalizedStrings.Format(IsOwner ? "SocialChatRoomOwnerAutomationFormat" : "SocialChatRoomMemberAutomationFormat",
                                                PlainName, Handle);
             }

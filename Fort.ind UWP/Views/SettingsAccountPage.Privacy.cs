@@ -61,6 +61,7 @@ namespace Fort.ind_UWP
             {
                 LoadPrivacy();
                 LoadModeration();
+                LoadSentRequests();
             });
         }
 

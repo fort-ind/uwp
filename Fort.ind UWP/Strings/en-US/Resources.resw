@@ -5603,4 +5603,1141 @@ Open your profile and try again.</value>
   <data name="SocialChatNewRoomCreate" xml:space="preserve">
     <value>Create</value>
   </data>
+  <data name="SocialHybridPivotItem.Header" xml:space="preserve">
+    <value>Social</value>
+  </data>
+  <data name="SocialHybridList.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Social timeline</value>
+  </data>
+  <data name="SocialHybridLoading.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Loading the social timeline</value>
+  </data>
+  <data name="SocialHybridEmpty" xml:space="preserve">
+    <value>Nothing here yet. Notes from people you follow and everyone on fort.social show up here.</value>
+  </data>
+  <data name="SocialHybridFailed" xml:space="preserve">
+    <value>Couldn't load the social timeline.</value>
+  </data>
+  <data name="SocialTimelineFilterName" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="SocialTimelineFilterActiveName" xml:space="preserve">
+    <value>Filter (filters on)</value>
+  </data>
+  <data name="SocialTimelineFilterHeaderFormat" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="SocialTimelineFilterRenotes" xml:space="preserve">
+    <value>Show renotes</value>
+  </data>
+  <data name="SocialTimelineFilterReplies" xml:space="preserve">
+    <value>Show replies</value>
+  </data>
+  <data name="SocialTimelineFilterQuotes" xml:space="preserve">
+    <value>Show quotes</value>
+  </data>
+  <data name="SocialTimelineFilterNonPublic" xml:space="preserve">
+    <value>Show home and followers-only notes</value>
+  </data>
+  <data name="SocialTimelineFilterMediaOnly" xml:space="preserve">
+    <value>Only notes with media</value>
+  </data>
+  <data name="SocialTimelineFilterBots" xml:space="preserve">
+    <value>Show bots</value>
+  </data>
+  <data name="SocialTimelineFilterRepliesMediaNote.Text" xml:space="preserve">
+    <value>fort.social can't show replies and media-only at the same time, so turning one on turns the other off.</value>
+  </data>
+  <data name="SocialNewPostsPill" xml:space="preserve">
+    <value>New posts</value>
+  </data>
+  <data name="SocialNewPostsPillOne" xml:space="preserve">
+    <value>1 new post</value>
+  </data>
+  <data name="SocialNewPostsPillFormat" xml:space="preserve">
+    <value>{0} new posts</value>
+  </data>
+  <data name="LiveTimelinesHeading.Text" xml:space="preserve">
+    <value>Live timelines</value>
+  </data>
+  <data name="LiveTimelinesToggle.Header" xml:space="preserve">
+    <value>Live timeline updates</value>
+  </data>
+  <data name="LiveTimelinesDescription.Text" xml:space="preserve">
+    <value>New notes appear in the timeline you're looking at as they're posted. Turn this off to only get new notes when you refresh.</value>
+  </data>
+  <data name="SocialNotificationAchievementFormat" xml:space="preserve">
+    <value>You earned an achievement!: {0}</value>
+  </data>
+  <data name="SocialNotificationReactionGroupTwoFormat" xml:space="preserve">
+    <value>{0} and {1} reacted to your note</value>
+  </data>
+  <data name="SocialNotificationReactionGroupOneMoreFormat" xml:space="preserve">
+    <value>{0}, {1} and 1 other reacted to your note</value>
+  </data>
+  <data name="SocialNotificationReactionGroupManyFormat" xml:space="preserve">
+    <value>{0}, {1} and {2} others reacted to your note</value>
+  </data>
+  <data name="SocialNotificationRenoteGroupTwoFormat" xml:space="preserve">
+    <value>{0} and {1} renoted your note</value>
+  </data>
+  <data name="SocialNotificationRenoteGroupOneMoreFormat" xml:space="preserve">
+    <value>{0}, {1} and 1 other renoted your note</value>
+  </data>
+  <data name="SocialNotificationRenoteGroupManyFormat" xml:space="preserve">
+    <value>{0}, {1} and {2} others renoted your note</value>
+  </data>
+  <data name="SocialEditHistoryTitle.Text" xml:space="preserve">
+    <value>Edit history</value>
+  </data>
+  <data name="SocialEditHistoryLoading.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Loading the edit history</value>
+  </data>
+  <data name="SocialEditHistoryCurrentFormat" xml:space="preserve">
+    <value>Current version · edited {0}</value>
+  </data>
+  <data name="SocialEditHistoryVersionFormat" xml:space="preserve">
+    <value>Written {0} · replaced {1}</value>
+  </data>
+  <data name="SocialEditHistoryNoText" xml:space="preserve">
+    <value>(no text)</value>
+  </data>
+  <data name="SocialEditHistoryFailed" xml:space="preserve">
+    <value>Couldn't load the edit history.</value>
+  </data>
+  <data name="SocialEditHistoryNone" xml:space="preserve">
+    <value>fort.social has no earlier versions of this note.</value>
+  </data>
+  <data name="SocialNoteEditedButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Edited. Show the edit history</value>
+  </data>
+  <data name="SocialNoteEditedButtonTooltipFormat" xml:space="preserve">
+    <value>Edited {0}. Select to see the edit history.</value>
+  </data>
+  <data name="SocialMenuEditHistory" xml:space="preserve">
+    <value>Edit history</value>
+  </data>
+  <data name="SocialSignInPromptNotificationsTitle" xml:space="preserve">
+    <value>Sign in again to clear notifications</value>
+  </data>
+  <data name="SocialToastMarkAllReadButton" xml:space="preserve">
+    <value>Mark all read</value>
+  </data>
+  <data name="SocialToastMarkAllReadFailedTitle" xml:space="preserve">
+    <value>Couldn't mark your notifications read</value>
+  </data>
+  <data name="SocialNotificationsMoreButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>More notification options</value>
+  </data>
+  <data name="SocialNotificationsMoreButton.[using:Windows.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>More options</value>
+  </data>
+  <data name="SocialNotificationsMarkAllRead.Text" xml:space="preserve">
+    <value>Mark all as read</value>
+  </data>
+  <data name="SocialNotificationsClear.Text" xml:space="preserve">
+    <value>Clear all notifications…</value>
+  </data>
+  <data name="SocialNotificationsMarkedReadAnnouncement" xml:space="preserve">
+    <value>All notifications marked as read</value>
+  </data>
+  <data name="SocialNotificationsClearTitle" xml:space="preserve">
+    <value>Clear all notifications?</value>
+  </data>
+  <data name="SocialNotificationsClearBody" xml:space="preserve">
+    <value>This deletes every notification on fort.social, here and everywhere else you're signed in...</value>
+  </data>
+  <data name="SocialNotificationsClearConfirm" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="SocialNotificationsClearedAnnouncement" xml:space="preserve">
+    <value>Notifications cleared!</value>
+  </data>
+  <data name="SocialNotificationsClearFailedTitle" xml:space="preserve">
+    <value>Couldn't clear your notifications</value>
+  </data>
+  <data name="SocialGroupNotificationsToggle.Header" xml:space="preserve">
+    <value>Group reactions and renotes</value>
+  </data>
+  <data name="SocialGroupNotificationsDescription.Text" xml:space="preserve">
+    <value>Reactions and renotes on the same note show as one row in Notifications</value>
+  </data>
+  <data name="SocialAchievementTitle_notes1" xml:space="preserve">
+    <value>just setting up my shonk</value>
+  </data>
+  <data name="SocialAchievementDescription_notes1" xml:space="preserve">
+    <value>Post your first note</value>
+  </data>
+  <data name="SocialAchievementTitle_notes10" xml:space="preserve">
+    <value>Some notes</value>
+  </data>
+  <data name="SocialAchievementDescription_notes10" xml:space="preserve">
+    <value>Post 10 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes100" xml:space="preserve">
+    <value>A lot of notes</value>
+  </data>
+  <data name="SocialAchievementDescription_notes100" xml:space="preserve">
+    <value>Post 100 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes500" xml:space="preserve">
+    <value>Covered in notes</value>
+  </data>
+  <data name="SocialAchievementDescription_notes500" xml:space="preserve">
+    <value>Post 500 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes1000" xml:space="preserve">
+    <value>A mountain of notes</value>
+  </data>
+  <data name="SocialAchievementDescription_notes1000" xml:space="preserve">
+    <value>Post 1,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes5000" xml:space="preserve">
+    <value>Overflowing notes</value>
+  </data>
+  <data name="SocialAchievementDescription_notes5000" xml:space="preserve">
+    <value>Post 5,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes10000" xml:space="preserve">
+    <value>Supernote</value>
+  </data>
+  <data name="SocialAchievementDescription_notes10000" xml:space="preserve">
+    <value>Post 10,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes20000" xml:space="preserve">
+    <value>Need... more... notes...</value>
+  </data>
+  <data name="SocialAchievementDescription_notes20000" xml:space="preserve">
+    <value>Post 20,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes30000" xml:space="preserve">
+    <value>Notes notes notes!</value>
+  </data>
+  <data name="SocialAchievementDescription_notes30000" xml:space="preserve">
+    <value>Post 30,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes40000" xml:space="preserve">
+    <value>Note factory</value>
+  </data>
+  <data name="SocialAchievementDescription_notes40000" xml:space="preserve">
+    <value>Post 40,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes50000" xml:space="preserve">
+    <value>Planet of notes</value>
+  </data>
+  <data name="SocialAchievementDescription_notes50000" xml:space="preserve">
+    <value>Post 50,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes60000" xml:space="preserve">
+    <value>Note quasar</value>
+  </data>
+  <data name="SocialAchievementDescription_notes60000" xml:space="preserve">
+    <value>Post 60,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes70000" xml:space="preserve">
+    <value>Note black hole</value>
+  </data>
+  <data name="SocialAchievementDescription_notes70000" xml:space="preserve">
+    <value>Post 70,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes80000" xml:space="preserve">
+    <value>Note galaxy</value>
+  </data>
+  <data name="SocialAchievementDescription_notes80000" xml:space="preserve">
+    <value>Post 80,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes90000" xml:space="preserve">
+    <value>Note universe</value>
+  </data>
+  <data name="SocialAchievementDescription_notes90000" xml:space="preserve">
+    <value>Post 90,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_notes100000" xml:space="preserve">
+    <value>ALL YOUR NOTE ARE BELONG TO US</value>
+  </data>
+  <data name="SocialAchievementDescription_notes100000" xml:space="preserve">
+    <value>Post 100,000 notes</value>
+  </data>
+  <data name="SocialAchievementTitle_login3" xml:space="preserve">
+    <value>Beginner I</value>
+  </data>
+  <data name="SocialAchievementDescription_login3" xml:space="preserve">
+    <value>Log in for a total of 3 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login7" xml:space="preserve">
+    <value>Beginner II</value>
+  </data>
+  <data name="SocialAchievementDescription_login7" xml:space="preserve">
+    <value>Log in for a total of 7 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login15" xml:space="preserve">
+    <value>Beginner III</value>
+  </data>
+  <data name="SocialAchievementDescription_login15" xml:space="preserve">
+    <value>Log in for a total of 15 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login30" xml:space="preserve">
+    <value>Misskist I</value>
+  </data>
+  <data name="SocialAchievementDescription_login30" xml:space="preserve">
+    <value>Log in for a total of 30 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login60" xml:space="preserve">
+    <value>Misskist II</value>
+  </data>
+  <data name="SocialAchievementDescription_login60" xml:space="preserve">
+    <value>Log in for a total of 60 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login100" xml:space="preserve">
+    <value>Misskist III</value>
+  </data>
+  <data name="SocialAchievementDescription_login100" xml:space="preserve">
+    <value>Log in for a total of 100 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login200" xml:space="preserve">
+    <value>Regular I</value>
+  </data>
+  <data name="SocialAchievementDescription_login200" xml:space="preserve">
+    <value>Log in for a total of 200 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login300" xml:space="preserve">
+    <value>Regular II</value>
+  </data>
+  <data name="SocialAchievementDescription_login300" xml:space="preserve">
+    <value>Log in for a total of 300 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login400" xml:space="preserve">
+    <value>Regular III</value>
+  </data>
+  <data name="SocialAchievementDescription_login400" xml:space="preserve">
+    <value>Log in for a total of 400 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login500" xml:space="preserve">
+    <value>Expert I</value>
+  </data>
+  <data name="SocialAchievementDescription_login500" xml:space="preserve">
+    <value>Log in for a total of 500 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login600" xml:space="preserve">
+    <value>Expert II</value>
+  </data>
+  <data name="SocialAchievementDescription_login600" xml:space="preserve">
+    <value>Log in for a total of 600 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login700" xml:space="preserve">
+    <value>Expert III</value>
+  </data>
+  <data name="SocialAchievementDescription_login700" xml:space="preserve">
+    <value>Log in for a total of 700 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login800" xml:space="preserve">
+    <value>Master of Notes I</value>
+  </data>
+  <data name="SocialAchievementDescription_login800" xml:space="preserve">
+    <value>Log in for a total of 800 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login900" xml:space="preserve">
+    <value>Master of Notes II</value>
+  </data>
+  <data name="SocialAchievementDescription_login900" xml:space="preserve">
+    <value>Log in for a total of 900 days</value>
+  </data>
+  <data name="SocialAchievementTitle_login1000" xml:space="preserve">
+    <value>Master of Notes III</value>
+  </data>
+  <data name="SocialAchievementDescription_login1000" xml:space="preserve">
+    <value>Log in for a total of 1,000 days</value>
+  </data>
+  <data name="SocialAchievementTitle_passedSinceAccountCreated1" xml:space="preserve">
+    <value>One Year Anniversary</value>
+  </data>
+  <data name="SocialAchievementDescription_passedSinceAccountCreated1" xml:space="preserve">
+    <value>One year has passed since your account was created</value>
+  </data>
+  <data name="SocialAchievementTitle_passedSinceAccountCreated2" xml:space="preserve">
+    <value>Two Year Anniversary</value>
+  </data>
+  <data name="SocialAchievementDescription_passedSinceAccountCreated2" xml:space="preserve">
+    <value>Two years have passed since your account was created</value>
+  </data>
+  <data name="SocialAchievementTitle_passedSinceAccountCreated3" xml:space="preserve">
+    <value>Three Year Anniversary</value>
+  </data>
+  <data name="SocialAchievementDescription_passedSinceAccountCreated3" xml:space="preserve">
+    <value>Three years have passed since your account was created</value>
+  </data>
+  <data name="SocialAchievementTitle_loggedInOnBirthday" xml:space="preserve">
+    <value>Happy Birthday</value>
+  </data>
+  <data name="SocialAchievementDescription_loggedInOnBirthday" xml:space="preserve">
+    <value>Log in on your birthday</value>
+  </data>
+  <data name="SocialAchievementTitle_loggedInOnNewYearsDay" xml:space="preserve">
+    <value>Happy New Year!</value>
+  </data>
+  <data name="SocialAchievementDescription_loggedInOnNewYearsDay" xml:space="preserve">
+    <value>Logged in on the first day of the year</value>
+  </data>
+  <data name="SocialAchievementTitle_noteClipped1" xml:space="preserve">
+    <value>Must... clip...</value>
+  </data>
+  <data name="SocialAchievementDescription_noteClipped1" xml:space="preserve">
+    <value>Clip your first note</value>
+  </data>
+  <data name="SocialAchievementTitle_noteFavorited1" xml:space="preserve">
+    <value>Stargazer</value>
+  </data>
+  <data name="SocialAchievementDescription_noteFavorited1" xml:space="preserve">
+    <value>Favorite your first note</value>
+  </data>
+  <data name="SocialAchievementTitle_myNoteFavorited1" xml:space="preserve">
+    <value>Seeking Stars</value>
+  </data>
+  <data name="SocialAchievementDescription_myNoteFavorited1" xml:space="preserve">
+    <value>Have somebody else favorite one of your notes</value>
+  </data>
+  <data name="SocialAchievementTitle_profileFilled" xml:space="preserve">
+    <value>Well-prepared</value>
+  </data>
+  <data name="SocialAchievementDescription_profileFilled" xml:space="preserve">
+    <value>Set up your profile</value>
+  </data>
+  <data name="SocialAchievementTitle_markedAsCat" xml:space="preserve">
+    <value>I Am a Cat</value>
+  </data>
+  <data name="SocialAchievementDescription_markedAsCat" xml:space="preserve">
+    <value>Mark your account as a cat</value>
+  </data>
+  <data name="SocialAchievementTitle_following1" xml:space="preserve">
+    <value>Following your first user</value>
+  </data>
+  <data name="SocialAchievementDescription_following1" xml:space="preserve">
+    <value>Follow a user</value>
+  </data>
+  <data name="SocialAchievementTitle_following10" xml:space="preserve">
+    <value>Keep up... keep up...</value>
+  </data>
+  <data name="SocialAchievementDescription_following10" xml:space="preserve">
+    <value>Follow 10 users</value>
+  </data>
+  <data name="SocialAchievementTitle_following50" xml:space="preserve">
+    <value>Lots of friends</value>
+  </data>
+  <data name="SocialAchievementDescription_following50" xml:space="preserve">
+    <value>Follow 50 accounts</value>
+  </data>
+  <data name="SocialAchievementTitle_following100" xml:space="preserve">
+    <value>100 Friends</value>
+  </data>
+  <data name="SocialAchievementDescription_following100" xml:space="preserve">
+    <value>Follow 100 accounts</value>
+  </data>
+  <data name="SocialAchievementTitle_following300" xml:space="preserve">
+    <value>Friend overload</value>
+  </data>
+  <data name="SocialAchievementDescription_following300" xml:space="preserve">
+    <value>Follow 300 accounts</value>
+  </data>
+  <data name="SocialAchievementTitle_followers1" xml:space="preserve">
+    <value>First follower</value>
+  </data>
+  <data name="SocialAchievementDescription_followers1" xml:space="preserve">
+    <value>Gain 1 follower</value>
+  </data>
+  <data name="SocialAchievementTitle_followers10" xml:space="preserve">
+    <value>Follow me!</value>
+  </data>
+  <data name="SocialAchievementDescription_followers10" xml:space="preserve">
+    <value>Gain 10 followers</value>
+  </data>
+  <data name="SocialAchievementTitle_followers50" xml:space="preserve">
+    <value>Coming in crowds</value>
+  </data>
+  <data name="SocialAchievementDescription_followers50" xml:space="preserve">
+    <value>Gain 50 followers</value>
+  </data>
+  <data name="SocialAchievementTitle_followers100" xml:space="preserve">
+    <value>Popular</value>
+  </data>
+  <data name="SocialAchievementDescription_followers100" xml:space="preserve">
+    <value>Gain 100 followers</value>
+  </data>
+  <data name="SocialAchievementTitle_followers300" xml:space="preserve">
+    <value>Please form a single line</value>
+  </data>
+  <data name="SocialAchievementDescription_followers300" xml:space="preserve">
+    <value>Gain 300 followers</value>
+  </data>
+  <data name="SocialAchievementTitle_followers500" xml:space="preserve">
+    <value>Radio Tower</value>
+  </data>
+  <data name="SocialAchievementDescription_followers500" xml:space="preserve">
+    <value>Gain 500 followers</value>
+  </data>
+  <data name="SocialAchievementTitle_followers1000" xml:space="preserve">
+    <value>Influencer</value>
+  </data>
+  <data name="SocialAchievementDescription_followers1000" xml:space="preserve">
+    <value>Gain 1,000 followers</value>
+  </data>
+  <data name="SocialAchievementTitle_collectAchievements30" xml:space="preserve">
+    <value>Achievement Collector</value>
+  </data>
+  <data name="SocialAchievementDescription_collectAchievements30" xml:space="preserve">
+    <value>Earn 30 achievements</value>
+  </data>
+  <data name="SocialAchievementTitle_viewAchievements3min" xml:space="preserve">
+    <value>Likes Achievements</value>
+  </data>
+  <data name="SocialAchievementDescription_viewAchievements3min" xml:space="preserve">
+    <value>Look at your list of achievements for at least 3 minutes</value>
+  </data>
+  <data name="SocialAchievementTitle_iLoveMisskey" xml:space="preserve">
+    <value>I Love Sharkey</value>
+  </data>
+  <data name="SocialAchievementDescription_iLoveMisskey" xml:space="preserve">
+    <value>Post "I ❤ #Sharkey"</value>
+  </data>
+  <data name="SocialAchievementTitle_foundTreasure" xml:space="preserve">
+    <value>Treasure Hunt</value>
+  </data>
+  <data name="SocialAchievementDescription_foundTreasure" xml:space="preserve">
+    <value>You've found the hidden treasure</value>
+  </data>
+  <data name="SocialAchievementTitle_client30min" xml:space="preserve">
+    <value>Short break</value>
+  </data>
+  <data name="SocialAchievementDescription_client30min" xml:space="preserve">
+    <value>Keep Sharkey opened for at least 30 minutes</value>
+  </data>
+  <data name="SocialAchievementTitle_client60min" xml:space="preserve">
+    <value>No "Miss" in Sharkey</value>
+  </data>
+  <data name="SocialAchievementDescription_client60min" xml:space="preserve">
+    <value>Keep Sharkey opened for at least 60 minutes</value>
+  </data>
+  <data name="SocialAchievementTitle_noteDeletedWithin1min" xml:space="preserve">
+    <value>Nevermind</value>
+  </data>
+  <data name="SocialAchievementDescription_noteDeletedWithin1min" xml:space="preserve">
+    <value>Delete a note within a minute of posting it</value>
+  </data>
+  <data name="SocialAchievementTitle_postedAtLateNight" xml:space="preserve">
+    <value>Nocturnal</value>
+  </data>
+  <data name="SocialAchievementDescription_postedAtLateNight" xml:space="preserve">
+    <value>Post a note late at night</value>
+  </data>
+  <data name="SocialAchievementTitle_postedAt0min0sec" xml:space="preserve">
+    <value>Speaking Clock</value>
+  </data>
+  <data name="SocialAchievementDescription_postedAt0min0sec" xml:space="preserve">
+    <value>Post a note at 00:00</value>
+  </data>
+  <data name="SocialAchievementTitle_selfQuote" xml:space="preserve">
+    <value>Self-Reference</value>
+  </data>
+  <data name="SocialAchievementDescription_selfQuote" xml:space="preserve">
+    <value>Quote your own note</value>
+  </data>
+  <data name="SocialAchievementTitle_htl20npm" xml:space="preserve">
+    <value>Flowing Timeline</value>
+  </data>
+  <data name="SocialAchievementDescription_htl20npm" xml:space="preserve">
+    <value>Have the speed of your home timeline exceed 20 npm (notes per minute)</value>
+  </data>
+  <data name="SocialAchievementTitle_viewInstanceChart" xml:space="preserve">
+    <value>Analyst</value>
+  </data>
+  <data name="SocialAchievementDescription_viewInstanceChart" xml:space="preserve">
+    <value>View your instance's charts</value>
+  </data>
+  <data name="SocialAchievementTitle_outputHelloWorldOnScratchpad" xml:space="preserve">
+    <value>Hello, world!</value>
+  </data>
+  <data name="SocialAchievementDescription_outputHelloWorldOnScratchpad" xml:space="preserve">
+    <value>Output "hello world" in the Scratchpad</value>
+  </data>
+  <data name="SocialAchievementTitle_open3windows" xml:space="preserve">
+    <value>Multi-Window</value>
+  </data>
+  <data name="SocialAchievementDescription_open3windows" xml:space="preserve">
+    <value>Have at least 3 windows open at the same time</value>
+  </data>
+  <data name="SocialAchievementTitle_driveFolderCircularReference" xml:space="preserve">
+    <value>Circular Reference</value>
+  </data>
+  <data name="SocialAchievementDescription_driveFolderCircularReference" xml:space="preserve">
+    <value>Attempt to create a recursively nested folder in Drive</value>
+  </data>
+  <data name="SocialAchievementTitle_reactWithoutRead" xml:space="preserve">
+    <value>Did you really read that?</value>
+  </data>
+  <data name="SocialAchievementDescription_reactWithoutRead" xml:space="preserve">
+    <value>React on a note that's over 100 characters long within 3 seconds of it being posted</value>
+  </data>
+  <data name="SocialAchievementTitle_clickedClickHere" xml:space="preserve">
+    <value>Click here</value>
+  </data>
+  <data name="SocialAchievementDescription_clickedClickHere" xml:space="preserve">
+    <value>You've clicked here</value>
+  </data>
+  <data name="SocialAchievementTitle_justPlainLucky" xml:space="preserve">
+    <value>Just Plain Lucky</value>
+  </data>
+  <data name="SocialAchievementDescription_justPlainLucky" xml:space="preserve">
+    <value>Has a chance to be obtained with a probability of 0.005% every 10 seconds</value>
+  </data>
+  <data name="SocialAchievementTitle_setNameToSyuilo" xml:space="preserve">
+    <value>God Complex</value>
+  </data>
+  <data name="SocialAchievementDescription_setNameToSyuilo" xml:space="preserve">
+    <value>Set your name to "syuilo"</value>
+  </data>
+  <data name="SocialAchievementTitle_cookieClicked" xml:space="preserve">
+    <value>A game in which you click cookies</value>
+  </data>
+  <data name="SocialAchievementDescription_cookieClicked" xml:space="preserve">
+    <value>Clicked the cookie</value>
+  </data>
+  <data name="SocialAchievementTitle_brainDiver" xml:space="preserve">
+    <value>Brain Diver</value>
+  </data>
+  <data name="SocialAchievementDescription_brainDiver" xml:space="preserve">
+    <value>Post the link to Brain Diver</value>
+  </data>
+  <data name="SocialAchievementTitle_smashTestNotificationButton" xml:space="preserve">
+    <value>Test overflow</value>
+  </data>
+  <data name="SocialAchievementDescription_smashTestNotificationButton" xml:space="preserve">
+    <value>Trigger the notification test repeatedly within an extremely short time</value>
+  </data>
+  <data name="SocialAchievementTitle_tutorialCompleted" xml:space="preserve">
+    <value>Sharkey Elementary Course Diploma</value>
+  </data>
+  <data name="SocialAchievementDescription_tutorialCompleted" xml:space="preserve">
+    <value>Tutorial completed</value>
+  </data>
+  <data name="SocialAchievementTitle_bubbleGameExplodingHead" xml:space="preserve">
+    <value>🤯</value>
+  </data>
+  <data name="SocialAchievementDescription_bubbleGameExplodingHead" xml:space="preserve">
+    <value>The biggest object in the bubble game</value>
+  </data>
+  <data name="SocialAchievementTitle_bubbleGameDoubleExplodingHead" xml:space="preserve">
+    <value>Double🤯</value>
+  </data>
+  <data name="SocialAchievementDescription_bubbleGameDoubleExplodingHead" xml:space="preserve">
+    <value>Two of the biggest objects in the bubble game at the same time</value>
+  </data>
+  <data name="SearchPeopleResultFormat" xml:space="preserve">
+    <value>Search people for “{0}”</value>
+  </data>
+  <data name="SearchLookupHandleFormat" xml:space="preserve">
+    <value>Open {0}</value>
+  </data>
+  <data name="SearchLookupLink" xml:space="preserve">
+    <value>Open this link in fort.desktop</value>
+  </data>
+  <data name="SearchLookupCategory" xml:space="preserve">
+    <value>Profile on the fediverse</value>
+  </data>
+  <data name="SearchLookupWorking" xml:space="preserve">
+    <value>Looking it up on fort.social…</value>
+  </data>
+  <data name="SocialSearchTabs.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search results</value>
+  </data>
+  <data name="SocialSearchNotesTab.Text" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="SocialSearchPeopleTab.Text" xml:space="preserve">
+    <value>People</value>
+  </data>
+  <data name="SocialSearchPeopleCaptionFormat" xml:space="preserve">
+    <value>People matching “{0}”</value>
+  </data>
+  <data name="SocialSearchPeopleEmptyFormat" xml:space="preserve">
+    <value>No one found for “{0}”. Try part of their name or @username.</value>
+  </data>
+  <data name="SocialSearchPeopleFailed" xml:space="preserve">
+    <value>Couldn't search people. Check your connection and try again.</value>
+  </data>
+  <data name="SocialPresenceOnline" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="SocialPresenceActive" xml:space="preserve">
+    <value>Active recently</value>
+  </data>
+  <data name="SocialPresenceOffline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="SocialTickerTooltipFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="SocialProfileTickerFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="SocialProfileVerifiedLink" xml:space="preserve">
+    <value>Verified link</value>
+  </data>
+  <data name="SocialProfileMemoHeading.Text" xml:space="preserve">
+    <value>Personal note (only you can see this)</value>
+  </data>
+  <data name="SocialMenuNotifyOnPosts" xml:space="preserve">
+    <value>Notify me when they post</value>
+  </data>
+  <data name="SocialMenuShowReplies" xml:space="preserve">
+    <value>Show their replies in my timelines</value>
+  </data>
+  <data name="SocialMenuAddMemo" xml:space="preserve">
+    <value>Add a personal note…</value>
+  </data>
+  <data name="SocialMenuEditMemo" xml:space="preserve">
+    <value>Edit personal note…</value>
+  </data>
+  <data name="SocialMenuRemoveFollower" xml:space="preserve">
+    <value>Remove follower</value>
+  </data>
+  <data name="SocialFollowOptionsFailedTitleFormat" xml:space="preserve">
+    <value>Couldn't change how you follow {0}</value>
+  </data>
+  <data name="SocialFollowOptionsFailedBody" xml:space="preserve">
+    <value>fort.social didn't save the change. Try again in a moment.</value>
+  </data>
+  <data name="SocialRemoveFollowerDialogTitleFormat" xml:space="preserve">
+    <value>Remove {0} as a follower?</value>
+  </data>
+  <data name="SocialRemoveFollowerDialogBodyFormat" xml:space="preserve">
+    <value>{0} won't be told, and they can follow you again later. If your account approves followers, they'll have to ask first.</value>
+  </data>
+  <data name="SocialRemoveFollowerDialogConfirm" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="SocialRemoveFollowerFailedTitleFormat" xml:space="preserve">
+    <value>Couldn't remove {0}</value>
+  </data>
+  <data name="SocialRemoveFollowerFailedBody" xml:space="preserve">
+    <value>fort.social didn't remove this follower. Try again in a moment.</value>
+  </data>
+  <data name="SocialRemovedFollowerAnnouncementFormat" xml:space="preserve">
+    <value>{0} no longer follows you</value>
+  </data>
+  <data name="SocialMemoDialogTitleFormat" xml:space="preserve">
+    <value>Personal note about {0}</value>
+  </data>
+  <data name="SocialMemoDescription" xml:space="preserve">
+    <value>Only you can see this note.</value>
+  </data>
+  <data name="SocialMemoPlaceholder" xml:space="preserve">
+    <value>Write a note</value>
+  </data>
+  <data name="SocialMemoBoxNameFormat" xml:space="preserve">
+    <value>Personal note about {0}</value>
+  </data>
+  <data name="SocialMemoSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SocialMemoFailedTitleFormat" xml:space="preserve">
+    <value>Couldn't save your note about {0}</value>
+  </data>
+  <data name="SocialMemoFailedBody" xml:space="preserve">
+    <value>fort.social didn't save the note. Try again in a moment.</value>
+  </data>
+  <data name="SocialMemoSavedAnnouncement" xml:space="preserve">
+    <value>Note saved</value>
+  </data>
+  <data name="SocialMemoClearedAnnouncement" xml:space="preserve">
+    <value>Note removed</value>
+  </data>
+  <data name="SocialSentRequestsHeading.Text" xml:space="preserve">
+    <value>Follow requests you've sent</value>
+  </data>
+  <data name="SocialSentRequestsDescription.Text" xml:space="preserve">
+    <value>these people havent accepted your follow request yet</value>
+  </data>
+  <data name="SocialSentRequestsList.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Follow requests you've sent</value>
+  </data>
+  <data name="SocialSentRequestsLoading.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Loading the follow requests you've sent</value>
+  </data>
+  <data name="SocialSentRequestsEmpty" xml:space="preserve">
+    <value>You have no follow requests waiting for an answer.</value>
+  </data>
+  <data name="SocialSentRequestsFailed" xml:space="preserve">
+    <value>Couldn't load the follow requests you've sent.</value>
+  </data>
+  <data name="SocialSentRequestsNeedsPermission" xml:space="preserve">
+    <value>Sign in again to see the follow requests you've sent.</value>
+  </data>
+  <data name="SocialSentRequestCancelButton" xml:space="preserve">
+    <value>Cancel request</value>
+  </data>
+  <data name="SocialProfileFeaturedTab.Text" xml:space="preserve">
+    <value>Featured</value>
+  </data>
+  <data name="SocialProfileReactionsTab.Text" xml:space="preserve">
+    <value>Reactions</value>
+  </data>
+  <data name="SocialProfileFeaturedEmpty" xml:space="preserve">
+    <value>No featured notes yet. Notes that get a lot of reactions show up here.</value>
+  </data>
+  <data name="SocialProfileReactionsEmpty" xml:space="preserve">
+    <value>No reactions to show.</value>
+  </data>
+  <data name="SocialReactedLine.Text" xml:space="preserve">
+    <value>Reacted</value>
+  </data>
+  <data name="SocialReactedWithFormat" xml:space="preserve">
+    <value>Reacted with {0}</value>
+  </data>
+  <data name="SocialProfileAchievementsOne" xml:space="preserve">
+    <value>1 achievement</value>
+  </data>
+  <data name="SocialProfileAchievementsFormat" xml:space="preserve">
+    <value>{0} achievements</value>
+  </data>
+  <data name="SocialAchievementsListName" xml:space="preserve">
+    <value>Achievements</value>
+  </data>
+  <data name="SocialAchievementsListNameFormat" xml:space="preserve">
+    <value>{0}'s achievements</value>
+  </data>
+  <data name="SocialAchievementUnlockedFormat" xml:space="preserve">
+    <value>Unlocked {0}</value>
+  </data>
+  <data name="SocialAchievementAutomationFormat" xml:space="preserve">
+    <value>{0}. {1}. {2}</value>
+  </data>
+  <data name="SocialAchievementAutomationShortFormat" xml:space="preserve">
+    <value>{0}. {1}</value>
+  </data>
+  <data name="SocialAnnouncementsButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Announcements</value>
+  </data>
+  <data name="SocialAnnouncementsButton.[using:Windows.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Announcements</value>
+  </data>
+  <data name="SocialAnnouncementsTitle.Text" xml:space="preserve">
+    <value>Announcements</value>
+  </data>
+  <data name="SocialAnnouncementsCaption.Text" xml:space="preserve">
+    <value>News from the people who run fort.social.</value>
+  </data>
+  <data name="SocialAnnouncementsTabs.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Announcement lists</value>
+  </data>
+  <data name="SocialAnnouncementsCurrentTab.Text" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="SocialAnnouncementsPastTab.Text" xml:space="preserve">
+    <value>Past</value>
+  </data>
+  <data name="SocialAnnouncementsCurrentListName" xml:space="preserve">
+    <value>Current announcements</value>
+  </data>
+  <data name="SocialAnnouncementsPastListName" xml:space="preserve">
+    <value>Past announcements</value>
+  </data>
+  <data name="SocialAnnouncementsLoading.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Loading announcements</value>
+  </data>
+  <data name="SocialAnnouncementsCurrentEmpty" xml:space="preserve">
+    <value>There are no announcements right now.</value>
+  </data>
+  <data name="SocialAnnouncementsPastEmpty" xml:space="preserve">
+    <value>No past announcements.</value>
+  </data>
+  <data name="SocialAnnouncementsFailed" xml:space="preserve">
+    <value>Couldn't load the announcements.</value>
+  </data>
+  <data name="SocialAnnouncementEditedDateFormat" xml:space="preserve">
+    <value>{0} · edited {1}</value>
+  </data>
+  <data name="SocialAnnouncementForYouFormat" xml:space="preserve">
+    <value>{0} · for you</value>
+  </data>
+  <data name="SocialAnnouncementKindInfo" xml:space="preserve">
+    <value>Announcement</value>
+  </data>
+  <data name="SocialAnnouncementKindWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="SocialAnnouncementKindError" xml:space="preserve">
+    <value>Important</value>
+  </data>
+  <data name="SocialAnnouncementKindSuccess" xml:space="preserve">
+    <value>Good news</value>
+  </data>
+  <data name="SocialAnnouncementAutomationFormat" xml:space="preserve">
+    <value>{0}: {1}, {2}</value>
+  </data>
+  <data name="SocialChatMessageSearch.PlaceholderText" xml:space="preserve">
+    <value>Search messages</value>
+  </data>
+  <data name="SocialChatMessageSearch.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search your chat messages</value>
+  </data>
+  <data name="SocialChatSearchResultList.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Messages found</value>
+  </data>
+  <data name="SocialChatSearchLoading.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Searching messages</value>
+  </data>
+  <data name="SocialChatSearchNeedsSignIn" xml:space="preserve">
+    <value>Sign in again to search your chats.</value>
+  </data>
+  <data name="SocialChatSearchEmptyFormat" xml:space="preserve">
+    <value>No messages match "{0}".</value>
+  </data>
+  <data name="SocialChatSearchOne" xml:space="preserve">
+    <value>1 message</value>
+  </data>
+  <data name="SocialChatSearchCountFormat" xml:space="preserve">
+    <value>{0} messages</value>
+  </data>
+  <data name="SocialChatSearchManyFormat" xml:space="preserve">
+    <value>The {0} newest matches</value>
+  </data>
+  <data name="SocialChatFocusNotFound" xml:space="preserve">
+    <value>That message is further back. Scroll up to keep looking.</value>
+  </data>
+  <data name="SocialChatFocusGone" xml:space="preserve">
+    <value>That message isn't in this chat any more.</value>
+  </data>
+  <data name="SocialChatFocusShownAnnouncement" xml:space="preserve">
+    <value>Showing the message</value>
+  </data>
+  <data name="SocialChatFocusShownAnnouncementFormat" xml:space="preserve">
+    <value>Showing the message from {0}</value>
+  </data>
+  <data name="SocialChatRoomInvitedHeadingFormat" xml:space="preserve">
+    <value>Invited ({0})</value>
+  </data>
+  <data name="SocialChatRoomInvitedWhenFormat" xml:space="preserve">
+    <value>invited {0}</value>
+  </data>
+  <data name="SocialChatRoomInvitedAutomationFormat" xml:space="preserve">
+    <value>{0}, {1}, {2}</value>
+  </data>
+  <data name="SocialChatRoomInvitedList.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>People invited who haven't joined</value>
+  </data>
+  <data name="LabWebhooksTitle.Text" xml:space="preserve">
+    <value>fort.social webhooks</value>
+  </data>
+  <data name="LabWebhooksDescription.Text" xml:space="preserve">
+    <value>Have fort.social send events from your account, like mentions, replies and new followers! to a web address you choose, such as a bot or your own server.</value>
+  </data>
+  <data name="LabWebhooksToggle.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>fort.social webhooks</value>
+  </data>
+  <data name="SocialSignInPromptWebhooksTitle" xml:space="preserve">
+    <value>Sign in again to manage webhooks</value>
+  </data>
+  <data name="SocialWebhookList.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Your webhooks</value>
+  </data>
+  <data name="SocialWebhookLoading.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Loading your webhooks</value>
+  </data>
+  <data name="SocialWebhookAddLabel.Text" xml:space="preserve">
+    <value>Add webhook</value>
+  </data>
+  <data name="SocialWebhookSignedOut" xml:space="preserve">
+    <value>Sign in to fort.social to manage your webhooks.</value>
+  </data>
+  <data name="SocialWebhookSignInButton" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="SocialWebhookNeedsPermission" xml:space="preserve">
+    <value>Sign in again to see your webhooks.</value>
+  </data>
+  <data name="SocialWebhookLoadFailed" xml:space="preserve">
+    <value>Couldn't load your webhooks.</value>
+  </data>
+  <data name="SocialWebhookEmpty" xml:space="preserve">
+    <value>No webhooks yet.</value>
+  </data>
+  <data name="SocialWebhookLimitReachedFormat" xml:space="preserve">
+    <value>You've reached fort.social's limit of {0} webhooks.</value>
+  </data>
+  <data name="SocialWebhookSendsFormat" xml:space="preserve">
+    <value>Sends {0}</value>
+  </data>
+  <data name="SocialWebhookSendsNothing" xml:space="preserve">
+    <value>Sends nothing</value>
+  </data>
+  <data name="SocialWebhookListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="SocialWebhookNeverSent" xml:space="preserve">
+    <value>Never sent</value>
+  </data>
+  <data name="SocialWebhookSentFormat" xml:space="preserve">
+    <value>Last sent {0} · {1}</value>
+  </data>
+  <data name="SocialWebhookFailedFormat" xml:space="preserve">
+    <value>Last send failed {0} · {1}</value>
+  </data>
+  <data name="SocialWebhookPausedFormat" xml:space="preserve">
+    <value>Paused · {0}</value>
+  </data>
+  <data name="SocialWebhookRowAutomationFormat" xml:space="preserve">
+    <value>{0}, {1}. {2}. {3}</value>
+  </data>
+  <data name="SocialWebhookActiveAutomationFormat" xml:space="preserve">
+    <value>Send events for {0}</value>
+  </data>
+  <data name="SocialWebhookEditAutomationFormat" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="SocialWebhookDeleteAutomationFormat" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
+  <data name="SocialWebhookEventShortFollow" xml:space="preserve">
+    <value>your follows</value>
+  </data>
+  <data name="SocialWebhookEventShortFollowed" xml:space="preserve">
+    <value>new followers</value>
+  </data>
+  <data name="SocialWebhookEventShortUnfollow" xml:space="preserve">
+    <value>your unfollows</value>
+  </data>
+  <data name="SocialWebhookEventShortNote" xml:space="preserve">
+    <value>your notes</value>
+  </data>
+  <data name="SocialWebhookEventShortReply" xml:space="preserve">
+    <value>replies</value>
+  </data>
+  <data name="SocialWebhookEventShortRenote" xml:space="preserve">
+    <value>renotes</value>
+  </data>
+  <data name="SocialWebhookEventShortMention" xml:space="preserve">
+    <value>mentions</value>
+  </data>
+  <data name="SocialWebhookEventShortReaction" xml:space="preserve">
+    <value>reactions</value>
+  </data>
+  <data name="SocialWebhookEventShortEdited" xml:space="preserve">
+    <value>edits</value>
+  </data>
+  <data name="SocialWebhookEventFollow" xml:space="preserve">
+    <value>When you follow someone</value>
+  </data>
+  <data name="SocialWebhookEventFollowed" xml:space="preserve">
+    <value>When someone follows you</value>
+  </data>
+  <data name="SocialWebhookEventUnfollow" xml:space="preserve">
+    <value>When you unfollow someone</value>
+  </data>
+  <data name="SocialWebhookEventNote" xml:space="preserve">
+    <value>When you post or edit a note</value>
+  </data>
+  <data name="SocialWebhookEventReply" xml:space="preserve">
+    <value>When someone replies to you</value>
+  </data>
+  <data name="SocialWebhookEventRenote" xml:space="preserve">
+    <value>When someone renotes your note</value>
+  </data>
+  <data name="SocialWebhookEventMention" xml:space="preserve">
+    <value>When someone mentions you</value>
+  </data>
+  <data name="SocialWebhookAddTitle" xml:space="preserve">
+    <value>Add webhook</value>
+  </data>
+  <data name="SocialWebhookEditTitle" xml:space="preserve">
+    <value>Edit webhook</value>
+  </data>
+  <data name="SocialWebhookAddConfirm" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="SocialWebhookSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SocialWebhookNameHeader" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SocialWebhookUrlHeader" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="SocialWebhookUrlPlaceholder" xml:space="preserve">
+    <value>https://</value>
+  </data>
+  <data name="SocialWebhookUrlHint" xml:space="preserve">
+    <value>Enter a full web address that starts with https:// or http://.</value>
+  </data>
+  <data name="SocialWebhookSecretHeader" xml:space="preserve">
+    <value>Secret</value>
+  </data>
+  <data name="SocialWebhookGenerateButton" xml:space="preserve">
+    <value>Generate</value>
+  </data>
+  <data name="SocialWebhookSecretCaption" xml:space="preserve">
+    <value>fort.social sends this with every request as the X-Misskey-Hook-Secret header, so your server can tell the request came from it.</value>
+  </data>
+  <data name="SocialWebhookEventsHeading" xml:space="preserve">
+    <value>Send when</value>
+  </data>
+  <data name="SocialWebhookEventsHint" xml:space="preserve">
+    <value>Choose at least one.</value>
+  </data>
+  <data name="SocialWebhookActiveHeader" xml:space="preserve">
+    <value>Send events</value>
+  </data>
+  <data name="SocialWebhookSaveFailed" xml:space="preserve">
+    <value>Couldn't save the webhook.</value>
+  </data>
+  <data name="SocialWebhookTooManyFormat" xml:space="preserve">
+    <value>You've reached fort.social's limit of {0} webhooks.</value>
+  </data>
+  <data name="SocialWebhookTooMany" xml:space="preserve">
+    <value>You've reached fort.social's webhook limit.</value>
+  </data>
+  <data name="SocialWebhookInvalid" xml:space="preserve">
+    <value>fort.social didn't accept this webhook. Check the URL.</value>
+  </data>
+  <data name="SocialWebhookGoneTitle" xml:space="preserve">
+    <value>This webhook is gone</value>
+  </data>
+  <data name="SocialWebhookGoneBody" xml:space="preserve">
+    <value>It was deleted somewhere else, so there was nothing to save.</value>
+  </data>
+  <data name="SocialWebhookPauseFailedTitleFormat" xml:space="preserve">
+    <value>Couldn't pause {0}</value>
+  </data>
+  <data name="SocialWebhookResumeFailedTitleFormat" xml:space="preserve">
+    <value>Couldn't turn on {0}</value>
+  </data>
+  <data name="SocialWebhookDeleteTitleFormat" xml:space="preserve">
+    <value>Delete {0}?</value>
+  </data>
+  <data name="SocialWebhookDeleteBodyFormat" xml:space="preserve">
+    <value>fort.social will stop sending events to {0}.</value>
+  </data>
+  <data name="SocialWebhookDeleteConfirm" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="SocialWebhookDeleteFailedTitleFormat" xml:space="preserve">
+    <value>Couldn't delete {0}</value>
+  </data>
+  <data name="SocialWebhookDeleteFailedBody" xml:space="preserve">
+    <value>Something went wrong. Try again in a moment.</value>
+  </data>
+  <data name="SocialWebhookAddedAnnouncement" xml:space="preserve">
+    <value>Webhook added</value>
+  </data>
+  <data name="SocialWebhookSavedAnnouncementFormat" xml:space="preserve">
+    <value>Saved {0}</value>
+  </data>
+  <data name="SocialWebhookDeletedAnnouncementFormat" xml:space="preserve">
+    <value>Deleted {0}</value>
+  </data>
+  <data name="SocialWebhookPausedAnnouncementFormat" xml:space="preserve">
+    <value>Paused {0}</value>
+  </data>
+  <data name="SocialWebhookResumedAnnouncementFormat" xml:space="preserve">
+    <value>Turned on {0}</value>
+  </data>
 </root>

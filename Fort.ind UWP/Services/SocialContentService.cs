@@ -98,19 +98,28 @@ namespace Fort.ind_UWP
             }
         }
 
+        public static Task<SocialApiResult<IReadOnlyList<SocialNote>>> FetchTimelineAsync(
+            SocialTimeline timeline, string sourceId, SocialTimelineFilter filter, string untilId, CancellationToken cancellationToken)
+        {
+            return FetchTimelineAsync(timeline, sourceId, filter, null, untilId, cancellationToken);
+        }
+
         public static async Task<SocialApiResult<IReadOnlyList<SocialNote>>> FetchTimelineAsync(
-            SocialTimeline timeline, string sourceId, string untilId, CancellationToken cancellationToken)
+            SocialTimeline timeline, string sourceId, SocialTimelineFilter filter, string sinceId, string untilId,
+            CancellationToken cancellationToken)
         {
             var token = await MisskeyAuthService.TryGetTokenAsync();
+            var ascending = !string.IsNullOrEmpty(sinceId) && string.IsNullOrEmpty(untilId);
             for (var round = 0; ; round++)
             {
-                var result = await SocialApiService.GetTimelineAsync(token, timeline, sourceId, untilId, AppConstants.SocialFeedPageSize, cancellationToken);
+                var result = await SocialApiService.GetTimelineAsync(token, timeline, sourceId, filter, sinceId, untilId,
+                                                                     AppConstants.SocialFeedPageSize, cancellationToken);
                 if (result.Status != SocialApiStatus.Ok || result.Value == null || result.Value.Count == 0) return result;
 
                 var kept = SocialWordMuteService.WithoutHardMuted(result.Value);
                 if (ReferenceEquals(kept, result.Value)) return result;
 
-                if (kept.Count > 0 || round >= HardMuteExtraPages) return SocialApiResult<IReadOnlyList<SocialNote>>.Succeeded(kept);
+                if (kept.Count > 0 || round >= HardMuteExtraPages || ascending) return SocialApiResult<IReadOnlyList<SocialNote>>.Succeeded(kept);
 
                 untilId = result.Value[result.Value.Count - 1].Id;
             }
@@ -136,6 +145,20 @@ namespace Fort.ind_UWP
         {
             var token = await MisskeyAuthService.TryGetTokenAsync();
             return await SocialApiService.GetUserNotesAsync(token, userId, tab, untilId, AppConstants.SocialFeedPageSize, cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialUserReactionEntry>>> FetchUserReactionsAsync(
+            string userId, string untilId, CancellationToken cancellationToken)
+        {
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            return await SocialApiService.GetUserReactionsAsync(token, userId, untilId, AppConstants.SocialFeedPageSize, cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialAchievement>>> FetchUserAchievementsAsync(
+            string userId, CancellationToken cancellationToken)
+        {
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            return await SocialApiService.GetUserAchievementsAsync(token, userId, cancellationToken);
         }
 
         public static async Task<SocialApiResult<SocialUserDetail>> FetchUserAsync(string userId, CancellationToken cancellationToken)
@@ -176,6 +199,34 @@ namespace Fort.ind_UWP
         {
             var token = await MisskeyAuthService.TryGetTokenAsync();
             return await SocialApiService.GetRenotesAsync(token, noteId, untilId, AppConstants.SocialReactionsTabPageSize, cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialUserDetail>>> SearchPeopleAsync(
+            string query, bool localOnly, int offset, CancellationToken cancellationToken)
+        {
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            return await SocialApiService.SearchPeopleAsync(token, query, localOnly, offset, AppConstants.SocialFeedPageSize, cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialUser>>> SuggestPeopleAsync(string query, CancellationToken cancellationToken)
+        {
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            return await SocialApiService.SuggestPeopleAsync(token, query, AppConstants.SearchPeopleSuggestionLimit, cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<SocialLookupResult>> LookupAsync(string uri, CancellationToken cancellationToken)
+        {
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            if (string.IsNullOrEmpty(token)) return SocialApiResult<SocialLookupResult>.Failed(SocialApiStatus.PermissionDenied);
+
+            return await SocialApiService.LookupAsync(token, uri, cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialNoteVersion>>> FetchNoteVersionsAsync(
+            string noteId, CancellationToken cancellationToken)
+        {
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            return await SocialApiService.GetNoteVersionsAsync(token, noteId, cancellationToken);
         }
 
         public static async Task<SocialApiResult<IReadOnlyList<SocialReactionEntry>>> FetchReactionsAsync(

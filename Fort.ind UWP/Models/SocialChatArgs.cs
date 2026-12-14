@@ -23,6 +23,13 @@ namespace Fort.ind_UWP
             return new SocialChatArgs(account, room, roomId);
         }
 
+        public SocialChatArgs WithFocus(string messageId)
+        {
+            var copy = (SocialChatArgs)MemberwiseClone();
+            copy.FocusMessageId = messageId;
+            return copy;
+        }
+
         public static SocialChatArgs ForKey(string account, string key)
         {
             return SocialChatKeys.IsRoom(key)
@@ -31,6 +38,8 @@ namespace Fort.ind_UWP
         }
 
         public string Account { get; private set; }
+
+        public string FocusMessageId { get; private set; }
 
         public string Key { get; private set; }
 

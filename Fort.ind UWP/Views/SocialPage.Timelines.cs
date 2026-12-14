@@ -16,6 +16,8 @@ namespace Fort.ind_UWP
 
         private const string GlobalTimelineDisabledCode = "GTL_DISABLED";
 
+        private const string SocialTimelineDisabledCode = "STL_DISABLED";
+
         private sealed class TimelineFeed
         {
             public TimelineFeed(SocialTimeline timeline, PivotItem pivotItem, ListRefresh refresh, SocialLoadingIndicator ring,
@@ -67,6 +69,25 @@ namespace Fort.ind_UWP
 
             public FeedState State { get; set; } = FeedState.Loading;
 
+            public List<SocialNote> Pending { get; } = new List<SocialNote>();
+
+            public bool PendingGap { get; set; }
+
+            public bool FreshSinceLoad { get; set; }
+
+            public string LiveKey { get; set; }
+
+            public Button Pill { get; set; }
+
+            public TextBlock PillText { get; set; }
+
+            public ScrollViewer Scroller { get; set; }
+
+            public SocialTimelineFilter Filter
+            {
+                get { return SocialTimelineFilter.Load(Timeline); }
+            }
+
             public bool CanTakePosts
             {
                 get { return Requested && (State == FeedState.Ready || State == FeedState.Empty); }
@@ -84,6 +105,8 @@ namespace Fort.ind_UWP
                 (untilId, cancellationToken) => LoadMoreTimelineAsync(feed, untilId, cancellationToken),
                 SocialFeedPaging.NonEmpty, true);
             list.ItemsSource = feed.Items;
+            AddNewPostsPill(feed, container);
+            list.Loaded += TimelineList_Loaded;
             return feed;
         }
 
@@ -107,16 +130,22 @@ namespace Fort.ind_UWP
             if (!TimelineAllowed(feed.Timeline))
             {
                 feed.Items.ReplaceAll(new SocialNoteItem[0], false);
+                ClearPending(feed);
                 SetTimelineState(feed, FeedState.Unavailable);
+                UpdateLiveWatch();
                 return true;
             }
 
-            if (!keepList) SetTimelineState(feed, FeedState.Loading);
+            if (!keepList)
+            {
+                SetTimelineState(feed, FeedState.Loading);
+                UpdateLiveWatch();
+            }
 
             try
             {
                 var emojiTask = SocialContentService.GetEmojiMapAsync();
-                var result = await SocialContentService.FetchTimelineAsync(feed.Timeline, feed.SourceId, null, CancellationToken.None);
+                var result = await SocialContentService.FetchTimelineAsync(feed.Timeline, feed.SourceId, feed.Filter, null, CancellationToken.None);
                 var emojis = await emojiTask;
                 if (version != feed.Version) return true;
 
@@ -126,13 +155,17 @@ namespace Fort.ind_UWP
                     if (keepList && failure == FeedState.Failed) return false;
 
                     SetTimelineState(feed, failure);
+                    UpdateLiveWatch();
                     return true;
                 }
 
                 var items = SocialNoteItem.CreateAll(result.Value, emojis, false);
                 feed.Items.ReplaceAll(items, result.Value.Count > 0);
+                ClearPending(feed);
+                feed.FreshSinceLoad = true;
                 SetTimelineState(feed, items.Count == 0 ? FeedState.Empty : FeedState.Ready);
                 if (feed == _collections) MarkSelectedAntennaRead();
+                UpdateLiveWatch();
                 return true;
             }
             catch (Exception ex)
@@ -142,6 +175,7 @@ namespace Fort.ind_UWP
                 if (keepList) return false;
 
                 SetTimelineState(feed, FeedState.Failed);
+                UpdateLiveWatch();
                 return true;
             }
         }
@@ -151,7 +185,8 @@ namespace Fort.ind_UWP
             var policies = SocialPolicies.Current;
             switch (timeline)
             {
-                case SocialTimeline.Local: return policies.AllowsLocalTimeline;
+                case SocialTimeline.Local:
+                case SocialTimeline.Social: return policies.AllowsLocalTimeline;
                 case SocialTimeline.Global: return policies.AllowsGlobalTimeline;
                 default: return true;
             }
@@ -162,7 +197,8 @@ namespace Fort.ind_UWP
             if (result.Status == SocialApiStatus.PermissionDenied) return FeedState.NeedsPermission;
 
             if (string.Equals(result.ErrorCode, LocalTimelineDisabledCode, StringComparison.Ordinal)
-                || string.Equals(result.ErrorCode, GlobalTimelineDisabledCode, StringComparison.Ordinal))
+                || string.Equals(result.ErrorCode, GlobalTimelineDisabledCode, StringComparison.Ordinal)
+                || string.Equals(result.ErrorCode, SocialTimelineDisabledCode, StringComparison.Ordinal))
             {
                 return FeedState.Unavailable;
             }
@@ -173,7 +209,7 @@ namespace Fort.ind_UWP
         private static async Task<IReadOnlyList<SocialNoteItem>> LoadMoreTimelineAsync(TimelineFeed feed, string untilId,
                                                                                        CancellationToken cancellationToken)
         {
-            var result = await SocialContentService.FetchTimelineAsync(feed.Timeline, feed.SourceId, untilId, cancellationToken);
+            var result = await SocialContentService.FetchTimelineAsync(feed.Timeline, feed.SourceId, feed.Filter, untilId, cancellationToken);
             if (result.Status != SocialApiStatus.Ok) return null;
 
             return SocialNoteItem.CreateAll(result.Value, SocialContentService.CachedEmojiMap, false);
@@ -228,6 +264,7 @@ namespace Fort.ind_UWP
             if (!SocialContentService.IsCurrentAccount(note.UserId)) return;
 
             InsertPostedInto(_forYou, note);
+            InsertPostedInto(_social, note);
 
             if (string.Equals(note.Visibility, SocialNoteActionService.PublicVisibility, StringComparison.Ordinal))
             {
@@ -239,7 +276,8 @@ namespace Fort.ind_UWP
         private void InsertPostedInto(TimelineFeed feed, SocialNote note)
         {
             if (!feed.CanTakePosts || feed.Items.HasDroppedHead) return;
-            if (feed.Items.Any(existing => string.Equals(existing.Note.Id, note.Id, StringComparison.Ordinal))) return;
+            if (!feed.Filter.Accepts(feed.Timeline, note)) return;
+            if (ContainsNote(feed, note.Id)) return;
 
             var item = SocialNoteItem.Create(note, SocialContentService.CachedEmojiMap, false);
             if (item == null) return;

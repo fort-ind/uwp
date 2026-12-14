@@ -96,6 +96,7 @@ namespace Fort.ind_UWP
             feed.Version++;
             feed.Requested = true;
             feed.Items.ReplaceAll(new SocialNoteItem[0], false);
+            ClearPending(feed);
             CollectionMoreButton.IsEnabled = collection != null && collection.Kind == SocialCollectionKind.List;
 
             if (collection == null)
@@ -108,6 +109,8 @@ namespace Fort.ind_UWP
 
                 feed.Button.Content = LocalizedStrings.Get("SocialListCreateButton");
                 feed.Button.Visibility = lists ? Visibility.Visible : Visibility.Collapsed;
+                UpdateFilterButton();
+                UpdateLiveWatch();
                 return;
             }
 
@@ -117,6 +120,7 @@ namespace Fort.ind_UWP
             feed.Timeline = collection.Kind == SocialCollectionKind.List ? SocialTimeline.List : SocialTimeline.Antenna;
             feed.SourceId = collection.Id;
             feed.EmptyKey = collection.Kind == SocialCollectionKind.List ? "SocialListEmpty" : "SocialAntennaEmpty";
+            UpdateFilterButton();
             LoadTimeline(feed);
         }
 

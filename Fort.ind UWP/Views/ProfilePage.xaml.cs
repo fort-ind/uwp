@@ -320,7 +320,7 @@ namespace Fort.ind_UWP
                 var userId = _feeds.UserId;
                 if (string.IsNullOrEmpty(userId)) return;
 
-                var favorites = tab == SocialUserNotesTab.Favorites;
+                var favorites = tab == SocialUserNotesTab.Favorites || tab == SocialUserNotesTab.Reactions;
                 if (favorites) _feeds.Invalidate(tab);
 
                 var emojiTask = SocialContentService.GetEmojiMapAsync();
@@ -354,7 +354,10 @@ namespace Fort.ind_UWP
             catch (Exception ex)
             {
                 AppLog.Error("ProfilePage: profile load failed", ex);
-                if (version == _loadVersion && !IsReleased && tab != SocialUserNotesTab.Favorites) _feeds.Fail(tab);
+                if (version == _loadVersion && !IsReleased && tab != SocialUserNotesTab.Favorites && tab != SocialUserNotesTab.Reactions)
+                {
+                    _feeds.Fail(tab);
+                }
             }
         }
 
@@ -664,6 +667,8 @@ namespace Fort.ind_UWP
             else if (sender == RepliesTab) SelectTab(SocialUserNotesTab.Replies);
             else if (sender == MediaTab) SelectTab(SocialUserNotesTab.Media);
             else if (sender == FavoritesTab) SelectTab(SocialUserNotesTab.Favorites);
+            else if (sender == FeaturedTab) SelectTab(SocialUserNotesTab.Featured);
+            else if (sender == ReactionsTab) SelectTab(SocialUserNotesTab.Reactions);
         }
 
         private void SelectTab(SocialUserNotesTab tab)
@@ -699,8 +704,7 @@ namespace Fort.ind_UWP
             if (state == SocialFeedState.Empty)
             {
                 StateGlyph.Glyph = "";
-                StateText.Text = LocalizedStrings.Get(_feeds.Current == SocialUserNotesTab.Favorites ? "SocialProfileFavoritesEmpty"
-                                                      : _feeds.Current == SocialUserNotesTab.Media ? "SocialProfileMediaEmpty" : "SocialProfileNotesEmpty");
+                StateText.Text = LocalizedStrings.Get(SocialProfileTabs.EmptyKey(_feeds.Current));
                 if (_feeds.Current == SocialUserNotesTab.Favorites) StateGlyph.Glyph = "";
                 StateButton.Visibility = Visibility.Collapsed;
             }

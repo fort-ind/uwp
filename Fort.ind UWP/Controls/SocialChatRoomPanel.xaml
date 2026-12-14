@@ -39,6 +39,12 @@
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                    Visibility="{x:Bind OwnerVisibility}"
                                    AutomationProperties.AccessibilityView="Raw"/>
+                        <TextBlock Text="{x:Bind InvitedText}"
+                                   Margin="8,0,0,0"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                   Visibility="{x:Bind InvitedVisibility}"
+                                   AutomationProperties.AccessibilityView="Raw"/>
                     </StackPanel>
                 </StackPanel>
             </Grid>
@@ -200,6 +206,20 @@
                            TextWrapping="Wrap"
                            Visibility="Collapsed"
                            AutomationProperties.LiveSetting="Polite"/>
+
+                <StackPanel x:Name="InvitedSection" Visibility="Collapsed">
+                    <TextBlock x:Name="InvitedHeading"
+                               Margin="16,24,16,8"
+                               Style="{StaticResource BaseTextBlockStyle}"
+                               AutomationProperties.HeadingLevel="Level3"/>
+                    <ListView x:Uid="SocialChatRoomInvitedList" x:Name="InvitedList"
+                              SelectionMode="None"
+                              IsItemClickEnabled="True"
+                              ItemTemplate="{StaticResource SocialChatMemberTemplate}"
+                              ItemContainerStyle="{StaticResource SocialChatMemberContainerStyle}"
+                              ScrollViewer.VerticalScrollMode="Disabled"
+                              ItemClick="MemberList_ItemClick"/>
+                </StackPanel>
 
                 <Button x:Uid="SocialChatRoomLeaveButton" x:Name="LeaveButton"
                         Margin="16,24,16,0"

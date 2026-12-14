@@ -9,14 +9,22 @@ namespace Fort.ind_UWP
     public sealed class SocialUserField
     {
         public SocialUserField(string name, string value)
+            : this(name, value, false)
+        {
+        }
+
+        public SocialUserField(string name, string value, bool isVerified)
         {
             Name = name;
             Value = value;
+            IsVerified = isVerified;
         }
 
         public string Name { get; private set; }
 
         public string Value { get; private set; }
+
+        public bool IsVerified { get; private set; }
     }
 
     public sealed class SocialRole
@@ -54,7 +62,7 @@ namespace Fort.ind_UWP
             "mutedWords", "hardMutedWords", "mutedInstances", "notificationRecieveConfig", "defaultCW",
             "defaultSensitive", "alwaysMarkNsfw", "autoSensitive", "lang", "followedMessage",
             "requireSigninToViewContents", "enableRss", "noindex", "carefulBot",
-            "makeNotesFollowersOnlyBefore", "makeNotesHiddenBefore", "policies"
+            "makeNotesFollowersOnlyBefore", "makeNotesHiddenBefore", "policies", "rejectQuotes"
         };
 
         private SocialUserDetail()
@@ -111,6 +119,43 @@ namespace Fort.ind_UWP
 
         public string ChatScope { get; private set; }
 
+        public string Memo { get; private set; }
+
+        public bool PublicReactions { get; private set; }
+
+        public bool NotifiesOnPosts { get; private set; }
+
+        public bool ShowsReplies { get; private set; }
+
+        internal SocialUserDetail WithFollowOptions(bool notifiesOnPosts, bool showsReplies)
+        {
+            var copy = (SocialUserDetail)MemberwiseClone();
+            copy.NotifiesOnPosts = notifiesOnPosts;
+            copy.ShowsReplies = showsReplies;
+            return copy;
+        }
+
+        internal SocialUserDetail WithMemo(string memo)
+        {
+            var copy = (SocialUserDetail)MemberwiseClone();
+            copy.Memo = memo;
+            return copy;
+        }
+
+        internal SocialUserDetail AsPendingRequest()
+        {
+            var copy = (SocialUserDetail)MemberwiseClone();
+            copy.HasPendingFollowRequest = true;
+            return copy;
+        }
+
+        internal SocialUserDetail WithoutFollower()
+        {
+            var copy = (SocialUserDetail)MemberwiseClone();
+            copy.IsFollowed = false;
+            return copy;
+        }
+
         public bool ChatRefused
         {
             get { return CanChat.HasValue && !CanChat.GetValueOrDefault(); }
@@ -149,7 +194,7 @@ namespace Fort.ind_UWP
                 CreatedAt = SocialJson.Date(obj, "createdAt"),
                 BannerUrl = SocialJson.String(obj, "bannerUrl"),
                 BannerBlurhash = SocialJson.String(obj, "bannerBlurhash"),
-                Fields = FieldsFromJson(SocialJson.Array(obj, "fields")),
+                Fields = FieldsFromJson(SocialJson.Array(obj, "fields"), SocialJson.StringList(obj, "verifiedLinks")),
                 NotesCount = SocialJson.Int(obj, "notesCount"),
                 FollowingCount = SocialJson.Int(obj, "followingCount"),
                 FollowersCount = SocialJson.Int(obj, "followersCount"),
@@ -166,7 +211,11 @@ namespace Fort.ind_UWP
                 PinnedNotes = SocialNote.ListFromJson(SocialJson.Array(obj, "pinnedNotes")),
                 Roles = RolesFromJson(SocialJson.Array(obj, "roles")),
                 CanChat = SocialJson.Bool(obj, "canChat"),
-                ChatScope = SocialJson.String(obj, "chatScope")
+                ChatScope = SocialJson.String(obj, "chatScope"),
+                Memo = SocialJson.String(obj, "memo"),
+                PublicReactions = SocialJson.Bool(obj, "publicReactions").GetValueOrDefault(),
+                NotifiesOnPosts = string.Equals(SocialJson.String(obj, "notify"), "normal", StringComparison.Ordinal),
+                ShowsReplies = SocialJson.Bool(obj, "withReplies").GetValueOrDefault()
             };
         }
 
@@ -243,10 +292,12 @@ namespace Fort.ind_UWP
             return roles;
         }
 
-        private static IReadOnlyList<SocialUserField> FieldsFromJson(JArray array)
+        private static IReadOnlyList<SocialUserField> FieldsFromJson(JArray array, IReadOnlyList<string> verifiedLinks)
         {
             var fields = new List<SocialUserField>();
             if (array == null) return fields;
+
+            var verified = new HashSet<string>(verifiedLinks ?? new string[0], StringComparer.Ordinal);
 
             foreach (var field in array.OfType<JObject>())
             {
@@ -254,7 +305,7 @@ namespace Fort.ind_UWP
                 var text = SocialJson.String(field, "value");
                 if (string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(text)) continue;
 
-                fields.Add(new SocialUserField(name ?? "", text ?? ""));
+                fields.Add(new SocialUserField(name ?? "", text ?? "", text != null && (verified.Contains(text) || verified.Contains(text.Trim()))));
             }
 
             return fields;

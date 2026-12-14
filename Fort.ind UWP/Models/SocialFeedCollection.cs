@@ -96,6 +96,31 @@ namespace Fort.ind_UWP
             _firstPageCount = items.Count;
         }
 
+        public void InsertNewest(IReadOnlyList<T> newestFirst)
+        {
+            if (newestFirst == null || newestFirst.Count == 0) return;
+
+            for (var i = newestFirst.Count - 1; i >= 0; i--)
+            {
+                Insert(0, newestFirst[i]);
+            }
+
+            if (!_capped) return;
+
+            var excess = Count - MemoryService.FeedCap;
+            if (excess <= 0) return;
+
+            _generation++;
+            _loading = false;
+            for (var i = 0; i < excess; i++)
+            {
+                RemoveAt(Count - 1);
+            }
+
+            HasMoreItems = true;
+            _firstPageCount = Math.Min(_firstPageCount, Count);
+        }
+
         public int RemoveWhere(Func<T, bool> predicate)
         {
             var removed = 0;

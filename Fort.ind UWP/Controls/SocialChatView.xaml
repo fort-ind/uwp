@@ -65,10 +65,15 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <PersonPicture x:Name="HeaderPicture"
-                                       Width="32" Height="32"
-                                       VerticalAlignment="Center"
-                                       AutomationProperties.AccessibilityView="Raw"/>
+                        <Grid Width="32" Height="32" VerticalAlignment="Center">
+                            <PersonPicture x:Name="HeaderPicture"
+                                           Width="32" Height="32"
+                                           AutomationProperties.AccessibilityView="Raw"/>
+                            <local:SocialPresenceDot x:Name="HeaderPresenceDot"
+                                                     Width="10" Height="10"
+                                                     HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                     BorderBrush="{ThemeResource SystemControlBackgroundAltHighBrush}"/>
+                        </Grid>
                         <Grid x:Name="HeaderRoomPlate"
                               Width="32" Height="32"
                               VerticalAlignment="Center"
@@ -143,6 +148,15 @@
 
                 <ListView.Header>
                     <StackPanel>
+                        <TextBlock x:Name="FocusNotFoundText"
+                                   Margin="24,12,24,4"
+                                   HorizontalAlignment="Center"
+                                   MaxWidth="360"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   Visibility="Collapsed"/>
                         <TextBlock x:Uid="SocialChatOlderUnavailable" x:Name="OlderUnavailableText"
                                    Margin="24,12,24,4"
                                    HorizontalAlignment="Center"

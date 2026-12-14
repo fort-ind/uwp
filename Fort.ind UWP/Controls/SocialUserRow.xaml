@@ -22,11 +22,15 @@
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
 
-        <PersonPicture x:Name="AvatarPicture"
-                       Width="40" Height="40"
-                       VerticalAlignment="Center"
-                       IsHitTestVisible="False"
-                       AutomationProperties.AccessibilityView="Raw"/>
+        <Grid Width="40" Height="40" VerticalAlignment="Center">
+            <PersonPicture x:Name="AvatarPicture"
+                           Width="40" Height="40"
+                           IsHitTestVisible="False"
+                           AutomationProperties.AccessibilityView="Raw"/>
+            <local:SocialPresenceDot x:Name="PresenceDot"
+                                     HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                     BorderBrush="{ThemeResource SystemControlBackgroundAltHighBrush}"/>
+        </Grid>
 
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <RichTextBlock x:Name="NameText"

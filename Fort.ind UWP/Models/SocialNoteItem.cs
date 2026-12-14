@@ -82,6 +82,8 @@ namespace Fort.ind_UWP
 
         public bool IsPinned { get; private set; }
 
+        public SocialFeedReaction ReactedWith { get; private set; }
+
         public bool IsReadOnly { get; private set; }
 
         public int Depth { get; private set; }
@@ -311,6 +313,12 @@ namespace Fort.ind_UWP
             {
                 var parts = new StringBuilder();
 
+                if (ReactedWith != null)
+                {
+                    parts.Append(LocalizedStrings.Format("SocialReactedWithFormat", ReactedWith.SpokenName));
+                    parts.Append(". ");
+                }
+
                 if (Renoter != null)
                 {
                     parts.Append(LocalizedStrings.Format("SocialRenotedByFormat", RenoterName));
@@ -491,7 +499,7 @@ namespace Fort.ind_UWP
             return Nullable.Equals(current.UpdatedAt, note.UpdatedAt)
                    && current.IsHidden == note.IsHidden
                    && string.Equals(current.Text, note.Text, StringComparison.Ordinal)
-                   && string.Equals(current.ContentWarning, note.ContentWarning, StringComparison.Ordinal)
+                   && string.Equals(current.DisplayContentWarning, note.DisplayContentWarning, StringComparison.Ordinal)
                    && string.Equals(current.Visibility, note.Visibility, StringComparison.Ordinal)
                    && current.Files.Count == note.Files.Count
                    && (current.Poll == null
@@ -651,6 +659,17 @@ namespace Fort.ind_UWP
             return Create(outer, localEmojis, isPinned, 0, null);
         }
 
+        public static SocialNoteItem CreateReacted(SocialNote note, IReadOnlyDictionary<string, Uri> localEmojis, string reaction,
+                                                   string pagingId)
+        {
+            var item = Create(note, localEmojis, false, 0, pagingId);
+            if (item == null || string.IsNullOrEmpty(reaction)) return item;
+
+            item.ReactedWith = new SocialFeedReaction(reaction, SocialReactions.ImageUri(reaction, item.Note.ReactionEmojis,
+                                                                                         localEmojis ?? SocialContentService.CachedEmojiMap));
+            return item;
+        }
+
         public static SocialNoteItem Create(SocialNote outer, IReadOnlyDictionary<string, Uri> localEmojis, bool isPinned,
                                             int depth, string pagingId)
         {
@@ -691,7 +710,7 @@ namespace Fort.ind_UWP
             AuthorName = DisplayNameOf(note.User);
             AuthorHandle = note.User.Handle;
             BodySegments = body;
-            ContentWarning = note.IsHidden || string.IsNullOrWhiteSpace(note.ContentWarning) ? null : note.ContentWarning.Trim();
+            ContentWarning = note.IsHidden || string.IsNullOrWhiteSpace(note.DisplayContentWarning) ? null : note.DisplayContentWarning.Trim();
             MutedWords = note.IsHidden ? null : SocialWordMuteService.SoftMatches(note);
             IsReply = !string.IsNullOrEmpty(note.ReplyId);
             ReplyToUser = note.Reply == null ? null : note.Reply.User;
@@ -721,8 +740,8 @@ namespace Fort.ind_UWP
                 var quoteIsLocal = string.IsNullOrWhiteSpace(quote.User.Host);
                 Quote = quote;
                 QuoteNameSegments = MfmText.ParseName(quote.User.DisplayName, quote.User.Emojis);
-                QuoteBodySegments = !string.IsNullOrWhiteSpace(quote.ContentWarning)
-                                    ? new[] { new MfmSegment { Kind = MfmSegmentKind.Text, Text = quote.ContentWarning.Trim() } }
+                QuoteBodySegments = !string.IsNullOrWhiteSpace(quote.DisplayContentWarning)
+                                    ? new[] { new MfmSegment { Kind = MfmSegmentKind.Text, Text = quote.DisplayContentWarning.Trim() } }
                                     : MfmText.Parse(quote.Text, quote.Emojis, quoteIsLocal ? LocalEmojis : null, quote.MentionHandles);
                 QuoteTimeText = RelativeTime.Short(quote.CreatedAt, DateTimeOffset.Now);
             }

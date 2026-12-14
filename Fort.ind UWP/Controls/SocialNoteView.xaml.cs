@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using Windows.UI;
+using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
@@ -32,6 +33,29 @@ namespace Fort.ind_UWP
         private const double QuoteAvatarSize = 20;
 
         private const int LinkThumbnailSize = 64;
+
+        private const int TickerIconSize = 14;
+
+        private const double TickerGap = 6;
+
+        private const double TickerDrop = 3;
+
+        private const double TickerTextMaxWidth = 160;
+
+        private const int ReactedEmojiHeight = 16;
+
+        [ThreadStatic]
+        private static AccessibilitySettings t_accessibility;
+
+        private InlineUIContainer _tickerInline;
+
+        private StackPanel _tickerChip;
+
+        private Border _tickerBar;
+
+        private Image _tickerIcon;
+
+        private TextBlock _tickerText;
 
         private static readonly Color ScrimColor = Color.FromArgb(0x99, 0, 0, 0);
 
@@ -253,7 +277,7 @@ namespace Fort.ind_UWP
 
         private void RenderContext(SocialNoteItem item)
         {
-            if (!item.IsPinned && item.Renoter == null && !item.IsReply)
+            if (!item.IsPinned && item.Renoter == null && !item.IsReply && item.ReactedWith == null)
             {
                 if (ContextPanel != null) ContextPanel.Visibility = Visibility.Collapsed;
                 return;
@@ -261,6 +285,7 @@ namespace Fort.ind_UWP
 
             if (ContextPanel == null) FindName("ContextPanel");
             PinnedLine.Visibility = item.IsPinned ? Visibility.Visible : Visibility.Collapsed;
+            RenderReacted(item.ReactedWith);
 
             if (item.Renoter != null)
             {
@@ -288,10 +313,116 @@ namespace Fort.ind_UWP
             ContextPanel.Visibility = Visibility.Visible;
         }
 
+        private void RenderReacted(SocialFeedReaction reaction)
+        {
+            if (reaction == null)
+            {
+                ReactedLine.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var image = reaction.ImageUri;
+            ReactedEmojiImage.Source = image == null ? null : RemoteImage.Load(image, 0, ReactedEmojiHeight);
+            ReactedEmojiImage.Visibility = image == null ? Visibility.Collapsed : Visibility.Visible;
+            ReactedEmojiText.Text = image == null ? reaction.Text : "";
+            ReactedEmojiText.Visibility = image == null ? Visibility.Visible : Visibility.Collapsed;
+            ReactedLine.Visibility = Visibility.Visible;
+        }
+
+        private Inline TickerInline(SocialNoteItem item)
+        {
+            if (_tickerInline != null)
+            {
+                _tickerInline.Child = null;
+                _tickerInline = null;
+            }
+
+            var author = item.Author;
+            if (author == null || string.IsNullOrWhiteSpace(author.Host)) return null;
+
+            if (_tickerChip == null) BuildTickerChip();
+
+            var instance = author.Instance;
+            var name = instance == null ? author.Host : instance.DisplayName(author.Host);
+            _tickerText.Text = name;
+
+            var icon = instance == null ? null : instance.ImageUri;
+            _tickerIcon.Source = icon == null ? null : RemoteImage.Load(icon, TickerIconSize, TickerIconSize);
+            _tickerIcon.Visibility = icon == null ? Visibility.Collapsed : Visibility.Visible;
+
+            Color tint;
+            var tinted = instance != null && !IsHighContrast && ColorHelper.TryHexToColor(instance.ThemeColor, out tint);
+            _tickerBar.Background = tinted ? new SolidColorBrush(tint) : null;
+            _tickerBar.Visibility = tinted ? Visibility.Visible : Visibility.Collapsed;
+
+            ToolTipService.SetToolTip(_tickerChip, LocalizedStrings.Format("SocialTickerTooltipFormat", name, author.Host));
+
+            _tickerInline = new InlineUIContainer { Child = _tickerChip };
+            return _tickerInline;
+        }
+
+        private void BuildTickerChip()
+        {
+            _tickerBar = new Border
+            {
+                Width = 3,
+                Margin = new Thickness(0, 1, 5, 1)
+            };
+
+            _tickerIcon = new Image
+            {
+                Width = TickerIconSize,
+                Height = TickerIconSize,
+                Margin = new Thickness(0, 0, 4, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Stretch = Stretch.Uniform
+            };
+            AutomationProperties.SetAccessibilityView(_tickerIcon, Windows.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+
+            _tickerText = new TextBlock
+            {
+                Style = StyleOf("CaptionTextBlockStyle"),
+                FontWeight = Windows.UI.Text.FontWeights.Normal,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.NoWrap,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = TickerTextMaxWidth
+            };
+            BindingOperations.SetBinding(_tickerText, TextBlock.ForegroundProperty,
+                                         new Binding { Source = TimeTextBlock, Path = new PropertyPath("Foreground") });
+
+            _tickerChip = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Background = new SolidColorBrush(Colors.Transparent),
+                Margin = new Thickness(TickerGap, 0, 0, -TickerDrop)
+            };
+            _tickerChip.Children.Add(_tickerBar);
+            _tickerChip.Children.Add(_tickerIcon);
+            _tickerChip.Children.Add(_tickerText);
+        }
+
+        private static bool IsHighContrast
+        {
+            get
+            {
+                try
+                {
+                    return (t_accessibility ?? (t_accessibility = new AccessibilitySettings())).HighContrast;
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("SocialNoteView: could not read the high contrast setting", ex);
+                    return false;
+                }
+            }
+        }
+
         private void RenderHeader(SocialNoteItem item)
         {
             AvatarPicture.DisplayName = item.AuthorName ?? "";
             AvatarPicture.ProfilePicture = item.Avatar;
+            PresenceDot.Status = item.Author == null ? SocialOnlineStatus.Unknown : item.Author.OnlineStatus;
 
             var viewLabel = LocalizedStrings.Format("SocialMenuViewUserFormat", item.AuthorHandle);
             AutomationProperties.SetName(AvatarButton, viewLabel);
@@ -299,8 +430,10 @@ namespace Fort.ind_UWP
 
             MfmInlineBuilder.Fill(NameText, item.NameSegments, false, MfmInlineBuilder.NameEmojiSize);
             var paragraph = NameText.Blocks.Count > 0 ? NameText.Blocks[0] as Paragraph : null;
+            var ticker = TickerInline(item);
             if (paragraph != null)
             {
+                if (ticker != null) paragraph.Inlines.Add(ticker);
                 var handle = new Run { Text = " " + item.AuthorHandle, FontWeight = Windows.UI.Text.FontWeights.Normal };
                 BindingOperations.SetBinding(handle, TextElement.ForegroundProperty,
                                              new Binding { Source = TimeTextBlock, Path = new PropertyPath("Foreground") });
@@ -324,8 +457,8 @@ namespace Fort.ind_UWP
             TimeTextBlock.Visibility = IsFocused ? Visibility.Collapsed : Visibility.Visible;
 
             var edited = item.IsEdited;
-            EditedText.Visibility = edited && !IsFocused ? Visibility.Visible : Visibility.Collapsed;
-            ToolTipService.SetToolTip(EditedText, edited ? LocalizedStrings.Format("SocialNoteEditedTooltipFormat", item.EditedTimeFull) : null);
+            EditedButton.Visibility = edited && !IsFocused ? Visibility.Visible : Visibility.Collapsed;
+            ToolTipService.SetToolTip(EditedButton, edited ? LocalizedStrings.Format("SocialNoteEditedButtonTooltipFormat", item.EditedTimeFull) : null);
 
             if (IsFocused)
             {
@@ -418,6 +551,18 @@ namespace Fort.ind_UWP
             ActionBar.Visibility = item.IsReadOnly ? Visibility.Collapsed : Visibility.Visible;
             ShowContentWarning(item);
             ApplyContentWarning(item);
+        }
+
+        private void EditedButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                SocialEditHistoryView.ShowAt(EditedButton, Item);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialNoteView: could not open the edit history", ex);
+            }
         }
 
         internal static Style StyleOf(string key)

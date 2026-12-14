@@ -610,6 +610,7 @@ namespace Fort.ind_UWP
                     if (type == typeof(LoginPage)
                         || type == typeof(SocialUserListPage)
                         || type == typeof(SocialScheduledPage)
+                        || type == typeof(SocialAnnouncementsPage)
                         || (!intoConversation && type == typeof(SocialChatConversationPage))
                         || (!intoThread && SocialThreads.IsInPlacePage(type)))
                     {

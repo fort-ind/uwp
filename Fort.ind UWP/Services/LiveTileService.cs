@@ -499,6 +499,7 @@ namespace Fort.ind_UWP
                 AddQuickReply(builder, toast.QuickReply);
                 AddFollowRequestButtons(builder, toast.FollowRequest);
                 AddChatReply(builder, toast.ChatReply);
+                AddMarkAllRead(builder, toast.MarkAllRead);
 
                 ToastNotification notification = new ToastNotification(builder.GetToastContent().GetXml());
                 notification.Group = toast.Group;
@@ -556,6 +557,17 @@ namespace Fort.ind_UWP
                               .AddArgument(AppConstants.ToastArgumentAction, AppConstants.ToastActionFollowReject)
                               .AddArgument(AppConstants.ToastArgumentUser, request.UserId)
                               .AddArgument(AppConstants.ToastArgumentAccount, request.Account)
+                              .SetBackgroundActivation());
+        }
+
+        private static void AddMarkAllRead(ToastContentBuilder builder, ToastMarkAllRead markAllRead)
+        {
+            if (markAllRead == null || string.IsNullOrEmpty(markAllRead.Account)) return;
+
+            builder.AddButton(new ToastButton()
+                              .SetContent(SanitizeText(markAllRead.Text))
+                              .AddArgument(AppConstants.ToastArgumentAction, AppConstants.ToastActionMarkAllRead)
+                              .AddArgument(AppConstants.ToastArgumentAccount, markAllRead.Account)
                               .SetBackgroundActivation());
         }
 
@@ -683,6 +695,7 @@ namespace Fort.ind_UWP
         public ToastQuickReply QuickReply { get; set; }
         public ToastFollowRequest FollowRequest { get; set; }
         public ToastChatReply ChatReply { get; set; }
+        public ToastMarkAllRead MarkAllRead { get; set; }
 
         public void AddArgument(string key, string value)
         {
@@ -706,6 +719,12 @@ namespace Fort.ind_UWP
         public string Account { get; set; }
         public string Placeholder { get; set; }
         public string SendText { get; set; }
+    }
+
+    public sealed class ToastMarkAllRead
+    {
+        public string Account { get; set; }
+        public string Text { get; set; }
     }
 
     public sealed class ToastFollowRequest

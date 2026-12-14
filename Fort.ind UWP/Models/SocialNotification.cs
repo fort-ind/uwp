@@ -26,6 +26,12 @@ namespace Fort.ind_UWP
 
         public bool IsBot { get; private set; }
 
+        public string MandatoryContentWarning { get; private set; }
+
+        public SocialInstance Instance { get; private set; }
+
+        public SocialOnlineStatus OnlineStatus { get; private set; }
+
         public IReadOnlyDictionary<string, string> Emojis { get; private set; }
 
         public string DisplayName
@@ -59,8 +65,22 @@ namespace Fort.ind_UWP
                 AvatarUrl = SocialJson.String(obj, "avatarUrl"),
                 AvatarBlurhash = SocialJson.String(obj, "avatarBlurhash"),
                 IsBot = SocialJson.Bool(obj, "isBot").GetValueOrDefault(),
+                MandatoryContentWarning = SocialJson.String(obj, "mandatoryCW"),
+                Instance = SocialInstance.FromJson(SocialJson.Object(obj, "instance")),
+                OnlineStatus = OnlineStatusOf(SocialJson.String(obj, "onlineStatus")),
                 Emojis = SocialJson.StringMap(obj, "emojis")
             };
+        }
+
+        private static SocialOnlineStatus OnlineStatusOf(string value)
+        {
+            switch (value)
+            {
+                case "online": return SocialOnlineStatus.Online;
+                case "active": return SocialOnlineStatus.Active;
+                case "offline": return SocialOnlineStatus.Offline;
+                default: return SocialOnlineStatus.Unknown;
+            }
         }
 
         internal JObject ToJson()
@@ -73,6 +93,8 @@ namespace Fort.ind_UWP
             SocialJson.Put(obj, "avatarUrl", AvatarUrl);
             SocialJson.Put(obj, "avatarBlurhash", AvatarBlurhash);
             obj.Add("isBot", new JValue(IsBot));
+            SocialJson.Put(obj, "mandatoryCW", MandatoryContentWarning);
+            if (Instance != null) obj.Add("instance", Instance.ToJson());
 
             var emojis = new JObject();
             foreach (var pair in Emojis)
@@ -101,6 +123,8 @@ namespace Fort.ind_UWP
         public string Text { get; private set; }
 
         public string ContentWarning { get; private set; }
+
+        public string DisplayContentWarning { get; private set; }
 
         public string Visibility { get; private set; }
 
@@ -192,6 +216,8 @@ namespace Fort.ind_UWP
             var updatedAt = SocialJson.Date(obj, "updatedAt");
             var poll = SocialPoll.FromJson(SocialJson.Object(obj, "poll"));
             var myReaction = SocialJson.String(obj, "myReaction");
+            var contentWarning = SocialJson.String(obj, "cw");
+            var user = SocialUser.FromJson(SocialJson.Object(obj, "user"));
 
             return new SocialNote
             {
@@ -211,9 +237,10 @@ namespace Fort.ind_UWP
                 RemoteUrl = SocialJson.String(obj, "url"),
                 CreatedAt = SocialJson.Date(obj, "createdAt"),
                 Text = SocialJson.String(obj, "text"),
-                ContentWarning = SocialJson.String(obj, "cw"),
+                ContentWarning = contentWarning,
+                DisplayContentWarning = MergeContentWarning(contentWarning, user == null ? null : user.MandatoryContentWarning),
                 Visibility = SocialJson.String(obj, "visibility"),
-                User = SocialUser.FromJson(SocialJson.Object(obj, "user")),
+                User = user,
                 RenoteId = SocialJson.String(obj, "renoteId"),
                 Renote = depth > 0 ? FromJson(SocialJson.Object(obj, "renote"), depth - 1) : null,
                 ReplyId = SocialJson.String(obj, "replyId"),
@@ -227,6 +254,39 @@ namespace Fort.ind_UWP
                 RenoteCount = SocialJson.Int(obj, "renoteCount") ?? 0,
                 ReactionCount = SocialJson.Int(obj, "reactionCount") ?? SocialReactionCount.Total(reactions)
             };
+        }
+
+        internal static string MergeContentWarning(string original, string additional)
+        {
+            if (string.IsNullOrEmpty(original)) return string.IsNullOrEmpty(additional) ? original : additional;
+            if (string.IsNullOrEmpty(additional)) return original;
+
+            return ContainsWholePhrase(original, additional) ? original : original + ", " + additional;
+        }
+
+        private static bool ContainsWholePhrase(string input, string phrase)
+        {
+            var start = 0;
+            while (start <= input.Length - phrase.Length)
+            {
+                var index = input.IndexOf(phrase, start, StringComparison.Ordinal);
+                if (index < 0) return false;
+
+                var end = index + phrase.Length;
+                if ((index == 0 || !IsAsciiWordChar(input[index - 1])) && (end == input.Length || !IsAsciiWordChar(input[end])))
+                {
+                    return true;
+                }
+
+                start = index + 1;
+            }
+
+            return false;
+        }
+
+        private static bool IsAsciiWordChar(char ch)
+        {
+            return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_';
         }
 
         public static SocialNote FromJsonValue(JToken value)
@@ -271,6 +331,8 @@ namespace Fort.ind_UWP
 
         public string RoomName { get; private set; }
 
+        public string Achievement { get; private set; }
+
         public static SocialNotification FromJson(JObject obj)
         {
             if (obj == null) return null;
@@ -293,7 +355,8 @@ namespace Fort.ind_UWP
                 Reaction = SocialJson.String(obj, "reaction"),
                 RoleName = role == null ? null : SocialJson.String(role, "name"),
                 AppHeader = SocialJson.String(obj, "header"),
-                AppBody = SocialJson.String(obj, "body")
+                AppBody = SocialJson.String(obj, "body"),
+                Achievement = SocialJson.String(obj, "achievement")
             };
         }
 
@@ -353,6 +416,15 @@ namespace Fort.ind_UWP
             if (number >= int.MaxValue) return int.MaxValue;
             if (number <= int.MinValue) return int.MinValue;
             return (int)number;
+        }
+
+        public static double? Double(JObject obj, string key)
+        {
+            var value = Token(obj, key);
+            if (!JsonText.IsNumber(value)) return null;
+
+            var number = (double)value;
+            return double.IsNaN(number) || double.IsInfinity(number) ? (double?)null : number;
         }
 
         public static bool? Bool(JObject obj, string key)

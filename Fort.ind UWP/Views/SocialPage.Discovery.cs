@@ -113,6 +113,18 @@ namespace Fort.ind_UWP
             }
         }
 
+        private void AnnouncementsButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (Frame != null) Frame.Navigate(typeof(SocialAnnouncementsPage));
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialPage: could not open the announcements", ex);
+            }
+        }
+
         private void ShowAnnouncements(IReadOnlyList<SocialAnnouncement> announcements)
         {
             var ids = string.Join(",", announcements.Select(announcement => announcement.Id));

@@ -23,6 +23,12 @@ namespace Fort.ind_UWP
 
         public DateTimeOffset CreatedAt { get; private set; }
 
+        public DateTimeOffset UpdatedAt { get; private set; }
+
+        public string ImageUrl { get; private set; }
+
+        public bool IsForYou { get; private set; }
+
         public static SocialAnnouncement FromJson(JObject obj)
         {
             var id = SocialJson.String(obj, "id");
@@ -39,7 +45,10 @@ namespace Fort.ind_UWP
                 Text = text == null ? string.Empty : text.Trim(),
                 Icon = SocialJson.String(obj, "icon"),
                 IsRead = SocialJson.Bool(obj, "isRead").GetValueOrDefault(),
-                CreatedAt = SocialJson.Date(obj, "createdAt")
+                CreatedAt = SocialJson.Date(obj, "createdAt"),
+                UpdatedAt = SocialJson.Date(obj, "updatedAt"),
+                ImageUrl = SocialJson.String(obj, "imageUrl"),
+                IsForYou = SocialJson.Bool(obj, "forYou").GetValueOrDefault()
             };
         }
 

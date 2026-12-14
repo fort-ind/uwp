@@ -65,9 +65,16 @@ namespace Fort.ind_UWP
 
         public bool IsSearch { get; private set; }
 
+        public bool StartsWithPeople { get; private set; }
+
         public static SocialTagArgs ForSearch(string accountId, string query)
         {
             return new SocialTagArgs(accountId, query) { IsSearch = true };
+        }
+
+        public static SocialTagArgs ForPeopleSearch(string accountId, string query)
+        {
+            return new SocialTagArgs(accountId, query) { IsSearch = true, StartsWithPeople = true };
         }
     }
 

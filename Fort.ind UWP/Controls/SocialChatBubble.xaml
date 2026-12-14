@@ -89,14 +89,28 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
+            <Border x:Name="FocusHighlight"
+                    Grid.ColumnSpan="2"
+                    Margin="-8,-4"
+                    Background="{ThemeResource SystemControlHighlightListAccentLowBrush}"
+                    Visibility="Collapsed"
+                    IsHitTestVisible="False"
+                    AutomationProperties.AccessibilityView="Raw"/>
+
             <Grid x:Name="AvatarHost" Width="32" Margin="0,0,8,0" VerticalAlignment="Top">
                 <Button x:Name="AvatarButton"
                         Style="{StaticResource SocialBareButtonStyle}"
                         IsTabStop="False"
                         Click="AvatarButton_Click">
-                    <PersonPicture x:Name="AvatarPicture"
-                                   Width="32" Height="32"
-                                   AutomationProperties.AccessibilityView="Raw"/>
+                    <Grid>
+                        <PersonPicture x:Name="AvatarPicture"
+                                       Width="32" Height="32"
+                                       AutomationProperties.AccessibilityView="Raw"/>
+                        <local:SocialPresenceDot x:Name="PresenceDot"
+                                                 Width="10" Height="10"
+                                                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                 BorderBrush="{ThemeResource SystemControlBackgroundAltHighBrush}"/>
+                    </Grid>
                 </Button>
             </Grid>
 

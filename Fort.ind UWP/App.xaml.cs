@@ -222,6 +222,7 @@ namespace Fort.ind_UWP
             SocialNoteCapture.Initialize();
             SocialChatService.Initialize();
             SocialChatCapture.Initialize();
+            SocialTimelineCapture.Initialize();
             SocialNotificationService.Initialize();
             SocialNotificationService.ReconcileInBackground();
             SocialFeedTileService.ReconcileInBackground();
@@ -588,6 +589,7 @@ namespace Fort.ind_UWP
                 SocialNotificationService.OnSuspending();
                 SocialNoteCapture.OnSuspending();
                 SocialChatCapture.OnSuspending();
+                SocialTimelineCapture.OnSuspending();
 
                 if (WindowShown && !SocialNotificationService.OwnsBadge && !LiveTileService.TileCleared)
                 {
@@ -616,6 +618,7 @@ namespace Fort.ind_UWP
                 SocialNotificationService.OnResuming();
                 SocialNoteCapture.OnResuming();
                 SocialChatCapture.OnResuming();
+                SocialTimelineCapture.OnResuming();
                 SocialChatService.OnResuming();
                 SocialFeedTileService.OnResuming();
             }

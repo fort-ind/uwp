@@ -28,7 +28,9 @@ namespace Fort.ind_UWP
         Notes,
         Replies,
         Media,
-        Favorites
+        Favorites,
+        Featured,
+        Reactions
     }
 
     public enum SocialTimeline
@@ -38,7 +40,8 @@ namespace Fort.ind_UWP
         Local,
         Global,
         List,
-        Antenna
+        Antenna,
+        Social
     }
 
     public enum SocialFollowList
@@ -95,6 +98,35 @@ namespace Fort.ind_UWP
         public string Id { get; private set; }
 
         public SocialNote Note { get; private set; }
+    }
+
+    public sealed class SocialUserReactionEntry
+    {
+        public SocialUserReactionEntry(string id, string reaction, SocialNote note)
+        {
+            Id = id;
+            Reaction = reaction;
+            Note = note;
+        }
+
+        public string Id { get; private set; }
+
+        public string Reaction { get; private set; }
+
+        public SocialNote Note { get; private set; }
+    }
+
+    public sealed class SocialAchievement
+    {
+        public SocialAchievement(string name, DateTimeOffset unlockedAt)
+        {
+            Name = name;
+            UnlockedAt = unlockedAt;
+        }
+
+        public string Name { get; private set; }
+
+        public DateTimeOffset UnlockedAt { get; private set; }
     }
 
     public sealed class SocialNoteState
@@ -225,6 +257,8 @@ namespace Fort.ind_UWP
 
         private const int ServerDetailMaxLength = 300;
 
+        private const double MaxUnixMilliseconds = 253402300799999;
+
         private static readonly TimeSpan DefaultHoldOff = TimeSpan.FromSeconds(5);
 
         private static readonly TimeSpan MinimumHoldOff = TimeSpan.FromSeconds(1);
@@ -311,6 +345,28 @@ namespace Fort.ind_UWP
                 await Task.Run(() => SocialNotification.ListFromJson(array)));
         }
 
+        public static Task<SocialApiResult<bool>> FlushNotificationsAsync(string token, CancellationToken cancellationToken)
+        {
+            return ActionAsync("notifications/flush", token, new JObject(), cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialNoteVersion>>> GetNoteVersionsAsync(
+            string token, string noteId, CancellationToken cancellationToken)
+        {
+            var response = await PostOptionalTokenAsync("notes/versions", token, NoteBody(noteId), cancellationToken);
+            if (response.Status != SocialApiStatus.Ok)
+            {
+                return SocialApiResult<IReadOnlyList<SocialNoteVersion>>.Failed(response.Status, response.ErrorCode);
+            }
+
+            if (response.Value.Type != JTokenType.Array)
+            {
+                return SocialApiResult<IReadOnlyList<SocialNoteVersion>>.Failed(SocialApiStatus.Failed);
+            }
+
+            return SocialApiResult<IReadOnlyList<SocialNoteVersion>>.Succeeded(SocialNoteVersion.ListFromJson((JArray)response.Value));
+        }
+
         public static async Task<SocialApiResult<IReadOnlyList<SocialNote>>> GetMentionsAsync(
             string token, string untilId, int limit, CancellationToken cancellationToken)
         {
@@ -385,15 +441,27 @@ namespace Fort.ind_UWP
             return number > int.MaxValue ? int.MaxValue : (int)number;
         }
 
-        public static async Task<SocialApiResult<IReadOnlyList<SocialNote>>> GetTimelineAsync(
+        public static Task<SocialApiResult<IReadOnlyList<SocialNote>>> GetTimelineAsync(
             string token, SocialTimeline timeline, string sourceId, string untilId, int limit, CancellationToken cancellationToken)
+        {
+            return GetTimelineAsync(token, timeline, sourceId, SocialTimelineFilter.Default, null, untilId, limit, cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialNote>>> GetTimelineAsync(
+            string token, SocialTimeline timeline, string sourceId, SocialTimelineFilter filter, string sinceId, string untilId,
+            int limit, CancellationToken cancellationToken)
         {
             JObject body = new JObject();
             body.Add("limit", new JValue(limit));
+            if (!string.IsNullOrEmpty(sinceId))
+            {
+                body.Add("sinceId", new JValue(sinceId));
+            }
             if (!string.IsNullOrEmpty(untilId))
             {
                 body.Add("untilId", new JValue(untilId));
             }
+            (filter ?? SocialTimelineFilter.Default).AddTo(body, timeline);
 
             switch (timeline)
             {
@@ -407,6 +475,8 @@ namespace Fort.ind_UWP
                     return await NotesFromAsync(await PostAsync("notes/following", token, body, cancellationToken));
                 case SocialTimeline.Local:
                     return await NotesFromAsync(await PostOptionalTokenAsync("notes/local-timeline", token, body, cancellationToken));
+                case SocialTimeline.Social:
+                    return await NotesFromAsync(await PostAsync("notes/hybrid-timeline", token, body, cancellationToken));
                 case SocialTimeline.Global:
                     return await NotesFromAsync(await PostOptionalTokenAsync("notes/global-timeline", token, body, cancellationToken));
                 default:
@@ -446,12 +516,22 @@ namespace Fort.ind_UWP
                    : SocialApiResult<IReadOnlyList<SocialHashtag>>.Failed(SocialApiStatus.Failed);
         }
 
-        public static async Task<SocialApiResult<IReadOnlyList<SocialAnnouncement>>> GetAnnouncementsAsync(
+        public static Task<SocialApiResult<IReadOnlyList<SocialAnnouncement>>> GetAnnouncementsAsync(
             string token, int limit, CancellationToken cancellationToken)
+        {
+            return GetAnnouncementsAsync(token, true, null, limit, cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialAnnouncement>>> GetAnnouncementsAsync(
+            string token, bool isActive, string untilId, int limit, CancellationToken cancellationToken)
         {
             JObject body = new JObject();
             body.Add("limit", new JValue(limit));
-            body.Add("isActive", new JValue(true));
+            body.Add("isActive", new JValue(isActive));
+            if (!string.IsNullOrEmpty(untilId))
+            {
+                body.Add("untilId", new JValue(untilId));
+            }
 
             var response = await PostOptionalTokenAsync("announcements", token, body, cancellationToken);
             if (response.Status != SocialApiStatus.Ok)
@@ -482,6 +562,12 @@ namespace Fort.ind_UWP
             JObject body = new JObject();
             body.Add("userId", new JValue(userId ?? ""));
             body.Add("limit", new JValue(limit));
+            if (tab == SocialUserNotesTab.Featured)
+            {
+                if (!string.IsNullOrEmpty(untilId)) body.Add("untilId", new JValue(untilId));
+                return await NotesFromAsync(await PostOptionalTokenAsync("users/featured-notes", token, body, cancellationToken));
+            }
+
             body.Add("withReplies", new JValue(tab == SocialUserNotesTab.Replies));
             body.Add("withFiles", new JValue(tab == SocialUserNotesTab.Media));
             body.Add("withRenotes", new JValue(tab != SocialUserNotesTab.Media));
@@ -491,6 +577,73 @@ namespace Fort.ind_UWP
             }
 
             return await NotesFromAsync(await PostAsync("users/notes", token, body, cancellationToken));
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialUserReactionEntry>>> GetUserReactionsAsync(
+            string token, string userId, string untilId, int limit, CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("userId", new JValue(userId ?? ""));
+            body.Add("limit", new JValue(limit));
+            if (!string.IsNullOrEmpty(untilId))
+            {
+                body.Add("untilId", new JValue(untilId));
+            }
+
+            var response = await PostOptionalTokenAsync("users/reactions", token, body, cancellationToken);
+            if (response.Status != SocialApiStatus.Ok)
+            {
+                return SocialApiResult<IReadOnlyList<SocialUserReactionEntry>>.Failed(response.Status, response.ErrorCode);
+            }
+
+            if (response.Value.Type != JTokenType.Array)
+            {
+                return SocialApiResult<IReadOnlyList<SocialUserReactionEntry>>.Failed(SocialApiStatus.Failed);
+            }
+
+            var entries = new List<SocialUserReactionEntry>();
+            foreach (var reaction in ((JArray)response.Value).OfType<JObject>())
+            {
+                var id = SocialJson.String(reaction, "id");
+                var type = SocialJson.String(reaction, "type");
+                var note = SocialNote.FromJson(SocialJson.Object(reaction, "note"));
+                if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(type) || note == null) continue;
+
+                entries.Add(new SocialUserReactionEntry(id, type, note));
+            }
+
+            return SocialApiResult<IReadOnlyList<SocialUserReactionEntry>>.Succeeded(entries);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialAchievement>>> GetUserAchievementsAsync(
+            string token, string userId, CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("userId", new JValue(userId ?? ""));
+
+            var response = await PostOptionalTokenAsync("users/achievements", token, body, cancellationToken);
+            if (response.Status != SocialApiStatus.Ok)
+            {
+                return SocialApiResult<IReadOnlyList<SocialAchievement>>.Failed(response.Status, response.ErrorCode);
+            }
+
+            if (response.Value.Type != JTokenType.Array)
+            {
+                return SocialApiResult<IReadOnlyList<SocialAchievement>>.Failed(SocialApiStatus.Failed);
+            }
+
+            var achievements = new List<SocialAchievement>();
+            foreach (var achievement in ((JArray)response.Value).OfType<JObject>())
+            {
+                var name = SocialJson.String(achievement, "name");
+                var unlockedAt = SocialJson.Double(achievement, "unlockedAt").GetValueOrDefault(-1);
+                if (string.IsNullOrEmpty(name) || unlockedAt < 0 || unlockedAt > MaxUnixMilliseconds) continue;
+
+                achievements.Add(new SocialAchievement(name, DateTimeOffset.FromUnixTimeMilliseconds((long)unlockedAt)));
+            }
+
+            return SocialApiResult<IReadOnlyList<SocialAchievement>>.Succeeded(
+                achievements.OrderByDescending(achievement => achievement.UnlockedAt).ToList());
         }
 
         public static async Task<SocialApiResult<SocialUserDetail>> GetUserAsync(
@@ -562,6 +715,124 @@ namespace Fort.ind_UWP
         public static Task<SocialApiResult<bool>> CancelFollowRequestAsync(string token, string userId, CancellationToken cancellationToken)
         {
             return UserActionAsync("following/requests/cancel", token, userId, cancellationToken);
+        }
+
+        public static Task<SocialApiResult<bool>> RemoveFollowerAsync(string token, string userId, CancellationToken cancellationToken)
+        {
+            return UserActionAsync("following/invalidate", token, userId, cancellationToken);
+        }
+
+        public static async Task<SocialApiResult<bool>> UpdateFollowOptionsAsync(string token, string userId, bool notifyOnPosts, bool withReplies,
+                                                                              CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("userId", new JValue(userId ?? ""));
+            body.Add("notify", new JValue(notifyOnPosts ? "normal" : "none"));
+            body.Add("withReplies", new JValue(withReplies));
+
+            var response = await PostAsync("following/update", token, body, cancellationToken);
+            return response.Status == SocialApiStatus.Ok
+                   ? SocialApiResult<bool>.Succeeded(true)
+                   : SocialApiResult<bool>.Failed(response.Status, response.ErrorCode);
+        }
+
+        public static async Task<SocialApiResult<bool>> UpdateMemoAsync(string token, string userId, string memo, CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("userId", new JValue(userId ?? ""));
+            body.Add("memo", string.IsNullOrWhiteSpace(memo) ? JValue.CreateNull() : new JValue(memo));
+
+            var response = await PostAsync("users/update-memo", token, body, cancellationToken);
+            return response.Status == SocialApiStatus.Ok
+                   ? SocialApiResult<bool>.Succeeded(true)
+                   : SocialApiResult<bool>.Failed(response.Status, response.ErrorCode);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialWebhook>>> GetWebhooksAsync(string token, CancellationToken cancellationToken)
+        {
+            var response = await PostAsync("i/webhooks/list", token, new JObject(), cancellationToken);
+            if (response.Status != SocialApiStatus.Ok) return SocialApiResult<IReadOnlyList<SocialWebhook>>.Failed(response.Status, response.ErrorCode);
+            if (response.Value.Type != JTokenType.Array) return SocialApiResult<IReadOnlyList<SocialWebhook>>.Failed(SocialApiStatus.Failed);
+
+            return SocialApiResult<IReadOnlyList<SocialWebhook>>.Succeeded(SocialWebhook.ListFromJson((JArray)response.Value));
+        }
+
+        public static async Task<SocialApiResult<bool>> CreateWebhookAsync(string token, string name, string url, string secret,
+                                                                           IEnumerable<string> events, CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("name", new JValue(name ?? ""));
+            body.Add("url", new JValue(url ?? ""));
+            body.Add("secret", new JValue(secret ?? ""));
+            body.Add("on", new JArray(events.Select(value => new JValue(value))));
+
+            var response = await PostAsync("i/webhooks/create", token, body, cancellationToken);
+            return response.Status == SocialApiStatus.Ok
+                   ? SocialApiResult<bool>.Succeeded(true)
+                   : SocialApiResult<bool>.Failed(response.Status, response.ErrorCode);
+        }
+
+        public static async Task<SocialApiResult<bool>> UpdateWebhookAsync(string token, string webhookId, string name, string url, string secret,
+                                                                           IEnumerable<string> events, bool? active, CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("webhookId", new JValue(webhookId ?? ""));
+            if (name != null) body.Add("name", new JValue(name));
+            if (url != null) body.Add("url", new JValue(url));
+            if (secret != null) body.Add("secret", new JValue(secret));
+            if (events != null) body.Add("on", new JArray(events.Select(value => new JValue(value))));
+            if (active.HasValue) body.Add("active", new JValue(active.GetValueOrDefault()));
+
+            var response = await PostAsync("i/webhooks/update", token, body, cancellationToken);
+            return response.Status == SocialApiStatus.Ok
+                   ? SocialApiResult<bool>.Succeeded(true)
+                   : SocialApiResult<bool>.Failed(response.Status, response.ErrorCode);
+        }
+
+        public static async Task<SocialApiResult<bool>> DeleteWebhookAsync(string token, string webhookId, CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("webhookId", new JValue(webhookId ?? ""));
+
+            var response = await PostAsync("i/webhooks/delete", token, body, cancellationToken);
+            return response.Status == SocialApiStatus.Ok
+                   ? SocialApiResult<bool>.Succeeded(true)
+                   : SocialApiResult<bool>.Failed(response.Status, response.ErrorCode);
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialFollowEntry>>> GetSentFollowRequestsAsync(
+            string token, string untilId, int limit, CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("limit", new JValue(limit));
+            if (!string.IsNullOrEmpty(untilId))
+            {
+                body.Add("untilId", new JValue(untilId));
+            }
+
+            var response = await PostAsync("following/requests/sent", token, body, cancellationToken);
+            if (response.Status != SocialApiStatus.Ok)
+            {
+                return SocialApiResult<IReadOnlyList<SocialFollowEntry>>.Failed(response.Status, response.ErrorCode);
+            }
+
+            if (response.Value.Type != JTokenType.Array)
+            {
+                return SocialApiResult<IReadOnlyList<SocialFollowEntry>>.Failed(SocialApiStatus.Failed);
+            }
+
+            var entries = new List<SocialFollowEntry>();
+            foreach (var request in ((JArray)response.Value).OfType<JObject>())
+            {
+                var id = SocialJson.String(request, "id");
+                var person = SocialJson.Object(request, "followee");
+                var detail = person == null ? null : SocialUserDetail.FromJson(person);
+                if (string.IsNullOrEmpty(id) || detail == null) continue;
+
+                entries.Add(new SocialFollowEntry(id, detail.AsPendingRequest()));
+            }
+
+            return SocialApiResult<IReadOnlyList<SocialFollowEntry>>.Succeeded(entries);
         }
 
         public static async Task<SocialApiResult<IReadOnlyList<SocialModerationEntry>>> GetModerationListAsync(
@@ -1069,6 +1340,30 @@ namespace Fort.ind_UWP
             return SocialApiResult<IReadOnlyList<SocialChatInvitation>>.Succeeded(SocialChatInvitation.ListFromJson((JArray)response.Value));
         }
 
+        public static async Task<SocialApiResult<IReadOnlyList<SocialChatInvitation>>> GetSentChatInvitationsAsync(string token, string roomId,
+                                                                                                                  CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("roomId", new JValue(roomId ?? ""));
+            body.Add("limit", new JValue(100));
+
+            var response = await PostAsync("chat/rooms/invitations/outbox", token, body, cancellationToken);
+            if (response.Status != SocialApiStatus.Ok) return SocialApiResult<IReadOnlyList<SocialChatInvitation>>.Failed(response.Status, response.ErrorCode);
+            if (response.Value.Type != JTokenType.Array) return SocialApiResult<IReadOnlyList<SocialChatInvitation>>.Failed(SocialApiStatus.Failed);
+
+            return SocialApiResult<IReadOnlyList<SocialChatInvitation>>.Succeeded(SocialChatInvitation.ListFromJson((JArray)response.Value));
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialChatMessage>>> SearchChatMessagesAsync(string token, string query, int limit,
+                                                                                                          CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("query", new JValue(query ?? ""));
+            body.Add("limit", new JValue(limit));
+
+            return await ChatMessagesFromAsync(await PostAsync("chat/messages/search", token, body, cancellationToken), cancellationToken);
+        }
+
         public static async Task<SocialApiResult<SocialChatRoom>> GetChatRoomAsync(string token, string roomId, CancellationToken cancellationToken)
         {
             JObject body = new JObject();
@@ -1310,6 +1605,64 @@ namespace Fort.ind_UWP
             body.Add("detail", new JValue(false));
 
             return UsersFrom(await PostAsync("users/search-by-username-and-host", token, body, cancellationToken));
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialUser>>> SuggestPeopleAsync(string token, string query, int limit,
+                                                                                              CancellationToken cancellationToken)
+        {
+            return UsersFrom(await PostOptionalTokenAsync("users/search", token, PeopleSearchBody(query, false, 0, limit, false), cancellationToken));
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialUserDetail>>> SearchPeopleAsync(string token, string query, bool localOnly,
+                                                                                                   int offset, int limit,
+                                                                                                   CancellationToken cancellationToken)
+        {
+            var response = await PostOptionalTokenAsync("users/search", token, PeopleSearchBody(query, localOnly, offset, limit, true),
+                                                        cancellationToken);
+            if (response.Status != SocialApiStatus.Ok)
+            {
+                return SocialApiResult<IReadOnlyList<SocialUserDetail>>.Failed(response.Status, response.ErrorCode);
+            }
+
+            if (response.Value.Type != JTokenType.Array)
+            {
+                return SocialApiResult<IReadOnlyList<SocialUserDetail>>.Failed(SocialApiStatus.Failed);
+            }
+
+            var array = (JArray)response.Value;
+            return SocialApiResult<IReadOnlyList<SocialUserDetail>>.Succeeded(await Task.Run(() =>
+                (IReadOnlyList<SocialUserDetail>)array.OfType<JObject>()
+                                                      .Select(value => SocialUserDetail.FromJson(value))
+                                                      .Where(detail => detail != null && detail.User != null)
+                                                      .ToList()));
+        }
+
+        private static JObject PeopleSearchBody(string query, bool localOnly, int offset, int limit, bool detail)
+        {
+            JObject body = new JObject();
+            body.Add("query", new JValue(query ?? ""));
+            body.Add("offset", new JValue(offset));
+            body.Add("limit", new JValue(limit));
+            body.Add("origin", new JValue(localOnly ? "local" : "combined"));
+            body.Add("detail", new JValue(detail));
+            return body;
+        }
+
+        public static async Task<SocialApiResult<SocialLookupResult>> LookupAsync(string token, string uri, CancellationToken cancellationToken)
+        {
+            JObject body = new JObject();
+            body.Add("uri", new JValue(uri ?? ""));
+
+            var response = await PostAsync("ap/show", token, body, cancellationToken);
+            if (response.Status != SocialApiStatus.Ok)
+            {
+                return SocialApiResult<SocialLookupResult>.Failed(response.Status, response.ErrorCode);
+            }
+
+            var found = response.Value.Type == JTokenType.Object ? SocialLookupResult.FromJson((JObject)response.Value) : null;
+            return found == null
+                   ? SocialApiResult<SocialLookupResult>.Failed(SocialApiStatus.Failed)
+                   : SocialApiResult<SocialLookupResult>.Succeeded(found);
         }
 
         public static async Task<SocialApiResult<IReadOnlyList<SocialUser>>> GetUsersAsync(string token, IReadOnlyList<string> userIds,

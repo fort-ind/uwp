@@ -231,6 +231,92 @@ namespace Fort.ind_UWP
                                           state, updated, result.Status, result.ErrorCode);
         }
 
+        public static void Publish(SocialUserDetail updated)
+        {
+            if (updated != null) Raise(updated);
+        }
+
+        public static async Task<SocialUserDetail> SetOptionsAsync(UIElement owner, SocialUserDetail detail, bool notifiesOnPosts, bool showsReplies)
+        {
+            if (detail == null || detail.User == null) return null;
+
+            if (!CanFollow)
+            {
+                await SocialPermissions.OfferSignInAsync(owner, SocialSignInPrompt.Follow);
+                return null;
+            }
+
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            var result = await SocialApiService.UpdateFollowOptionsAsync(token, detail.User.Id, notifiesOnPosts, showsReplies, CancellationToken.None);
+            if (result.Status == SocialApiStatus.PermissionDenied)
+            {
+                SocialPermissions.Forget(Permission);
+                Raise(null);
+                await SocialPermissions.OfferSignInAsync(owner, SocialSignInPrompt.Follow);
+                return null;
+            }
+
+            var name = SocialNoteItem.DisplayNameOf(detail.User);
+            if (result.Status != SocialApiStatus.Ok)
+            {
+                await DialogService.ShowMessageAsync(owner,
+                                                     LocalizedStrings.Format("SocialFollowOptionsFailedTitleFormat", name),
+                                                     LocalizedStrings.Get(SocialApiService.ConnectionMessageKey(result.Status) ?? "SocialFollowOptionsFailedBody"),
+                                                     LocalizedStrings.Get("DialogOk"));
+                return null;
+            }
+
+            var updated = detail.WithFollowOptions(notifiesOnPosts, showsReplies);
+            Raise(updated);
+            return updated;
+        }
+
+        public static async Task<SocialUserDetail> RemoveFollowerAsync(UIElement owner, SocialUserDetail detail)
+        {
+            if (detail == null || detail.User == null) return null;
+
+            if (!CanFollow)
+            {
+                await SocialPermissions.OfferSignInAsync(owner, SocialSignInPrompt.Follow);
+                return null;
+            }
+
+            var name = SocialNoteItem.DisplayNameOf(detail.User);
+            var confirmed = await DialogService.ShowConfirmAsync(owner,
+                                                                 LocalizedStrings.Format("SocialRemoveFollowerDialogTitleFormat", name),
+                                                                 LocalizedStrings.Format("SocialRemoveFollowerDialogBodyFormat", name),
+                                                                 LocalizedStrings.Get("SocialRemoveFollowerDialogConfirm"),
+                                                                 LocalizedStrings.Get("DialogCancel"),
+                                                                 ContentDialogButton.Close);
+            if (!confirmed) return null;
+
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            var result = await SocialApiService.RemoveFollowerAsync(token, detail.User.Id, CancellationToken.None);
+            if (result.Status == SocialApiStatus.PermissionDenied)
+            {
+                SocialPermissions.Forget(Permission);
+                Raise(null);
+                await SocialPermissions.OfferSignInAsync(owner, SocialSignInPrompt.Follow);
+                return null;
+            }
+
+            if (result.Status != SocialApiStatus.Ok)
+            {
+                await DialogService.ShowMessageAsync(owner,
+                                                     LocalizedStrings.Format("SocialRemoveFollowerFailedTitleFormat", name),
+                                                     LocalizedStrings.Get(SocialApiService.ConnectionMessageKey(result.Status) ?? "SocialRemoveFollowerFailedBody"),
+                                                     LocalizedStrings.Get("DialogOk"));
+                return null;
+            }
+
+            var fresh = await SocialApiService.GetUserAsync(token, detail.User.Id, CancellationToken.None);
+            var updated = fresh.Status == SocialApiStatus.Ok && fresh.Value != null ? fresh.Value : detail.WithoutFollower();
+            Raise(updated);
+            ProfileService.RefreshNow();
+            AutomationHelper.AnnounceStatus(owner, LocalizedStrings.Format("SocialRemovedFollowerAnnouncementFormat", name), "SocialFollowChanged");
+            return updated;
+        }
+
         public static async Task RereadAsync(string userId)
         {
             try

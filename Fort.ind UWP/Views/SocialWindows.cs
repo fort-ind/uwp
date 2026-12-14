@@ -15,6 +15,15 @@ namespace Fort.ind_UWP
             return ShowUserCoreAsync(user.Id, user.Handle, user, null);
         }
 
+        public static Task<bool> ShowUserDetailAsync(SocialUserDetail detail)
+        {
+            var user = detail == null ? null : detail.User;
+            if (user == null || string.IsNullOrEmpty(user.Id)) return Task.FromResult(false);
+            if (SocialContentService.CurrentAccountId() == null) return LaunchSignedOutAsync(SocialLinks.UserUrl(user));
+
+            return ShowUserCoreAsync(user.Id, user.Handle, user, detail);
+        }
+
         public static async Task<bool> ShowMentionAsync(MfmSegment mention)
         {
             if (mention == null) return false;

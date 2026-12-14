@@ -281,6 +281,44 @@
                         </Grid>
                     </StackPanel>
 
+                    <StackPanel x:Name="SentRequestsSection" Margin="0,0,0,40" Visibility="Collapsed">
+                        <TextBlock x:Uid="SocialSentRequestsHeading" Style="{StaticResource SubtitleTextBlockStyle}"
+                                   AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,8"/>
+                        <TextBlock x:Uid="SocialSentRequestsDescription" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="0,0,0,8"/>
+
+                        <ListView x:Uid="SocialSentRequestsList"
+                                  x:Name="SentRequestsList"
+                                  ItemTemplate="{StaticResource ModerationItemTemplate}"
+                                  ItemContainerStyle="{StaticResource ModerationContainerStyle}"
+                                  SelectionMode="None"
+                                  IsItemClickEnabled="True"
+                                  ItemClick="SentRequestsList_ItemClick"
+                                  ScrollViewer.VerticalScrollMode="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled"/>
+
+                        <Grid Margin="0,12,0,0">
+                            <local:SocialLoadingIndicator x:Uid="SocialSentRequestsLoading"
+                                                          x:Name="SentRequestsLoadingRing"
+                                                          HorizontalAlignment="Left" RingSize="24"/>
+                            <StackPanel x:Name="SentRequestsStatePanel" Visibility="Collapsed">
+                                <TextBlock x:Name="SentRequestsStateText"
+                                           Style="{StaticResource BodyTextBlockStyle}"
+                                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                           TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite"/>
+                                <Button x:Name="SentRequestsStateButton"
+                                        Margin="0,8,0,0"
+                                        Visibility="Collapsed"
+                                        Click="SentRequestsStateButton_Click"/>
+                            </StackPanel>
+                            <Button x:Uid="SocialModerationShowMoreButton"
+                                    x:Name="SentRequestsMoreButton"
+                                    Visibility="Collapsed"
+                                    Click="SentRequestsMoreButton_Click"/>
+                        </Grid>
+                    </StackPanel>
+
                     <StackPanel x:Name="RefreshingSection">
                         <TextBlock x:Uid="ProfileRefreshingHeading" Style="{StaticResource SubtitleTextBlockStyle}"
                                    AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>

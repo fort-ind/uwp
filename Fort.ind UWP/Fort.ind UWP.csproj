@@ -234,6 +234,13 @@
       <DependentUpon>SocialQuoteBlock.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\SocialReactionChip.cs" />
+    <Compile Include="Controls\SocialReactionStrip.cs" />
+    <Compile Include="Controls\SocialAvatarStack.cs" />
+    <Compile Include="Controls\SocialPresenceDot.cs" />
+    <Compile Include="Controls\SocialAchievementList.cs" />
+    <Compile Include="Controls\SocialEditHistoryView.xaml.cs">
+      <DependentUpon>SocialEditHistoryView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Controls\SocialReactionChipPanel.cs" />
     <Compile Include="Controls\SocialSearchBlock.xaml.cs">
       <DependentUpon>SocialSearchBlock.xaml</DependentUpon>
@@ -259,6 +266,9 @@
     </Compile>
     <Compile Include="Controls\SocialChatRoomPanel.xaml.cs">
       <DependentUpon>SocialChatRoomPanel.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\SocialWebhookManager.xaml.cs">
+      <DependentUpon>SocialWebhookManager.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\TagWrapPanel.cs" />
     <Compile Include="Helpers\ApiContracts.cs" />
@@ -294,6 +304,7 @@
     <Compile Include="Helpers\ShellHeaderTemplateSelector.cs" />
     <Compile Include="Helpers\SocialModerationText.cs" />
     <Compile Include="Helpers\SocialReactions.cs" />
+    <Compile Include="Helpers\SocialAchievements.cs" />
     <Compile Include="Helpers\TextHelper.cs" />
     <Compile Include="Helpers\PathJoin.cs" />
     <Compile Include="Helpers\UnixTimeText.cs" />
@@ -319,16 +330,28 @@
     <Compile Include="Models\AudioPlaybackSnapshot.cs" />
     <Compile Include="Models\SocialAudioPreviewState.cs" />
     <Compile Include="Models\SocialAnnouncement.cs" />
+    <Compile Include="Models\SocialAnnouncementItem.cs" />
+    <Compile Include="Models\SocialChatSearchResult.cs" />
+    <Compile Include="Models\SocialWebhook.cs" />
+    <Compile Include="Models\SocialWebhookItem.cs" />
     <Compile Include="Models\SocialEmojiItem.cs" />
     <Compile Include="Models\SocialFeedCollection.cs" />
+    <Compile Include="Models\SocialTimelineFilter.cs" />
     <Compile Include="Models\SocialFeedItem.cs" />
+    <Compile Include="Models\SocialFeedReaction.cs" />
     <Compile Include="Models\NoteSearchItem.cs" />
+    <Compile Include="Models\PeopleSearchItem.cs" />
+    <Compile Include="Models\PersonSearchItem.cs" />
+    <Compile Include="Models\LookupSearchItem.cs" />
     <Compile Include="Models\TagSearchItem.cs" />
     <Compile Include="Models\SocialCollection.cs" />
     <Compile Include="Models\SocialHashtag.cs" />
     <Compile Include="Models\SocialLinkPreview.cs" />
     <Compile Include="Models\SocialNoteItem.cs" />
     <Compile Include="Models\SocialNoteParts.cs" />
+    <Compile Include="Models\SocialNoteVersion.cs" />
+    <Compile Include="Models\SocialLookup.cs" />
+    <Compile Include="Models\SocialInstance.cs" />
     <Compile Include="Models\SocialNotePersonItem.cs" />
     <Compile Include="Models\SocialNotification.cs" />
     <Compile Include="Models\SocialProfileFeeds.cs" />
@@ -365,6 +388,8 @@
     <Compile Include="Services\SocialApiService.cs" />
     <Compile Include="Services\SocialCollectionService.cs" />
     <Compile Include="Services\SocialContentService.cs" />
+    <Compile Include="Services\SocialMemoService.cs" />
+    <Compile Include="Services\SocialWebhookService.cs" />
     <Compile Include="Services\SocialDiscoveryService.cs" />
     <Compile Include="Services\SocialDraftService.cs" />
     <Compile Include="Services\SocialScheduleService.cs" />
@@ -386,6 +411,7 @@
     <Compile Include="Services\SocialStreamKeeper.cs" />
     <Compile Include="Services\LabsService.cs" />
     <Compile Include="Services\SocialChatCapture.cs" />
+    <Compile Include="Services\SocialTimelineCapture.cs" />
     <Compile Include="Services\SocialChatService.cs" />
     <Compile Include="Services\SocialChatToasts.cs" />
     <Compile Include="Services\SocialFeedTileService.cs" />
@@ -468,6 +494,9 @@
     <Compile Include="Views\SettingsAccountPage.Privacy.cs">
       <DependentUpon>SettingsAccountPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\SettingsAccountPage.SentRequests.cs">
+      <DependentUpon>SettingsAccountPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\SettingsAccountPage.Moderation.cs">
       <DependentUpon>SettingsAccountPage.xaml</DependentUpon>
     </Compile>
@@ -536,6 +565,15 @@
     <Compile Include="Views\SocialPage.Timelines.cs">
       <DependentUpon>SocialPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\SocialPage.Live.cs">
+      <DependentUpon>SocialPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SocialPage.Filters.cs">
+      <DependentUpon>SocialPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SocialPage.Notifications.cs">
+      <DependentUpon>SocialPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\ProfilePage.xaml.cs">
       <DependentUpon>ProfilePage.xaml</DependentUpon>
     </Compile>
@@ -548,10 +586,16 @@
     <Compile Include="Views\SocialScheduledPage.xaml.cs">
       <DependentUpon>SocialScheduledPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\SocialAnnouncementsPage.xaml.cs">
+      <DependentUpon>SocialAnnouncementsPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\SocialChatPage.xaml.cs">
       <DependentUpon>SocialChatPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SocialChatPage.Rooms.cs">
+      <DependentUpon>SocialChatPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SocialChatPage.Search.cs">
       <DependentUpon>SocialChatPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SocialChatConversationPage.xaml.cs">
@@ -794,6 +838,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Views\SocialAnnouncementsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Views\SocialChatPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -811,6 +859,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Controls\SocialChatRoomPanel.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Controls\SocialWebhookManager.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -871,6 +923,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Controls\SocialEmojiPicker.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Controls\SocialEditHistoryView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

@@ -21,6 +21,7 @@ namespace Fort.ind_UWP
             LoadSettingsControls();
 
             AddPrivacyHandler(_handlers);
+            AddSentRequestsHandler(_handlers);
 
             Loaded += SettingsAccountPage_Loaded;
             Unloaded += SettingsAccountPage_Unloaded;
@@ -54,6 +55,7 @@ namespace Fort.ind_UWP
                 _handlers.Attach();
                 LoadPrivacy();
                 LoadModeration();
+                LoadSentRequests();
                 ProfileEditor.RefreshFromServer();
                 RevealPendingSection();
             }

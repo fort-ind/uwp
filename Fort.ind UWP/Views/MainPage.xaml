@@ -257,11 +257,20 @@
                     <AutoSuggestBox.ItemTemplate>
                         <DataTemplate x:DataType="local:SearchItem">
                             <StackPanel Orientation="Horizontal" Spacing="10" Padding="0,4">
-                                <FontIcon Glyph="{x:Bind Icon}"
-                                          FontSize="16"
-                                          VerticalAlignment="Center"
-                                          Opacity="0.8"
-                                          AutomationProperties.AccessibilityView="Raw"/>
+                                <Grid Width="20" VerticalAlignment="Center">
+                                    <FontIcon Glyph="{x:Bind Icon}"
+                                              FontSize="16"
+                                              HorizontalAlignment="Center"
+                                              Opacity="0.8"
+                                              Visibility="{x:Bind IconVisibility}"
+                                              AutomationProperties.AccessibilityView="Raw"/>
+                                    <PersonPicture Width="20" Height="20"
+                                                   ProfilePicture="{x:Bind Avatar}"
+                                                   DisplayName="{x:Bind Title}"
+                                                   Visibility="{x:Bind AvatarVisibility}"
+                                                   IsTabStop="False"
+                                                   AutomationProperties.AccessibilityView="Raw"/>
+                                </Grid>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind Title}"/>
                                     <TextBlock Text="{x:Bind Category}"

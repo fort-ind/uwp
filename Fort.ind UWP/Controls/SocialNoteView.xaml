@@ -50,6 +50,30 @@
                                AutomationProperties.AccessibilityView="Raw"/>
                 </StackPanel>
 
+                <StackPanel x:Name="ReactedLine" Orientation="Horizontal" Visibility="Collapsed"
+                            AutomationProperties.AccessibilityView="Raw">
+                    <FontIcon Glyph="&#xE76E;"
+                              FontSize="12"
+                              Margin="0,0,6,0"
+                              Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                              IsTextScaleFactorEnabled="False"/>
+                    <TextBlock x:Uid="SocialReactedLine"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ReactedEmojiText"
+                               Margin="6,0,0,0"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               FontFamily="Segoe UI Emoji"
+                               VerticalAlignment="Center"/>
+                    <Image x:Name="ReactedEmojiImage"
+                           Margin="6,0,0,0"
+                           Height="16"
+                           MaxWidth="48"
+                           Stretch="Uniform"
+                           VerticalAlignment="Center"/>
+                </StackPanel>
+
                 <Button x:Name="RenoterButton"
                         Style="{StaticResource SocialBareButtonStyle}"
                         IsTabStop="False"
@@ -93,9 +117,14 @@
                     Grid.Row="1"
                     Style="{StaticResource SocialBareButtonStyle}"
                     Click="AvatarButton_Click">
-                <PersonPicture x:Name="AvatarPicture"
-                               Width="40" Height="40"
-                               AutomationProperties.AccessibilityView="Raw"/>
+                <Grid>
+                    <PersonPicture x:Name="AvatarPicture"
+                                   Width="40" Height="40"
+                                   AutomationProperties.AccessibilityView="Raw"/>
+                    <local:SocialPresenceDot x:Name="PresenceDot"
+                                             HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                             BorderBrush="{ThemeResource SystemControlBackgroundAltHighBrush}"/>
+                </Grid>
             </Button>
 
             <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
@@ -106,7 +135,6 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-
                     <Button x:Name="NameButton"
                             Style="{StaticResource SocialBareButtonStyle}"
                             IsTabStop="False"
@@ -135,15 +163,19 @@
                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                TextWrapping="NoWrap"/>
 
-                    <TextBlock x:Uid="SocialNoteEditedMarker"
-                               x:Name="EditedText"
-                               Grid.Column="3"
-                               VerticalAlignment="Center"
-                               Style="{StaticResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                               TextWrapping="NoWrap"
-                               Visibility="Collapsed"
-                               AutomationProperties.AccessibilityView="Raw"/>
+                    <Button x:Uid="SocialNoteEditedButton"
+                            x:Name="EditedButton"
+                            Grid.Column="3"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource SocialBareButtonStyle}"
+                            Visibility="Collapsed"
+                            Click="EditedButton_Click">
+                        <TextBlock x:Uid="SocialNoteEditedMarker"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                   TextWrapping="NoWrap"
+                                   AutomationProperties.AccessibilityView="Raw"/>
+                    </Button>
                 </Grid>
 
                 <TextBlock x:Uid="SocialNoteDeletedLine"

@@ -68,6 +68,7 @@ namespace Fort.ind_UWP
                 UpdateBackgroundDeniedNotice(false);
 
                 TileBadgeToggle.IsOn = LiveTileService.BadgeEnabled;
+                SocialGroupNotificationsToggle.IsOn = SocialNotificationService.GroupsNotifications;
 
                 UpdateTileNotificationsVisibility();
                 TileNotificationsToggle.IsOn = SocialTileService.PreviewsEnabled;
@@ -107,6 +108,20 @@ namespace Fort.ind_UWP
             catch (Exception ex)
             {
                 AppLog.Error("SettingsNotificationsPage: could not apply the notifications setting", ex);
+            }
+        }
+
+        private void SocialGroupNotificationsToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_loadingSettings) return;
+
+            try
+            {
+                SocialNotificationService.GroupsNotifications = SocialGroupNotificationsToggle.IsOn;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SettingsNotificationsPage: could not change notification grouping", ex);
             }
         }
 

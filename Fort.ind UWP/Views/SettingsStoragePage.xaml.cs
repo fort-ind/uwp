@@ -86,6 +86,7 @@ namespace Fort.ind_UWP
             {
                 LoadMediaCacheControls();
                 LoadLowMemoryControls();
+                LiveTimelinesToggle.IsOn = SocialTimelineCapture.Enabled;
             }
             catch (Exception ex)
             {
@@ -288,6 +289,20 @@ namespace Fort.ind_UWP
 
             MemoryService.SetLowMemoryChoice(choice);
             UpdateLowMemoryStatus(true);
+        }
+
+        private void LiveTimelinesToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (_loadingSettings) return;
+
+                SocialTimelineCapture.Enabled = LiveTimelinesToggle.IsOn;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SettingsStoragePage: could not change live timeline updates", ex);
+            }
         }
 
         private void UpdateLowMemoryStatus(bool announce)

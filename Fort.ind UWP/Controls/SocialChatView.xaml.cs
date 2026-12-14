@@ -66,6 +66,12 @@ namespace Fort.ind_UWP
 
         private bool _loadingOlder;
 
+        private static readonly TimeSpan FocusWaitStep = TimeSpan.FromMilliseconds(100);
+
+        private bool _seeking;
+
+        private string _focusMessageId;
+
         private bool _reachedOldest;
 
         private bool _olderUnavailable;
@@ -171,11 +177,17 @@ namespace Fort.ind_UWP
                 }
 
                 SyncDraft();
+                if (args.FocusMessageId != null)
+                {
+                    _focusMessageId = args.FocusMessageId;
+                    if (!LoadingRing.IsActive) SeekFocusInBackground();
+                }
                 return;
             }
 
             SaveDraft();
             ResetConversation();
+            _focusMessageId = args.FocusMessageId;
 
             _account = args.Account;
             _key = args.Key;
@@ -273,6 +285,9 @@ namespace Fort.ind_UWP
             _olderUnavailable = false;
             OlderUnavailableText.Visibility = Visibility.Collapsed;
             _loadingOlder = false;
+            _seeking = false;
+            _focusMessageId = null;
+            FocusNotFoundText.Visibility = Visibility.Collapsed;
             ShowState(null, false);
             ShowLoading(false);
         }
@@ -446,8 +461,15 @@ namespace Fort.ind_UWP
                 ShowLoading(false);
                 UpdateEmptyState();
                 UpdateComposer();
-                ScrollToBottomSoon();
-                LoadOlderIfRoomSoon();
+                if (_focusMessageId != null)
+                {
+                    SeekFocusInBackground();
+                }
+                else
+                {
+                    ScrollToBottomSoon();
+                    LoadOlderIfRoomSoon();
+                }
             }
             catch (OperationCanceledException)
             {
@@ -521,16 +543,134 @@ namespace Fort.ind_UWP
 
         private async void LoadOlderInBackground()
         {
+            try
+            {
+                if (_seeking) return;
+                await LoadOlderAsync();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialChatView: could not load older messages", ex);
+            }
+        }
+
+        private async void SeekFocusInBackground()
+        {
+            var generation = _generation;
+            var messageId = _focusMessageId;
+            if (messageId == null || _seeking) return;
+
+            _seeking = true;
+            FocusNotFoundText.Visibility = Visibility.Collapsed;
+            try
+            {
+                var pages = 0;
+                while (generation == _generation && FindMessage(messageId) == null && !_reachedOldest
+                       && pages < AppConstants.SocialChatFocusPageLimit)
+                {
+                    while (_loadingOlder && generation == _generation)
+                    {
+                        await Task.Delay(FocusWaitStep);
+                    }
+
+                    if (generation != _generation || FindMessage(messageId) != null) break;
+
+                    pages++;
+                    if (!await LoadOlderAsync()) break;
+                }
+
+                if (generation != _generation || !string.Equals(_focusMessageId, messageId, StringComparison.Ordinal)) return;
+
+                _focusMessageId = null;
+                var target = FindMessage(messageId);
+                if (target == null)
+                {
+                    var gone = _reachedOldest;
+                    FocusNotFoundText.Text = LocalizedStrings.Get(gone ? "SocialChatFocusGone" : "SocialChatFocusNotFound");
+                    FocusNotFoundText.Visibility = Visibility.Visible;
+                    ScrollToOldestSoon();
+                    AutomationHelper.AnnounceStatus(this, FocusNotFoundText.Text, "SocialChatFocus");
+                    return;
+                }
+
+                ShowFocusedSoon(target);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialChatView: could not find the message", ex);
+            }
+            finally
+            {
+                if (generation == _generation)
+                {
+                    _seeking = false;
+                    if (_focusMessageId != null && !string.Equals(_focusMessageId, messageId, StringComparison.Ordinal)) SeekFocusInBackground();
+                }
+            }
+        }
+
+        private SocialChatMessageItem FindMessage(string messageId)
+        {
+            return _items.FirstOrDefault(item => string.Equals(item.Id, messageId, StringComparison.Ordinal));
+        }
+
+        private void ScrollToOldestSoon()
+        {
+            var ignored = Dispatcher.RunAsync(CoreDispatcherPriority.Low, () =>
+            {
+                try
+                {
+                    if (_scroller != null) _scroller.ChangeView(null, 0, null, true);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("SocialChatView: could not scroll to the oldest message", ex);
+                }
+            });
+        }
+
+        private void ShowFocusedSoon(SocialChatMessageItem target)
+        {
+            var generation = _generation;
+            MessageList.ScrollIntoView(target, ScrollIntoViewAlignment.Leading);
+            var ignored = Dispatcher.RunAsync(CoreDispatcherPriority.Low, () =>
+            {
+                try
+                {
+                    if (generation != _generation) return;
+
+                    MessageList.ScrollIntoView(target, ScrollIntoViewAlignment.Leading);
+                    MessageList.UpdateLayout();
+                    var container = MessageList.ContainerFromItem(target) as ListViewItem;
+                    var bubble = container == null ? null : container.ContentTemplateRoot as SocialChatBubble;
+                    if (bubble != null) bubble.Highlight();
+                    if (container != null) container.Focus(FocusState.Programmatic);
+
+                    var sender = target.Sender == null ? null : MfmText.PlainName(SocialNoteItem.DisplayNameOf(target.Sender));
+                    AutomationHelper.AnnounceStatus(this, string.IsNullOrEmpty(sender)
+                                                          ? LocalizedStrings.Get("SocialChatFocusShownAnnouncement")
+                                                          : LocalizedStrings.Format("SocialChatFocusShownAnnouncementFormat", sender),
+                                                    "SocialChatFocus");
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("SocialChatView: could not show the found message", ex);
+                }
+            });
+        }
+
+        private async Task<bool> LoadOlderAsync()
+        {
             var key = _key;
             var generation = _generation;
             var started = false;
             var loadedAny = false;
             try
             {
-                if (_loadingOlder || _reachedOldest || key == null) return;
+                if (_loadingOlder || _reachedOldest || key == null) return false;
 
                 var oldest = _items.FirstOrDefault(item => item.Id != null);
-                if (oldest == null) return;
+                if (oldest == null) return false;
 
                 started = true;
                 _loadingOlder = true;
@@ -539,12 +679,12 @@ namespace Fort.ind_UWP
 
                 var token = _loadCts == null ? CancellationToken.None : _loadCts.Token;
                 var result = await SocialChatService.FetchPageAsync(key, oldest.Id, token);
-                if (generation != _generation) return;
+                if (generation != _generation) return false;
 
-                if (result.Status != SocialApiStatus.Ok) return;
+                if (result.Status != SocialApiStatus.Ok) return false;
 
                 var emojis = await EmojisAsync();
-                if (generation != _generation) return;
+                if (generation != _generation) return false;
 
                 var held = HeldIds();
                 var older = result.Value.Messages
@@ -584,6 +724,8 @@ namespace Fort.ind_UWP
                     if (loadedAny) LoadOlderIfRoomSoon();
                 }
             }
+
+            return loadedAny;
         }
 
         private void LoadOlderIfRoomSoon()
@@ -593,7 +735,7 @@ namespace Fort.ind_UWP
             {
                 try
                 {
-                    if (generation != _generation || _scroller == null || _reachedOldest || _loadingOlder) return;
+                    if (generation != _generation || _scroller == null || _reachedOldest || _loadingOlder || _seeking) return;
                     if (!_isLoaded || !_presented || _scroller.ViewportHeight <= 0 || MessageList.ActualWidth <= 0) return;
                     if (_scroller.ScrollableHeight <= 0) LoadOlderInBackground();
                 }
@@ -817,6 +959,7 @@ namespace Fort.ind_UWP
         {
             var room = IsRoom;
             HeaderPicture.Visibility = room ? Visibility.Collapsed : Visibility.Visible;
+            HeaderPresenceDot.Status = room || _other == null ? SocialOnlineStatus.Unknown : _other.OnlineStatus;
             HeaderRoomPlate.Visibility = room ? Visibility.Visible : Visibility.Collapsed;
             InfoButton.Visibility = room && _key != null ? Visibility.Visible : Visibility.Collapsed;
             MoreButton.Visibility = !room || CanPopOut ? Visibility.Visible : Visibility.Collapsed;

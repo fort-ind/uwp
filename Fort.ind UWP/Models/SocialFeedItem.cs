@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Media;
@@ -10,6 +12,14 @@ namespace Fort.ind_UWP
         private const int ExcerptTextElements = 280;
 
         private const int AvatarDecodeSize = 40;
+
+        private const int GroupReactionLimit = 8;
+
+        private static readonly IReadOnlyList<SocialUser> s_noPeople = new SocialUser[0];
+
+        private static readonly IReadOnlyList<SocialFeedReaction> s_noReactions = new SocialFeedReaction[0];
+
+        private bool _isGroup;
 
         private bool _isUnread;
 
@@ -77,6 +87,24 @@ namespace Fort.ind_UWP
 
         public bool IsFollowRequest { get; private set; }
 
+        public string GroupKey { get; private set; }
+
+        public IReadOnlyList<SocialNotification> Members { get; private set; }
+
+        public IReadOnlyList<SocialUser> GroupPeople { get; private set; } = s_noPeople;
+
+        public IReadOnlyList<SocialFeedReaction> GroupReactions { get; private set; } = s_noReactions;
+
+        public Visibility GroupVisibility
+        {
+            get { return _isGroup && GroupPeople.Count > 0 ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        public Visibility GroupReactionsVisibility
+        {
+            get { return _isGroup && GroupReactions.Count > 0 ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
         public SocialFollowRequestState RequestState
         {
             get { return _requestState; }
@@ -140,7 +168,7 @@ namespace Fort.ind_UWP
 
         public Visibility GlyphPlateVisibility
         {
-            get { return string.IsNullOrEmpty(ActorName) ? Visibility.Visible : Visibility.Collapsed; }
+            get { return !_isGroup && string.IsNullOrEmpty(ActorName) ? Visibility.Visible : Visibility.Collapsed; }
         }
 
         public ImageSource Avatar
@@ -186,6 +214,14 @@ namespace Fort.ind_UWP
             }
         }
 
+        public bool Contains(string notificationId)
+        {
+            if (string.IsNullOrEmpty(notificationId)) return false;
+            if (string.Equals(Id, notificationId, StringComparison.Ordinal)) return true;
+
+            return Members != null && Members.Any(member => string.Equals(member.Id, notificationId, StringComparison.Ordinal));
+        }
+
         public void RefreshTime(DateTimeOffset now)
         {
             var text = RelativeTime.Short(CreatedAt, now);
@@ -226,6 +262,199 @@ namespace Fort.ind_UWP
             if (user != null && item.IsFollowRequest) item._requestState = SocialFollowRequestService.StateOf(user.Id);
 
             return item;
+        }
+
+        public static List<SocialFeedItem> FromNotifications(IReadOnlyList<SocialNotification> page, int unreadCount, bool group)
+        {
+            var items = new List<SocialFeedItem>();
+            if (page == null) return items;
+
+            if (!group)
+            {
+                items.AddRange(page.Select((notification, index) => FromNotification(notification, index < unreadCount))
+                                   .Where(item => item != null));
+                return items;
+            }
+
+            var rows = new List<GroupBuilder>();
+            var byKey = new Dictionary<string, GroupBuilder>(StringComparer.Ordinal);
+            for (var index = 0; index < page.Count; index++)
+            {
+                var notification = page[index];
+                if (notification == null) continue;
+
+                var key = GroupKeyOf(notification);
+                GroupBuilder row;
+                if (key == null || !byKey.TryGetValue(key, out row))
+                {
+                    row = new GroupBuilder(key);
+                    rows.Add(row);
+                    if (key != null) byKey[key] = row;
+                }
+
+                row.Add(notification, index, index < unreadCount);
+            }
+
+            items.AddRange(rows.OrderBy(row => row.OldestIndex)
+                               .Select(row => FromGroup(row.Members, row.Key, row.IsUnread))
+                               .Where(item => item != null));
+            return items;
+        }
+
+        public static string GroupKeyOf(SocialNotification notification)
+        {
+            var note = notification == null ? null : notification.Note;
+            if (note == null) return null;
+
+            switch (notification.Type)
+            {
+                case "reaction":
+                    return string.IsNullOrEmpty(note.Id) ? null : "reaction:" + note.Id;
+                case "renote":
+                    {
+                        var target = note.Renote ?? note;
+                        return string.IsNullOrEmpty(target.Id) ? null : "renote:" + target.Id;
+                    }
+                default:
+                    return null;
+            }
+        }
+
+        public static SocialFeedItem MergeLive(SocialFeedItem existing, SocialNotification arrived)
+        {
+            if (existing == null || arrived == null) return null;
+
+            var members = new List<SocialNotification> { arrived };
+            if (existing.Members != null) members.AddRange(existing.Members);
+            return FromGroup(members, existing.GroupKey, true);
+        }
+
+        private static SocialFeedItem FromGroup(IReadOnlyList<SocialNotification> members, string key, bool isUnread)
+        {
+            if (members == null || members.Count == 0) return null;
+
+            var newest = members[0];
+            var oldest = members[members.Count - 1];
+            var people = DistinctPeople(members);
+
+            SocialFeedItem item;
+            if (people.Count < 2)
+            {
+                item = FromNotification(newest, isUnread);
+                if (item == null) return null;
+            }
+            else
+            {
+                var first = people[0];
+                item = new SocialFeedItem
+                {
+                    Glyph = GlyphFor(newest.Type),
+                    Title = GroupTitleFor(newest.Type, people),
+                    Body = BodyFor(newest),
+                    IsDirect = IsDirectNote(newest.Note),
+                    CreatedAt = newest.CreatedAt,
+                    TimeFull = RelativeTime.Full(newest.CreatedAt),
+                    ActorName = first.DisplayName,
+                    Actor = first,
+                    AvatarUri = WebLauncher.TryCreateFetchUri(first.AvatarUrl),
+                    TargetUrl = TargetUrlFor(newest),
+                    ThreadNote = ThreadNoteFor(newest),
+                    GroupPeople = people.Skip(1).ToList(),
+                    GroupReactions = string.Equals(newest.Type, "reaction", StringComparison.Ordinal)
+                                     ? ReactionsOf(members)
+                                     : s_noReactions,
+                    _isGroup = true,
+                    _isUnread = isUnread
+                };
+                item._timeText = RelativeTime.Short(item.CreatedAt, DateTimeOffset.Now);
+            }
+
+            item.Id = oldest.Id;
+            item.GroupKey = key;
+            item.Members = members;
+            return item;
+        }
+
+        private static IReadOnlyList<SocialUser> DistinctPeople(IEnumerable<SocialNotification> members)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            return members.Select(member => member.User)
+                          .Where(user => user != null && seen.Add(user.Id ?? user.Handle ?? ""))
+                          .ToList();
+        }
+
+        private static IReadOnlyList<SocialFeedReaction> ReactionsOf(IReadOnlyList<SocialNotification> members)
+        {
+            var note = members[0].Note;
+            var reactions = new List<SocialFeedReaction>();
+            foreach (var reaction in members.Select(member => member.Reaction).Where(reaction => !string.IsNullOrEmpty(reaction)))
+            {
+                var existing = reactions.FirstOrDefault(candidate => SocialReactions.AreSame(candidate.Key, reaction));
+                if (existing != null)
+                {
+                    existing.Count++;
+                    continue;
+                }
+
+                if (reactions.Count >= GroupReactionLimit) continue;
+
+                reactions.Add(new SocialFeedReaction(reaction,
+                                                     SocialReactions.ImageUri(reaction, note == null ? null : note.ReactionEmojis,
+                                                                              SocialContentService.CachedEmojiMap)));
+            }
+
+            return reactions;
+        }
+
+        private static string GroupTitleFor(string type, IReadOnlyList<SocialUser> people)
+        {
+            var renote = string.Equals(type, "renote", StringComparison.Ordinal);
+            var first = people[0].DisplayName;
+            var second = people[1].DisplayName;
+            var others = people.Count - 2;
+
+            if (others == 0)
+            {
+                return LocalizedStrings.Format(renote ? "SocialNotificationRenoteGroupTwoFormat" : "SocialNotificationReactionGroupTwoFormat",
+                                               first, second);
+            }
+
+            if (others == 1)
+            {
+                return LocalizedStrings.Format(renote ? "SocialNotificationRenoteGroupOneMoreFormat" : "SocialNotificationReactionGroupOneMoreFormat",
+                                               first, second);
+            }
+
+            return LocalizedStrings.Format(renote ? "SocialNotificationRenoteGroupManyFormat" : "SocialNotificationReactionGroupManyFormat",
+                                           first, second, others);
+        }
+
+        private sealed class GroupBuilder
+        {
+            private readonly List<SocialNotification> _members = new List<SocialNotification>();
+
+            public GroupBuilder(string key)
+            {
+                Key = key;
+            }
+
+            public string Key { get; private set; }
+
+            public IReadOnlyList<SocialNotification> Members
+            {
+                get { return _members; }
+            }
+
+            public int OldestIndex { get; private set; }
+
+            public bool IsUnread { get; private set; }
+
+            public void Add(SocialNotification notification, int index, bool isUnread)
+            {
+                _members.Add(notification);
+                OldestIndex = index;
+                IsUnread |= isUnread;
+            }
         }
 
         public static SocialFeedItem FromNote(SocialNote note)
@@ -316,7 +545,13 @@ namespace Fort.ind_UWP
                 case "edited": return LocalizedStrings.Format("SocialNotificationEditedFormat", name);
                 case "pollVote": return LocalizedStrings.Format("SocialNotificationPollVoteFormat", name);
                 case "pollEnded": return LocalizedStrings.Get("SocialNotificationPollEnded");
-                case "achievementEarned": return LocalizedStrings.Get("SocialNotificationAchievement");
+                case "achievementEarned":
+                    {
+                        var achievement = SocialAchievements.Title(notification.Achievement);
+                        return achievement == null
+                               ? LocalizedStrings.Get("SocialNotificationAchievement")
+                               : LocalizedStrings.Format("SocialNotificationAchievementFormat", achievement);
+                    }
                 case "roleAssigned":
                     return string.IsNullOrWhiteSpace(notification.RoleName)
                            ? LocalizedStrings.Get("SocialNotificationRoleAssigned")
@@ -343,6 +578,7 @@ namespace Fort.ind_UWP
         private static string BodyFor(SocialNotification notification)
         {
             if (notification.Type == "app") return Truncate(Collapse(notification.AppBody));
+            if (notification.Type == "achievementEarned") return SocialAchievements.Description(notification.Achievement) ?? "";
 
             return Excerpt(notification.Note);
         }
@@ -398,9 +634,9 @@ namespace Fort.ind_UWP
         {
             if (note == null) return "";
 
-            if (!string.IsNullOrWhiteSpace(note.ContentWarning))
+            if (!string.IsNullOrWhiteSpace(note.DisplayContentWarning))
             {
-                return Truncate(Collapse(note.ContentWarning));
+                return Truncate(Collapse(note.DisplayContentWarning));
             }
 
             if (!string.IsNullOrWhiteSpace(note.Text))

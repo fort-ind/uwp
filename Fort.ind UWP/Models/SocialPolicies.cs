@@ -6,9 +6,11 @@ namespace Fort.ind_UWP
     {
         public const string PoliciesField = "policies";
 
+        public const string RejectQuotesField = "rejectQuotes";
+
         private static readonly object s_lock = new object();
 
-        private static readonly SocialPolicies s_none = new SocialPolicies(null);
+        private static readonly SocialPolicies s_none = new SocialPolicies(null, false);
 
         private static string s_source;
 
@@ -16,9 +18,12 @@ namespace Fort.ind_UWP
 
         private readonly JObject _values;
 
-        private SocialPolicies(JObject values)
+        private readonly bool _rejectsQuotes;
+
+        private SocialPolicies(JObject values, bool rejectsQuotes)
         {
             _values = values;
+            _rejectsQuotes = rejectsQuotes;
         }
 
         public static SocialPolicies Current
@@ -41,7 +46,8 @@ namespace Fort.ind_UWP
             if (JsonText.TryParseObject(source, out obj))
             {
                 var values = SocialJson.Object(obj, PoliciesField);
-                if (values != null) parsed = new SocialPolicies(values);
+                var rejectsQuotes = SocialJson.Bool(obj, RejectQuotesField).GetValueOrDefault();
+                if (values != null || rejectsQuotes) parsed = new SocialPolicies(values, rejectsQuotes);
             }
 
             lock (s_lock)
@@ -56,6 +62,11 @@ namespace Fort.ind_UWP
         public bool IsKnown
         {
             get { return _values != null; }
+        }
+
+        public bool AllowsQuotes
+        {
+            get { return !_rejectsQuotes; }
         }
 
         public bool AllowsPublicNotes
@@ -117,6 +128,11 @@ namespace Fort.ind_UWP
         public int? ListMemberLimit
         {
             get { return Limit("userEachUserListsLimit"); }
+        }
+
+        public int? WebhookLimit
+        {
+            get { return Limit("webhookLimit"); }
         }
 
         public int? MentionLimit

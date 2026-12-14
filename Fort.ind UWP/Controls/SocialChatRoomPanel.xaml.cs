@@ -15,6 +15,10 @@ namespace Fort.ind_UWP
 
         private readonly ObservableCollection<SocialChatMemberItem> _members = new ObservableCollection<SocialChatMemberItem>();
 
+        private readonly ObservableCollection<SocialChatMemberItem> _invited = new ObservableCollection<SocialChatMemberItem>();
+
+        private int _invitedVersion;
+
         private readonly Debouncer _searchDebounce = new Debouncer();
 
         private SocialChatRoom _room;
@@ -36,6 +40,7 @@ namespace Fort.ind_UWP
             this.InitializeComponent();
 
             MemberList.ItemsSource = _members;
+            InvitedList.ItemsSource = _invited;
         }
 
         public event EventHandler CloseRequested;
@@ -65,6 +70,7 @@ namespace Fort.ind_UWP
                 _version++;
                 _members.Clear();
                 _membersKnown = false;
+                ClearInvited();
                 SetEditing(false);
                 ClearInvite();
             }
@@ -88,6 +94,7 @@ namespace Fort.ind_UWP
             _account = null;
             _members.Clear();
             _membersKnown = false;
+            ClearInvited();
             _searchDebounce.Cancel();
             SetEditing(false);
             ClearInvite();
@@ -194,6 +201,7 @@ namespace Fort.ind_UWP
                 _membersKnown = true;
                 PaintMembers();
                 MembersCounted?.Invoke(this, _members.Count);
+                if (IsOwner) LoadInvitedInBackground();
             }
             catch (Exception ex)
             {
@@ -207,6 +215,51 @@ namespace Fort.ind_UWP
             finally
             {
                 if (version == _version) ShowMembersLoading(false);
+            }
+        }
+
+        private void ClearInvited()
+        {
+            _invitedVersion++;
+            _invited.Clear();
+            InvitedSection.Visibility = Visibility.Collapsed;
+        }
+
+        private async void LoadInvitedInBackground()
+        {
+            var version = ++_invitedVersion;
+            var room = _room;
+            try
+            {
+                if (room == null || !IsOwner) return;
+
+                var result = await SocialChatService.FetchSentInvitationsAsync(room.Id, CancellationToken.None);
+                if (version != _invitedVersion) return;
+
+                if (result.Status != SocialApiStatus.Ok)
+                {
+                    AppLog.Warning($"SocialChatRoomPanel: sent invitations not loaded ({result.Status})");
+                    return;
+                }
+
+                var joined = new HashSet<string>(_members.Where(member => member.User != null).Select(member => member.User.Id), StringComparer.Ordinal);
+                var rows = result.Value.Where(invitation => invitation.User != null && !joined.Contains(invitation.User.Id))
+                                       .OrderByDescending(invitation => invitation.CreatedAt)
+                                       .Select(invitation => new SocialChatMemberItem(invitation.User, invitation.CreatedAt))
+                                       .ToList();
+
+                _invited.Clear();
+                foreach (var row in rows)
+                {
+                    _invited.Add(row);
+                }
+
+                InvitedHeading.Text = LocalizedStrings.Format("SocialChatRoomInvitedHeadingFormat", rows.Count);
+                InvitedSection.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialChatRoomPanel: could not load the sent invitations", ex);
             }
         }
 
@@ -443,6 +496,7 @@ namespace Fort.ind_UWP
                 if (await SocialChatService.InviteAsync(this, _room, user))
                 {
                     ShowInviteStatus(LocalizedStrings.Format("SocialChatInvitedFormat", user.Handle));
+                    LoadInvitedInBackground();
                 }
             }
             catch (Exception ex)

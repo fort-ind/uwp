@@ -33,6 +33,7 @@ namespace Fort.ind_UWP
         public const string NavigationSettings = "Settings";
 
         public const string SettingLabChat = "LabChat";
+        public const string SettingLabWebhooks = "LabWebhooks";
 
         public const string ThemeDefault = "Default";
         public const string ThemeLight = "Light";
@@ -225,6 +226,7 @@ namespace Fort.ind_UWP
         public const string ToastActionReply = "reply";
         public const string ToastActionLike = "like";
         public const string ToastActionFollowAccept = "followAccept";
+        public const string ToastActionMarkAllRead = "markAllRead";
         public const string ToastActionFollowReject = "followReject";
         public const string ToastArgumentUser = "user";
         public const string ToastReplyInputId = "reply";
@@ -241,12 +243,19 @@ namespace Fort.ind_UWP
         public const string SettingSocialChatToastedIds = "SocialChatToastedIds";
         public const string SettingSocialChatFailedReply = "SocialChatFailedReply";
         public const int SocialChatPageSize = 30;
+        public const int SocialChatSearchLimit = 100;
+        public const int SocialChatSearchMaxLength = 256;
+        public const int SocialChatFocusPageLimit = 20;
         public const int SocialChatHistoryLimit = 50;
         public const int SocialChatBackgroundHistoryLimit = 10;
         public const int SocialChatMessageMaxLength = 2000;
         public const int SocialChatGroupMinutes = 5;
         public const int SocialChatSeenIdLimit = 128;
         public const int SocialChatCaptureLingerSeconds = 30;
+        public const string SettingSocialLiveTimelines = "SocialLiveTimelines";
+        public const string SettingSocialGroupNotifications = "SocialGroupNotifications";
+        public const string SettingSocialTimelineFilterPrefix = "SocialTimelineFilter.";
+        public const int SocialTimelineCaptureLingerSeconds = 30;
         public const int SocialChatPreviewLength = 120;
         public const string WindowKeyChatPrefix = "chat:";
         public const int SocialChatRoomMemberLimit = 30;
@@ -283,6 +292,7 @@ namespace Fort.ind_UWP
         public const int SearchDebounceMilliseconds = 300;
         public const int SearchSuggestionLimit = 15;
         public const int SearchTagSuggestionLimit = 5;
+        public const int SearchPeopleSuggestionLimit = 4;
         public const int SearchTagMinPlainLength = 3;
         public const int SearchTagMinHashedLength = 1;
         public const int SearchTagMaxLength = 100;

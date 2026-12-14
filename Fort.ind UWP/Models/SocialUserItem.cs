@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Windows.UI.Xaml.Media;
 
@@ -64,6 +65,8 @@ namespace Fort.ind_UWP
         }
 
         public bool IsRequest { get; private set; }
+
+        public bool IsSentRequest { get; private set; }
 
         public SocialModerationList? Moderation { get; private set; }
 
@@ -158,6 +161,25 @@ namespace Fort.ind_UWP
 
             return entries.Where(entry => entry != null && entry.User != null && entry.User.User != null)
                           .Select(entry => new SocialUserItem(entry.Id, entry.User, requests))
+                          .ToList();
+        }
+
+        public static IReadOnlyList<SocialUserItem> CreateAll(IReadOnlyList<SocialUserDetail> people, int offset)
+        {
+            if (people == null) return new List<SocialUserItem>();
+
+            return people.Select((person, index) => new { person, index })
+                         .Where(entry => entry.person != null && entry.person.User != null)
+                         .Select(entry => new SocialUserItem((offset + entry.index).ToString(CultureInfo.InvariantCulture), entry.person, false))
+                         .ToList();
+        }
+
+        public static IReadOnlyList<SocialUserItem> CreateSent(IReadOnlyList<SocialFollowEntry> entries)
+        {
+            if (entries == null) return new List<SocialUserItem>();
+
+            return entries.Where(entry => entry != null && entry.User != null && entry.User.User != null)
+                          .Select(entry => new SocialUserItem(entry.Id, entry.User, false) { IsSentRequest = true })
                           .ToList();
         }
 

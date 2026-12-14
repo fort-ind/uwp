@@ -27,6 +27,10 @@ namespace Fort.ind_UWP
 
         private const double InGroupGap = 2;
 
+        private const double HighlightSeconds = 2.5;
+
+        private DispatcherTimer _highlightTimer;
+
         private static readonly Thickness TextPadding = new Thickness(12, 8, 12, 8);
 
         private static readonly Thickness MediaPadding = new Thickness(4);
@@ -150,9 +154,34 @@ namespace Fort.ind_UWP
             }
         }
 
+        public void Highlight()
+        {
+            FocusHighlight.Visibility = Visibility.Visible;
+            if (_highlightTimer == null)
+            {
+                _highlightTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(HighlightSeconds) };
+                _highlightTimer.Tick += HighlightTimer_Tick;
+            }
+
+            _highlightTimer.Stop();
+            _highlightTimer.Start();
+        }
+
+        private void ClearHighlight()
+        {
+            if (_highlightTimer != null) _highlightTimer.Stop();
+            FocusHighlight.Visibility = Visibility.Collapsed;
+        }
+
+        private void HighlightTimer_Tick(object sender, object e)
+        {
+            ClearHighlight();
+        }
+
         private void Bind(SocialChatMessageItem item)
         {
             Subscribe(_isLoaded ? item : null);
+            ClearHighlight();
 
             if (_video != null && (item == null || !ReferenceEquals(_video.File, item.File))) _video.Stop();
             SocialMediaLightbox.CloseFor(this);
@@ -186,6 +215,7 @@ namespace Fort.ind_UWP
             {
                 var name = SocialNoteItem.DisplayNameOf(item.Sender);
                 AvatarPicture.DisplayName = name ?? "";
+                PresenceDot.Status = item.Sender.OnlineStatus;
                 ShowAvatar(item.Sender);
                 AutomationProperties.SetName(AvatarButton, LocalizedStrings.Format("SocialMenuViewUserFormat", item.Sender.Handle));
                 ToolTipService.SetToolTip(AvatarButton, MfmText.PlainName(name));

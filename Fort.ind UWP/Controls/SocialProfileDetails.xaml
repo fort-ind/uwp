@@ -45,6 +45,22 @@
             </Border>
         </local:TagWrapPanel>
 
+        <Border x:Name="MemoPanel"
+                BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
+                BorderThickness="1"
+                Padding="10,6,10,8"
+                Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Uid="SocialProfileMemoHeading"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                <TextBlock x:Name="MemoText"
+                           Style="{StaticResource BodyTextBlockStyle}"
+                           TextWrapping="Wrap"
+                           IsTextSelectionEnabled="True"/>
+            </StackPanel>
+        </Border>
+
         <RichTextBlock x:Name="BioText"
                        Style="{StaticResource BodyRichTextBlockStyle}"
                        IsTextSelectionEnabled="False"
@@ -55,6 +71,9 @@
                 <ColumnDefinition Width="Auto" MaxWidth="180"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
+            <Border x:Name="VerifiedBrushSource"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource SocialReactedForegroundBrush}"/>
         </Grid>
 
         <StackPanel x:Name="InfoPanel" Spacing="4" Visibility="Collapsed">
@@ -88,6 +107,22 @@
                            Style="{StaticResource CaptionTextBlockStyle}"
                            Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
             </StackPanel>
+            <Button x:Name="AchievementsButton"
+                    Style="{StaticResource SocialBareButtonStyle}"
+                    HorizontalAlignment="Left"
+                    Visibility="Collapsed"
+                    Click="AchievementsButton_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xECA7;"
+                              FontSize="12"
+                              Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                              IsTextScaleFactorEnabled="False"
+                              AutomationProperties.AccessibilityView="Raw"/>
+                    <TextBlock x:Name="AchievementsText"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource HyperlinkButtonForeground}"/>
+                </StackPanel>
+            </Button>
         </StackPanel>
 
         <TextBlock x:Name="CountsText"

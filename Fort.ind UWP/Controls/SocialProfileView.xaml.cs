@@ -31,6 +31,8 @@ namespace Fort.ind_UWP
 
         private const int AvatarDecodeSize = 96;
 
+        private const int ProfileTickerIconSize = 16;
+
         private const int BlurhashPixelWidth = 32;
 
         private const int BlurhashPixelHeight = 11;
@@ -234,6 +236,7 @@ namespace Fort.ind_UWP
             var user = detail.User;
 
             PaintIdentity(user, user.Handle);
+            UpdateReactionsTab(detail);
             Details.Paint(detail, _feeds.Emojis ?? SocialContentService.CachedEmojiMap);
             UpdateDetailsVisibility();
             PaintBanner(detail.BannerUrl, detail.BannerBlurhash);
@@ -278,6 +281,10 @@ namespace Fort.ind_UWP
                     return RepliesTab;
                 case SocialUserNotesTab.Media:
                     return MediaTab;
+                case SocialUserNotesTab.Featured:
+                    return FeaturedTab;
+                case SocialUserNotesTab.Reactions:
+                    return ReactionsTab;
                 default:
                     return NotesTab;
             }
@@ -304,12 +311,40 @@ namespace Fort.ind_UWP
             CompactHandleText.Text = HandleText.Text;
 
             AvatarPicture.DisplayName = name ?? "";
+            PresenceDot.Status = user == null ? SocialOnlineStatus.Unknown : user.OnlineStatus;
+            AutomationProperties.SetHelpText(NameText, SocialPresenceDot.NameOf(PresenceDot.Status) ?? "");
+            PaintTicker(user);
 
             var avatarUri = user == null ? null : WebLauncher.TryCreateFetchUri(user.AvatarUrl);
             if (avatarUri != null && RemoteImage.SourceOf(AvatarPicture.ProfilePicture as BitmapImage) != avatarUri)
             {
                 AvatarPicture.ProfilePicture = RemoteImage.Load(avatarUri, AvatarDecodeSize, AvatarDecodeSize);
             }
+        }
+
+        private void PaintTicker(SocialUser user)
+        {
+            if (user == null || string.IsNullOrWhiteSpace(user.Host))
+            {
+                TickerPanel.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var instance = user.Instance;
+            var name = instance == null ? user.Host : instance.DisplayName(user.Host);
+            TickerText.Text = string.Equals(name, user.Host, StringComparison.OrdinalIgnoreCase)
+                              ? name
+                              : LocalizedStrings.Format("SocialProfileTickerFormat", name, user.Host);
+
+            var icon = instance == null ? null : instance.ImageUri;
+            TickerIcon.Source = icon == null ? null : RemoteImage.Load(icon, ProfileTickerIconSize, ProfileTickerIconSize);
+            TickerIcon.Visibility = icon == null ? Visibility.Collapsed : Visibility.Visible;
+
+            Windows.UI.Color tint;
+            var tinted = instance != null && !_accessibilitySettings.HighContrast && ColorHelper.TryHexToColor(instance.ThemeColor, out tint);
+            TickerBar.Background = tinted ? new SolidColorBrush(tint) : null;
+            TickerBar.Visibility = tinted ? Visibility.Visible : Visibility.Collapsed;
+            TickerPanel.Visibility = Visibility.Visible;
         }
 
         private void PaintBanner(string bannerUrl, string blurhash)
@@ -366,6 +401,15 @@ namespace Fort.ind_UWP
             if (sender == NotesTab) SelectTab(SocialUserNotesTab.Notes);
             else if (sender == RepliesTab) SelectTab(SocialUserNotesTab.Replies);
             else if (sender == MediaTab) SelectTab(SocialUserNotesTab.Media);
+            else if (sender == FeaturedTab) SelectTab(SocialUserNotesTab.Featured);
+            else if (sender == ReactionsTab) SelectTab(SocialUserNotesTab.Reactions);
+        }
+
+        private void UpdateReactionsTab(SocialUserDetail detail)
+        {
+            var shown = SocialProfileTabs.ShowsReactions(detail, false);
+            ReactionsTab.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+            if (!shown && ReactionsTab.IsChecked.GetValueOrDefault()) NotesTab.IsChecked = true;
         }
 
         private void SelectTab(SocialUserNotesTab tab)
@@ -426,7 +470,7 @@ namespace Fort.ind_UWP
             {
                 case ListState.Empty:
                     StateGlyph.Glyph = "";
-                    StateText.Text = LocalizedStrings.Get(_feeds.Current == SocialUserNotesTab.Media ? "SocialProfileMediaEmpty" : "SocialProfileNotesEmpty");
+                    StateText.Text = LocalizedStrings.Get(SocialProfileTabs.EmptyKey(_feeds.Current));
                     StateButton.Visibility = Visibility.Collapsed;
                     break;
                 case ListState.Failed:

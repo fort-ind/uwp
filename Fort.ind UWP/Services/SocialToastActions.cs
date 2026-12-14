@@ -98,6 +98,25 @@ namespace Fort.ind_UWP
             }
         }
 
+        public static ToastMarkAllRead MarkAllReadFor(string account)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(account) || FindRegistration() == null) return null;
+
+                return new ToastMarkAllRead
+                {
+                    Account = account,
+                    Text = LocalizedStrings.Get("SocialToastMarkAllReadButton")
+                };
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialToastActions: no mark-all-read button for this toast", ex);
+                return null;
+            }
+        }
+
         public static ToastFollowRequest FollowRequestFor(SocialUser user, string account)
         {
             try
@@ -217,6 +236,16 @@ namespace Fort.ind_UWP
                 return;
             }
 
+            if (string.Equals(action, AppConstants.ToastActionMarkAllRead, StringComparison.Ordinal))
+            {
+                if (arguments.TryGetValue(AppConstants.ToastArgumentAccount, out account) && !string.IsNullOrEmpty(account))
+                {
+                    await MarkAllReadAsync(account, cancellationToken);
+                }
+
+                return;
+            }
+
             if (string.Equals(action, AppConstants.ToastActionChatReply, StringComparison.Ordinal))
             {
                 string roomId;
@@ -281,6 +310,38 @@ namespace Fort.ind_UWP
                 Attribution = LocalizedStrings.Get("SocialToastAttribution"),
                 Group = AppConstants.SocialToastFailureGroup,
                 Tag = TagFor("request:", userId)
+            };
+            toast.AddArgument(AppConstants.ToastArgumentOpen, AppConstants.ToastOpenNotifications);
+
+            LiveTileService.ShowGroupedToast(toast);
+        }
+
+        private static async Task MarkAllReadAsync(string account, CancellationToken cancellationToken)
+        {
+            string failure;
+            try
+            {
+                failure = await SocialNotificationService.MarkAllReadInBackgroundAsync(account, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                failure = LocalizedStrings.Get("SocialToastFailedTimeout");
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialToastActions: marking notifications read failed", ex);
+                failure = LocalizedStrings.Get("SocialActionErrorGeneric");
+            }
+
+            if (failure == null) return;
+
+            var toast = new GroupedToast
+            {
+                Title = LocalizedStrings.Get("SocialToastMarkAllReadFailedTitle"),
+                Body = failure,
+                Attribution = LocalizedStrings.Get("SocialToastAttribution"),
+                Group = AppConstants.SocialToastFailureGroup,
+                Tag = "markAllRead"
             };
             toast.AddArgument(AppConstants.ToastArgumentOpen, AppConstants.ToastOpenNotifications);
 

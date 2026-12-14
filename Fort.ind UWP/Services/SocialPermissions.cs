@@ -25,7 +25,9 @@ namespace Fort.ind_UWP
         Drive,
         Lists,
         Schedule,
-        Chat
+        Chat,
+        Notifications,
+        Webhooks
     }
 
     public static class SocialPermissions
@@ -33,6 +35,8 @@ namespace Fort.ind_UWP
         public const string ReadAccount = "read:account";
 
         public const string ReadNotifications = "read:notifications";
+
+        public const string WriteNotifications = "write:notifications";
 
         public const string WriteFollowing = "write:following";
 
@@ -77,7 +81,8 @@ namespace Fort.ind_UWP
                                         + ReadFavorites + "," + WriteFavorites + "," + WriteDrive + ","
                                         + WriteAccount + "," + WriteReportAbuse + "," + WriteMutes + "," + WriteBlocks + ","
                                         + ReadFollowing + "," + ReadMutes + "," + ReadBlocks + "," + ReadDrive + ","
-                                        + ReadNotesSchedule + "," + WriteNotesSchedule + "," + ReadChat + "," + WriteChat;
+                                        + ReadNotesSchedule + "," + WriteNotesSchedule + "," + ReadChat + "," + WriteChat + ","
+                                        + WriteNotifications;
 
         private static readonly string[] s_postingPermissions =
         {

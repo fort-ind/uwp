@@ -92,6 +92,7 @@ namespace Fort.ind_UWP
 
             AvatarPicture.DisplayName = item.DisplayName ?? "";
             AvatarPicture.ProfilePicture = item.Avatar;
+            PresenceDot.Status = item.User.OnlineStatus;
             MfmInlineBuilder.Fill(NameText, item.NameSegments, false, MfmInlineBuilder.NameEmojiSize);
             HandleText.Text = item.Handle;
 
@@ -126,7 +127,9 @@ namespace Fort.ind_UWP
                 return;
             }
 
-            var label = SocialFollowService.LabelFor(state);
+            var label = item.IsSentRequest && state == SocialFollowState.Requested
+                        ? LocalizedStrings.Get("SocialSentRequestCancelButton")
+                        : SocialFollowService.LabelFor(state);
             FollowText.Text = label;
             AutomationProperties.SetName(FollowButton, LocalizedStrings.Format("SocialUserRowFollowButtonFormat", label, item.DisplayName));
 

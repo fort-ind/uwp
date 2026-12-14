@@ -19,6 +19,11 @@
                                   AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}"/>
         </DataTemplate>
 
+        <DataTemplate x:Key="SocialSearchUserTemplate" x:DataType="local:SocialUserItem">
+            <local:SocialUserRow Item="{x:Bind}"
+                                 AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}"/>
+        </DataTemplate>
+
         <Style x:Key="SocialTagContainerStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Stretch"/>
@@ -64,6 +69,25 @@
 
             <ListView.Header>
                 <StackPanel>
+                    <local:SocialTabStrip x:Uid="SocialSearchTabs"
+                                          x:Name="SearchTabStrip"
+                                          BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
+                                          BorderThickness="0,0,0,1"
+                                          Visibility="Collapsed">
+                        <local:SocialTabButton x:Name="NotesTab"
+                                               GroupName="SocialSearchTabs"
+                                               Style="{StaticResource SocialTabButtonStyle}"
+                                               Checked="SearchTab_Checked">
+                            <TextBlock x:Uid="SocialSearchNotesTab" Style="{StaticResource BaseTextBlockStyle}"/>
+                        </local:SocialTabButton>
+                        <local:SocialTabButton x:Name="PeopleTab"
+                                               GroupName="SocialSearchTabs"
+                                               Style="{StaticResource SocialTabButtonStyle}"
+                                               Checked="SearchTab_Checked">
+                            <TextBlock x:Uid="SocialSearchPeopleTab" Style="{StaticResource BaseTextBlockStyle}"/>
+                        </local:SocialTabButton>
+                    </local:SocialTabStrip>
+
                     <Grid BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
                           BorderThickness="0,0,0,1"
                           Padding="12,0,0,0">
@@ -98,7 +122,6 @@
 
                     <StackPanel x:Name="FilterPanel"
                                 Orientation="Horizontal"
-                                Spacing="16"
                                 Padding="12,8,12,8"
                                 BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
                                 BorderThickness="0,0,0,1"
@@ -116,6 +139,7 @@
                         </ComboBox>
                         <CheckBox x:Uid="SocialSearchLocalOnly"
                                   x:Name="LocalOnlyBox"
+                                  Margin="16,0,0,0"
                                   VerticalAlignment="Center"
                                   Checked="Filter_Changed"
                                   Unchecked="Filter_Changed"/>

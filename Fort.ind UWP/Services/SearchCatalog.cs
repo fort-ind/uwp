@@ -112,6 +112,40 @@ namespace Fort.ind_UWP
             return new NoteSearchItem(query.Trim(), LocalizedStrings.Format("SearchNotesResultFormat", query.Trim()));
         }
 
+        public static SearchItem BuildPeopleSearchItem(string query)
+        {
+            var text = PeopleQueryOf(query);
+            return text == null ? null : new PeopleSearchItem(text, LocalizedStrings.Format("SearchPeopleResultFormat", text));
+        }
+
+        public static string PeopleQueryOf(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query)) return null;
+
+            var text = query.Trim();
+            if (text.Length < 2 || IsHashedQuery(text)) return null;
+            if (text.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || text.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return null;
+
+            return text;
+        }
+
+        public static SearchItem BuildLookupItem(string query)
+        {
+            var target = SocialLookupTarget.Parse(query);
+            return target == null ? null : new LookupSearchItem(target);
+        }
+
+        public static List<SearchItem> BuildPersonItems(IReadOnlyList<SocialUser> people)
+        {
+            var items = new List<SearchItem>();
+            if (people == null) return items;
+
+            items.AddRange(people.Where(person => person != null && !string.IsNullOrEmpty(person.Id))
+                                 .Take(AppConstants.SearchPeopleSuggestionLimit)
+                                 .Select(person => new PersonSearchItem(person)));
+            return items;
+        }
+
         public static string TagNameOf(string query)
         {
             if (string.IsNullOrWhiteSpace(query)) return null;
@@ -156,12 +190,15 @@ namespace Fort.ind_UWP
         }
 
         public static List<SearchItem> BuildSuggestions(string query, IReadOnlyList<SearchItem> items, SearchItem profileResult,
-                                                        SearchItem notesResult = null, IReadOnlyList<SearchItem> tagResults = null)
+                                                        SearchItem notesResult = null, IReadOnlyList<SearchItem> tagResults = null,
+                                                        IReadOnlyList<SearchItem> peopleResults = null, SearchItem lookupResult = null)
         {
             var chatEnabled = LabsService.ChatEnabled;
-            var filtered = items.Where(item => Matches(item, query) && (chatEnabled || !IsChatItem(item)))
-                                .Take(AppConstants.SearchSuggestionLimit)
-                                .ToList();
+            var filtered = new List<SearchItem>();
+            if (lookupResult != null) filtered.Add(lookupResult);
+
+            filtered.AddRange(items.Where(item => Matches(item, query) && (chatEnabled || !IsChatItem(item)))
+                                   .Take(AppConstants.SearchSuggestionLimit));
 
             if (filtered.Count < AppConstants.SearchSuggestionLimit &&
                 profileResult != null &&
@@ -171,6 +208,8 @@ namespace Fort.ind_UWP
             }
 
             if (tagResults != null) filtered.AddRange(tagResults);
+
+            if (peopleResults != null) filtered.AddRange(peopleResults);
 
             if (notesResult != null) filtered.Add(notesResult);
 

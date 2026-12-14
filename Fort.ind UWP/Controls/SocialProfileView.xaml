@@ -200,6 +200,26 @@
                                Style="{StaticResource BodyTextBlockStyle}"
                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                IsTextSelectionEnabled="True"/>
+                    <StackPanel x:Name="TickerPanel"
+                                Orientation="Horizontal"
+                                Margin="0,2,0,0"
+                                Visibility="Collapsed">
+                        <Border x:Name="TickerBar"
+                                Width="3"
+                                Margin="0,1,6,1"/>
+                        <Image x:Name="TickerIcon"
+                               Width="16" Height="16"
+                               Margin="0,0,6,0"
+                               VerticalAlignment="Center"
+                               Stretch="Uniform"
+                               AutomationProperties.AccessibilityView="Raw"/>
+                        <TextBlock x:Name="TickerText"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
                 </StackPanel>
 
                 <PersonPicture x:Name="AvatarPicture"
@@ -211,6 +231,21 @@
                                VerticalAlignment="Top"
                                IsHitTestVisible="False"
                                AutomationProperties.AccessibilityView="Raw"/>
+
+                <Grid x:Name="AvatarStatusHost"
+                      Grid.Row="1"
+                      Canvas.ZIndex="4"
+                      Width="96" Height="96"
+                      Margin="12,-48,0,0"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Top"
+                      IsHitTestVisible="False">
+                    <local:SocialPresenceDot x:Name="PresenceDot"
+                                             Width="20" Height="20"
+                                             Margin="0,0,6,6"
+                                             HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                             BorderBrush="{ThemeResource SystemControlBackgroundAltHighBrush}"/>
+                </Grid>
 
                 <Grid x:Name="TabBar"
                       Grid.Row="4"
@@ -225,27 +260,48 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <local:SocialTabStrip x:Uid="SocialProfileTabs"
-                                          x:Name="TabStrip">
-                        <local:SocialTabButton x:Name="NotesTab"
-                                               GroupName="SocialProfileTabs"
-                                               Style="{StaticResource SocialTabButtonStyle}"
-                                               Checked="Tab_Checked">
-                            <TextBlock x:Uid="SocialProfileNotesTab" Style="{StaticResource BaseTextBlockStyle}"/>
-                        </local:SocialTabButton>
-                        <local:SocialTabButton x:Name="RepliesTab"
-                                               GroupName="SocialProfileTabs"
-                                               Style="{StaticResource SocialTabButtonStyle}"
-                                               Checked="Tab_Checked">
-                            <TextBlock x:Uid="SocialProfileRepliesTab" Style="{StaticResource BaseTextBlockStyle}"/>
-                        </local:SocialTabButton>
-                        <local:SocialTabButton x:Name="MediaTab"
-                                               GroupName="SocialProfileTabs"
-                                               Style="{StaticResource SocialTabButtonStyle}"
-                                               Checked="Tab_Checked">
-                            <TextBlock x:Uid="SocialProfileMediaTab" Style="{StaticResource BaseTextBlockStyle}"/>
-                        </local:SocialTabButton>
-                    </local:SocialTabStrip>
+                    <ScrollViewer x:Name="TabScroller"
+                                  HorizontalScrollMode="Enabled"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollMode="Disabled"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  ZoomMode="Disabled"
+                                  IsTabStop="False">
+                        <local:SocialTabStrip x:Uid="SocialProfileTabs"
+                                              x:Name="TabStrip">
+                            <local:SocialTabButton x:Name="NotesTab"
+                                                   GroupName="SocialProfileTabs"
+                                                   Style="{StaticResource SocialTabButtonStyle}"
+                                                   Checked="Tab_Checked">
+                                <TextBlock x:Uid="SocialProfileNotesTab" Style="{StaticResource BaseTextBlockStyle}"/>
+                            </local:SocialTabButton>
+                            <local:SocialTabButton x:Name="RepliesTab"
+                                                   GroupName="SocialProfileTabs"
+                                                   Style="{StaticResource SocialTabButtonStyle}"
+                                                   Checked="Tab_Checked">
+                                <TextBlock x:Uid="SocialProfileRepliesTab" Style="{StaticResource BaseTextBlockStyle}"/>
+                            </local:SocialTabButton>
+                            <local:SocialTabButton x:Name="MediaTab"
+                                                   GroupName="SocialProfileTabs"
+                                                   Style="{StaticResource SocialTabButtonStyle}"
+                                                   Checked="Tab_Checked">
+                                <TextBlock x:Uid="SocialProfileMediaTab" Style="{StaticResource BaseTextBlockStyle}"/>
+                            </local:SocialTabButton>
+                            <local:SocialTabButton x:Name="FeaturedTab"
+                                                   GroupName="SocialProfileTabs"
+                                                   Style="{StaticResource SocialTabButtonStyle}"
+                                                   Checked="Tab_Checked">
+                                <TextBlock x:Uid="SocialProfileFeaturedTab" Style="{StaticResource BaseTextBlockStyle}"/>
+                            </local:SocialTabButton>
+                            <local:SocialTabButton x:Name="ReactionsTab"
+                                                   GroupName="SocialProfileTabs"
+                                                   Style="{StaticResource SocialTabButtonStyle}"
+                                                   Visibility="Collapsed"
+                                                   Checked="Tab_Checked">
+                                <TextBlock x:Uid="SocialProfileReactionsTab" Style="{StaticResource BaseTextBlockStyle}"/>
+                            </local:SocialTabButton>
+                        </local:SocialTabStrip>
+                    </ScrollViewer>
 
                     <Button x:Uid="SocialProfileBackToNewestButton" x:Name="BackToNewestButton"
                             Grid.Column="1"

@@ -388,6 +388,33 @@ namespace Fort.ind_UWP
             RaiseUnreadChanged();
         }
 
+        public static async Task<SocialApiResult<IReadOnlyList<SocialChatInvitation>>> FetchSentInvitationsAsync(string roomId,
+                                                                                                                CancellationToken cancellationToken)
+        {
+            string account;
+            if (!CanRead(out account)) return SocialApiResult<IReadOnlyList<SocialChatInvitation>>.Failed(SocialApiStatus.PermissionDenied);
+
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            var result = await SocialApiService.GetSentChatInvitationsAsync(token, roomId, cancellationToken);
+            if (!SocialContentService.IsCurrentAccount(account)) return SocialApiResult<IReadOnlyList<SocialChatInvitation>>.Failed(SocialApiStatus.Failed);
+
+            ObserveRead(result);
+            return result;
+        }
+
+        public static async Task<SocialApiResult<IReadOnlyList<SocialChatMessage>>> SearchMessagesAsync(string query, CancellationToken cancellationToken)
+        {
+            string account;
+            if (!CanRead(out account)) return SocialApiResult<IReadOnlyList<SocialChatMessage>>.Failed(SocialApiStatus.PermissionDenied);
+
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            var result = await SocialApiService.SearchChatMessagesAsync(token, query, AppConstants.SocialChatSearchLimit, cancellationToken);
+            if (!SocialContentService.IsCurrentAccount(account)) return SocialApiResult<IReadOnlyList<SocialChatMessage>>.Failed(SocialApiStatus.Failed);
+
+            ObserveRead(result);
+            return result;
+        }
+
         public static async Task<SocialApiResult<SocialChatRoom>> FetchRoomAsync(string roomId, CancellationToken cancellationToken)
         {
             var token = await MisskeyAuthService.TryGetTokenAsync();

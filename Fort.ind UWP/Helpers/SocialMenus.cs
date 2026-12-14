@@ -30,6 +30,7 @@ namespace Fort.ind_UWP
         private const string HomeGlyph = "\uE80F";
         private const string FollowersGlyph = "\uE72E";
         private const string EditGlyph = "\uE70F";
+        private const string HistoryGlyph = "\uE81C";
         private const string RedraftGlyph = "\uE777";
         private const string QuoteGlyph = "\uE9B2";
         private const string ModerateGlyph = "\uE8F8";
@@ -45,6 +46,14 @@ namespace Fort.ind_UWP
         private const string RemoveReactionGlyph = "\uE711";
 
         private const string NewWindowGlyph = "\uE8A7";
+
+        private const string NotifyGlyph = "\uEA8F";
+
+        private const string RepliesGlyph = "\uE97A";
+
+        private const string MemoGlyph = "\uE70B";
+
+        private const string RemoveFollowerGlyph = "\uE738";
 
         private static readonly TimeSpan ShareRequestWindow = TimeSpan.FromSeconds(10);
 
@@ -100,6 +109,19 @@ namespace Fort.ind_UWP
 
             AddLinkItems(flyout, url, shareTitle, announcer, copyText);
 
+            if (note != null && note.IsEdited && !note.IsHidden)
+            {
+                var anchor = announcer as FrameworkElement;
+                if (anchor != null)
+                {
+                    Add(flyout, "SocialMenuEditHistory", HistoryGlyph, () =>
+                    {
+                        SocialEditHistoryView.ShowAt(anchor, note);
+                        return Task.CompletedTask;
+                    }, false);
+                }
+            }
+
             if (userItem != null) author = userItem.User;
 
             if (renoter != null && author != null && string.Equals(renoter.Id, author.Id, StringComparison.Ordinal))
@@ -141,7 +163,10 @@ namespace Fort.ind_UWP
             renote.Items.Add(RenoteVisibilityItem(note, owner, SocialNoteActionService.HomeVisibility, "SocialRenoteMenuHome", HomeGlyph));
             renote.Items.Add(RenoteVisibilityItem(note, owner, SocialNoteActionService.FollowersVisibility, "SocialRenoteMenuFollowers", FollowersGlyph));
             flyout.Items.Add(renote);
-            flyout.Items.Add(MenuItem("SocialRenoteMenuQuote", QuoteGlyph, () => SocialWindows.ShowComposeAsync(owner, SocialComposeMode.Quote, note.Note)));
+            if (SocialNoteActionService.CanQuote(note))
+            {
+                flyout.Items.Add(MenuItem("SocialRenoteMenuQuote", QuoteGlyph, () => SocialWindows.ShowComposeAsync(owner, SocialComposeMode.Quote, note.Note)));
+            }
 
             var separator = new MenuFlyoutSeparator();
             var undo = MenuItem("SocialRenoteMenuUndo", UndoGlyph, () => SocialNoteActionService.UndoRenoteAsync(owner, note));
@@ -302,6 +327,54 @@ namespace Fort.ind_UWP
 
         public static MenuFlyout BuildForUser(SocialUser user, string fallbackUrl, UIElement announcer)
         {
+            return BuildForUser(user, fallbackUrl, announcer, null);
+        }
+
+        public static MenuFlyout BuildForProfile(SocialUserDetail detail, string fallbackUrl, UIElement announcer)
+        {
+            return BuildForUser(detail == null ? null : detail.User, fallbackUrl, announcer, detail);
+        }
+
+        private static void AddRelationItems(IList<MenuFlyoutItemBase> items, SocialUserDetail detail, UIElement owner)
+        {
+            if (SocialFollowService.StateOf(detail) == SocialFollowState.None) return;
+
+            if (items.Count > 0) items.Add(new MenuFlyoutSeparator());
+
+            if (detail.IsFollowing)
+            {
+                var notify = new ToggleMenuFlyoutItem
+                {
+                    Text = LocalizedStrings.Get("SocialMenuNotifyOnPosts"),
+                    Icon = new FontIcon { Glyph = NotifyGlyph },
+                    IsChecked = detail.NotifiesOnPosts
+                };
+                notify.Tag = new Func<Task>(() => SocialFollowService.SetOptionsAsync(owner, detail, notify.IsChecked, detail.ShowsReplies));
+                notify.Click += MenuItem_Click;
+                items.Add(notify);
+
+                var replies = new ToggleMenuFlyoutItem
+                {
+                    Text = LocalizedStrings.Get("SocialMenuShowReplies"),
+                    Icon = new FontIcon { Glyph = RepliesGlyph },
+                    IsChecked = detail.ShowsReplies
+                };
+                replies.Tag = new Func<Task>(() => SocialFollowService.SetOptionsAsync(owner, detail, detail.NotifiesOnPosts, replies.IsChecked));
+                replies.Click += MenuItem_Click;
+                items.Add(replies);
+            }
+
+            items.Add(MenuItem(string.IsNullOrWhiteSpace(detail.Memo) ? "SocialMenuAddMemo" : "SocialMenuEditMemo", MemoGlyph,
+                               () => SocialMemoService.EditAsync(owner, detail)));
+
+            if (detail.IsFollowed)
+            {
+                items.Add(MenuItem("SocialMenuRemoveFollower", RemoveFollowerGlyph, () => SocialFollowService.RemoveFollowerAsync(owner, detail)));
+            }
+        }
+
+        private static MenuFlyout BuildForUser(SocialUser user, string fallbackUrl, UIElement announcer, SocialUserDetail detail)
+        {
             var url = SocialLinks.UserUrl(user) ?? fallbackUrl;
             var title = user == null ? null : SocialNoteItem.DisplayNameOf(user);
 
@@ -309,6 +382,8 @@ namespace Fort.ind_UWP
             AddLinkItems(sink, url, title, announcer);
 
             var flyout = (MenuFlyout)sink.Flyout;
+            if (detail != null) AddRelationItems(flyout.Items, detail, announcer);
+
             if (SocialModerationService.CanModerate(user))
             {
                 if (flyout.Items.Count > 0) flyout.Items.Add(new MenuFlyoutSeparator());

@@ -83,6 +83,36 @@
                         </StackPanel>
                     </Grid>
 
+                    <Grid x:Name="WebhooksLabCard" Style="{StaticResource LabCardStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Style="{StaticResource LabIconPlateStyle}">
+                            <FontIcon Glyph="&#xE71B;" FontSize="16"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      AutomationProperties.AccessibilityView="Raw"/>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                            <TextBlock x:Uid="LabWebhooksTitle"
+                                       Style="{StaticResource BaseTextBlockStyle}"
+                                       AutomationProperties.HeadingLevel="Level3"/>
+                            <TextBlock x:Uid="LabWebhooksDescription"
+                                       Margin="0,4,0,0"
+                                       Style="{StaticResource BodyTextBlockStyle}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                            <ToggleSwitch x:Uid="LabWebhooksToggle" x:Name="LabWebhooksToggle"
+                                          Margin="0,8,0,0"
+                                          Toggled="LabWebhooksToggle_Toggled"/>
+                            <local:SocialWebhookManager x:Name="WebhookManager"
+                                                        Margin="0,4,0,0"
+                                                        Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Grid>
+
                     <TextBlock x:Uid="BetasHeading"
                                Style="{StaticResource SubtitleTextBlockStyle}"
                                AutomationProperties.HeadingLevel="Level2"

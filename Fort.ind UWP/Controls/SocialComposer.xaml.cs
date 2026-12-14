@@ -789,7 +789,7 @@ namespace Fort.ind_UWP
 
                 QuoteHeader.Text = LocalizedStrings.Format("SocialComposeQuotingFormat", quote.User == null ? "" : quote.User.Handle);
                 var segments = MfmText.Parse(quote.Text, quote.Emojis, null, quote.MentionHandles);
-                QuoteExcerpt.Text = !string.IsNullOrWhiteSpace(quote.ContentWarning) ? quote.ContentWarning : MfmText.PlainText(segments);
+                QuoteExcerpt.Text = !string.IsNullOrWhiteSpace(quote.DisplayContentWarning) ? quote.DisplayContentWarning : MfmText.PlainText(segments);
                 QuoteExcerpt.Visibility = Shown(QuoteExcerpt.Text.Length > 0);
                 AutomationProperties.SetName(QuoteCard, QuoteHeader.Text);
                 QuoteCard.Visibility = Visibility.Visible;

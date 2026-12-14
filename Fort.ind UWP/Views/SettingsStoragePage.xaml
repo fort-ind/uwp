@@ -105,7 +105,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <StackPanel x:Name="MemorySection">
+                    <StackPanel x:Name="MemorySection" Margin="0,0,0,40">
                         <TextBlock x:Uid="LowMemoryHeading" Style="{StaticResource SubtitleTextBlockStyle}"
                                    AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
                         <StackPanel Spacing="8">
@@ -121,6 +121,18 @@
                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                        AutomationProperties.LiveSetting="Polite"/>
                             <TextBlock x:Uid="LowMemoryModeDescription"
+                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel x:Name="LiveTimelinesSection">
+                        <TextBlock x:Uid="LiveTimelinesHeading" Style="{StaticResource SubtitleTextBlockStyle}"
+                                   AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
+                        <StackPanel Spacing="8">
+                            <ToggleSwitch x:Uid="LiveTimelinesToggle" x:Name="LiveTimelinesToggle"
+                                          Toggled="LiveTimelinesToggle_Toggled"/>
+                            <TextBlock x:Uid="LiveTimelinesDescription"
                                        Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         </StackPanel>

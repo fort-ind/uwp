@@ -179,7 +179,10 @@ namespace Fort.ind_UWP
             try
             {
                 var fallback = _handle == null ? null : SocialLinks.InstanceUrl("/" + _handle);
-                SocialMenus.ShowAt(SocialMenus.BuildForUser(User, fallback, this), MoreButton, null);
+                var menu = _detail != null && !IsUnavailable(_detail)
+                           ? SocialMenus.BuildForProfile(_detail, fallback, this)
+                           : SocialMenus.BuildForUser(User, fallback, this);
+                SocialMenus.ShowAt(menu, MoreButton, null);
             }
             catch (Exception ex)
             {

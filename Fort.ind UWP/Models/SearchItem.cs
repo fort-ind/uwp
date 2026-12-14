@@ -4,6 +4,8 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Windows.UI.Core;
 using Windows.UI.ViewManagement;
+using Windows.UI.Xaml;
+using Windows.UI.Xaml.Media;
 
 namespace Fort.ind_UWP
 {
@@ -24,6 +26,21 @@ namespace Fort.ind_UWP
         public string Url { get; set; }
 
         public string Icon { get; set; }
+
+        public virtual ImageSource Avatar
+        {
+            get { return null; }
+        }
+
+        public virtual Visibility AvatarVisibility
+        {
+            get { return Visibility.Collapsed; }
+        }
+
+        public Visibility IconVisibility
+        {
+            get { return AvatarVisibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; }
+        }
 
         public bool IsFavorite
         {

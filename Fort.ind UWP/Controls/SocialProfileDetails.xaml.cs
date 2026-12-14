@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using Windows.Globalization.DateTimeFormatting;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
@@ -18,6 +19,8 @@ namespace Fort.ind_UWP
     {
         private const int RoleIconSize = 16;
 
+        private const double VerifiedTickSize = 14;
+
         private readonly AccessibilitySettings _accessibilitySettings = new AccessibilitySettings();
 
         private readonly List<Border> _roleTags = new List<Border>();
@@ -25,6 +28,12 @@ namespace Fort.ind_UWP
         private SocialUserDetail _detail;
 
         private bool _tagsHighContrast;
+
+        private string _achievementsUserId;
+
+        private int _achievementsVersion;
+
+        private IReadOnlyList<SocialAchievement> _achievements;
 
         private readonly EventHookups _handlers = new EventHookups();
 
@@ -45,6 +54,7 @@ namespace Fort.ind_UWP
             get
             {
                 return TagsPanel.IsShown()
+                       || MemoPanel.IsShown()
                        || BioText.IsShown()
                        || FieldsGrid.IsShown()
                        || InfoPanel.IsShown()
@@ -61,6 +71,7 @@ namespace Fort.ind_UWP
             var localEmojis = IsLocal(user) ? instanceEmojis : null;
 
             PaintTags(detail);
+            PaintMemo(detail);
 
             var bio = MfmText.Parse(detail.Description, user.Emojis, localEmojis, null);
             if (bio.Count > 0)
@@ -74,6 +85,7 @@ namespace Fort.ind_UWP
             }
 
             PaintFields(detail, localEmojis);
+            PaintAchievements(detail);
             PaintInfo(detail);
             PaintCounts(detail);
         }
@@ -84,7 +96,15 @@ namespace Fort.ind_UWP
 
             _detail = detail;
             PaintRelationTags(detail);
+            PaintMemo(detail);
             PaintCounts(detail);
+        }
+
+        private void PaintMemo(SocialUserDetail detail)
+        {
+            var memo = detail.Memo == null ? null : detail.Memo.Trim();
+            MemoText.Text = memo ?? "";
+            MemoPanel.Visibility = string.IsNullOrEmpty(memo) ? Visibility.Collapsed : Visibility.Visible;
         }
 
         public void Clear()
@@ -97,12 +117,17 @@ namespace Fort.ind_UWP
             _roleTags.Clear();
 
             TagsPanel.Visibility = Visibility.Collapsed;
+            MemoText.Text = "";
+            MemoPanel.Visibility = Visibility.Collapsed;
             BioText.Blocks.Clear();
             BioText.Visibility = Visibility.Collapsed;
-            FieldsGrid.Children.Clear();
-            FieldsGrid.RowDefinitions.Clear();
+            ClearFields();
             FieldsGrid.Visibility = Visibility.Collapsed;
             InfoPanel.Visibility = Visibility.Collapsed;
+            _achievementsVersion++;
+            _achievementsUserId = null;
+            _achievements = null;
+            AchievementsButton.Visibility = Visibility.Collapsed;
             CountsText.Inlines.Clear();
             CountsText.Visibility = Visibility.Collapsed;
         }
@@ -228,10 +253,19 @@ namespace Fort.ind_UWP
             if (icon != null) icon.Visibility = Visibility.Collapsed;
         }
 
+        private void ClearFields()
+        {
+            for (var index = FieldsGrid.Children.Count - 1; index >= 0; index--)
+            {
+                if (FieldsGrid.Children[index] != VerifiedBrushSource) FieldsGrid.Children.RemoveAt(index);
+            }
+
+            FieldsGrid.RowDefinitions.Clear();
+        }
+
         private void PaintFields(SocialUserDetail detail, IReadOnlyDictionary<string, Uri> localEmojis)
         {
-            FieldsGrid.Children.Clear();
-            FieldsGrid.RowDefinitions.Clear();
+            ClearFields();
 
             var row = 0;
             foreach (var field in detail.Fields)
@@ -260,10 +294,36 @@ namespace Fort.ind_UWP
                 Grid.SetColumn(value, 1);
                 FieldsGrid.Children.Add(value);
 
+                if (field.IsVerified) AppendVerifiedTick(value);
+
                 row++;
             }
 
             FieldsGrid.Visibility = row > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void AppendVerifiedTick(RichTextBlock value)
+        {
+            var paragraph = value.Blocks.OfType<Paragraph>().LastOrDefault();
+            if (paragraph == null)
+            {
+                paragraph = new Paragraph();
+                value.Blocks.Add(paragraph);
+            }
+
+            var label = LocalizedStrings.Get("SocialProfileVerifiedLink");
+            var tick = new FontIcon
+            {
+                Glyph = "\uE930",
+                FontSize = VerifiedTickSize,
+                Margin = new Thickness(6, 0, 0, -Math.Round(VerifiedTickSize * 0.2)),
+                IsTextScaleFactorEnabled = false
+            };
+            BindingOperations.SetBinding(tick, IconElement.ForegroundProperty,
+                                         new Binding { Source = VerifiedBrushSource, Path = new PropertyPath("Background") });
+            AutomationProperties.SetName(tick, label);
+            ToolTipService.SetToolTip(tick, label);
+            paragraph.Inlines.Add(new InlineUIContainer { Child = tick });
         }
 
         private Style LocalStyle(string key)
@@ -278,11 +338,80 @@ namespace Fort.ind_UWP
             SetInfoLine(BirthdayLine, BirthdayText, FormatBirthday(detail.Birthday));
             SetInfoLine(JoinedLine, JoinedText, FormatJoined(detail.CreatedAt));
 
+            UpdateInfoPanel();
+        }
+
+        private void UpdateInfoPanel()
+        {
             InfoPanel.Visibility = LocationLine.IsShown()
                                    || BirthdayLine.IsShown()
                                    || JoinedLine.IsShown()
+                                   || AchievementsButton.IsShown()
                                    ? Visibility.Visible
                                    : Visibility.Collapsed;
+        }
+
+        private void PaintAchievements(SocialUserDetail detail)
+        {
+            var user = detail.User;
+            if (string.Equals(_achievementsUserId, user.Id, StringComparison.Ordinal))
+            {
+                ShowAchievementsLine();
+                return;
+            }
+
+            _achievementsUserId = user.Id;
+            _achievements = null;
+            _achievementsVersion++;
+            ShowAchievementsLine();
+            if (IsLocal(user)) LoadAchievements(user.Id, _achievementsVersion);
+        }
+
+        private async void LoadAchievements(string userId, int version)
+        {
+            try
+            {
+                var result = await SocialContentService.FetchUserAchievementsAsync(userId, CancellationToken.None);
+                if (version != _achievementsVersion) return;
+
+                if (result.Status != SocialApiStatus.Ok)
+                {
+                    AppLog.Warning($"SocialProfileDetails: achievements not loaded ({result.Status})");
+                    return;
+                }
+
+                _achievements = result.Value;
+                ShowAchievementsLine();
+                UpdateInfoPanel();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialProfileDetails: could not load the achievements", ex);
+            }
+        }
+
+        private void ShowAchievementsLine()
+        {
+            var count = _achievements == null ? 0 : _achievements.Count;
+            AchievementsText.Text = count == 1
+                                    ? LocalizedStrings.Get("SocialProfileAchievementsOne")
+                                    : LocalizedStrings.Format("SocialProfileAchievementsFormat", count);
+            AchievementsButton.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void AchievementsButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (_achievements == null || _achievements.Count == 0) return;
+
+                var name = _detail == null ? null : SocialNoteItem.DisplayNameOf(_detail.User);
+                SocialAchievementList.ShowAt(AchievementsButton, _achievements, name, JoinedText);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialProfileDetails: could not show the achievements", ex);
+            }
         }
 
         private string FormatJoined(DateTimeOffset createdAt)

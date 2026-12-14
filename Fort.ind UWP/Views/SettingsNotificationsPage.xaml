@@ -74,6 +74,12 @@
                                          MinHeight="40"
                                          VerticalContentAlignment="Center"
                                          Click="SocialNotificationsLockScreenLink_Click"/>
+                        <ToggleSwitch x:Uid="SocialGroupNotificationsToggle" x:Name="SocialGroupNotificationsToggle"
+                                      Margin="0,14,0,0"
+                                      Toggled="SocialGroupNotificationsToggle_Toggled"/>
+                        <TextBlock x:Uid="SocialGroupNotificationsDescription"
+                                   Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                     </StackPanel>
 
                     <StackPanel x:Name="NotificationFiltersSection" Margin="0,0,0,40" Visibility="Collapsed">

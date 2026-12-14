@@ -16,6 +16,27 @@ namespace Fort.ind_UWP
         NeedsSignIn
     }
 
+    public static class SocialProfileTabs
+    {
+        public static bool ShowsReactions(SocialUserDetail detail, bool isSelf)
+        {
+            if (detail == null || detail.User == null) return false;
+            return isSelf || (string.IsNullOrWhiteSpace(detail.User.Host) && detail.PublicReactions);
+        }
+
+        public static string EmptyKey(SocialUserNotesTab tab)
+        {
+            switch (tab)
+            {
+                case SocialUserNotesTab.Media: return "SocialProfileMediaEmpty";
+                case SocialUserNotesTab.Favorites: return "SocialProfileFavoritesEmpty";
+                case SocialUserNotesTab.Featured: return "SocialProfileFeaturedEmpty";
+                case SocialUserNotesTab.Reactions: return "SocialProfileReactionsEmpty";
+                default: return "SocialProfileNotesEmpty";
+            }
+        }
+    }
+
     public sealed class SocialProfileFeeds
     {
         private static readonly IReadOnlyList<SocialNote> NoNotes = new SocialNote[0];
@@ -35,7 +56,9 @@ namespace Fort.ind_UWP
                 new Feed(this, SocialUserNotesTab.Notes),
                 new Feed(this, SocialUserNotesTab.Replies),
                 new Feed(this, SocialUserNotesTab.Media),
-                new Feed(this, SocialUserNotesTab.Favorites)
+                new Feed(this, SocialUserNotesTab.Favorites),
+                new Feed(this, SocialUserNotesTab.Featured),
+                new Feed(this, SocialUserNotesTab.Reactions)
             };
 
             Current = SocialUserNotesTab.Notes;
@@ -344,6 +367,12 @@ namespace Fort.ind_UWP
                 return;
             }
 
+            if (feed.Tab == SocialUserNotesTab.Reactions)
+            {
+                LoadReactions(feed, version);
+                return;
+            }
+
             SetState(feed, SocialFeedState.Loading);
 
             try
@@ -409,6 +438,51 @@ namespace Fort.ind_UWP
             }
         }
 
+        private async void LoadReactions(Feed feed, int version)
+        {
+            try
+            {
+                SetState(feed, SocialFeedState.Loading);
+
+                var result = await SocialContentService.FetchUserReactionsAsync(UserId, null, Token);
+                if (version != feed.Version || _released) return;
+
+                if (result.Status == SocialApiStatus.Refused)
+                {
+                    feed.Collection.ReplaceAll(new SocialNoteItem[0], false);
+                    SetState(feed, SocialFeedState.Empty);
+                    return;
+                }
+
+                if (result.Status != SocialApiStatus.Ok)
+                {
+                    SetState(feed, SocialFeedState.Failed);
+                    return;
+                }
+
+                var items = ReactionItems(result.Value);
+                feed.Collection.ReplaceAll(items, result.Value.Count > 0);
+                SetState(feed, items.Count == 0 ? SocialFeedState.Empty : SocialFeedState.Ready);
+            }
+            catch (OperationCanceledException)
+            {
+                Debug.WriteLine("SocialProfileFeeds: reactions load cancelled");
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialProfileFeeds: reactions load failed", ex);
+                if (version == feed.Version && !_released) SetState(feed, SocialFeedState.Failed);
+            }
+        }
+
+        private List<SocialNoteItem> ReactionItems(IReadOnlyList<SocialUserReactionEntry> entries)
+        {
+            var emojis = Emojis ?? SocialContentService.CachedEmojiMap;
+            return entries.Select(entry => SocialNoteItem.CreateReacted(entry.Note, emojis, entry.Reaction, entry.Id))
+                          .Where(item => item != null)
+                          .ToList();
+        }
+
         private List<SocialNoteItem> FavoriteItems(IReadOnlyList<SocialFavoriteEntry> entries)
         {
             var emojis = Emojis ?? SocialContentService.CachedEmojiMap;
@@ -453,6 +527,12 @@ namespace Fort.ind_UWP
             {
                 var favorites = await SocialContentService.FetchFavoritesAsync(untilId, cancellationToken);
                 return favorites.Status == SocialApiStatus.Ok ? FavoriteItems(favorites.Value) : null;
+            }
+
+            if (tab == SocialUserNotesTab.Reactions)
+            {
+                var reactions = await SocialContentService.FetchUserReactionsAsync(userId, untilId, cancellationToken);
+                return reactions.Status == SocialApiStatus.Ok ? ReactionItems(reactions.Value) : null;
             }
 
             var result = await SocialContentService.FetchUserNotesAsync(userId, tab, untilId, cancellationToken);

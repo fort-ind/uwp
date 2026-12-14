@@ -65,6 +65,11 @@ namespace Fort.ind_UWP
             get { return _other; }
         }
 
+        public SocialOnlineStatus OnlineStatus
+        {
+            get { return IsRoom || _other == null ? SocialOnlineStatus.Unknown : _other.OnlineStatus; }
+        }
+
         public SocialChatRoom Room
         {
             get { return _room; }
@@ -214,6 +219,7 @@ namespace Fort.ind_UWP
                 OnPropertyChanged("DisplayName");
                 OnPropertyChanged("PlainName");
                 OnPropertyChanged("Avatar");
+                OnPropertyChanged("OnlineStatus");
             }
 
             IsUnread = isUnread;
@@ -233,6 +239,7 @@ namespace Fort.ind_UWP
             OnPropertyChanged("DisplayName");
             OnPropertyChanged("PlainName");
             OnPropertyChanged("Avatar");
+            OnPropertyChanged("OnlineStatus");
             OnPropertyChanged("AutomationName");
         }
 

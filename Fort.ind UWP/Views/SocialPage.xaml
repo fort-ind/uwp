@@ -66,6 +66,13 @@
                                    MaxLines="2"
                                    TextTrimming="CharacterEllipsis"
                                    AutomationProperties.AccessibilityView="Raw"/>
+                        <local:SocialAvatarStack People="{x:Bind GroupPeople}"
+                                                 Visibility="{x:Bind GroupVisibility}"
+                                                 HorizontalAlignment="Left"
+                                                 Margin="0,4,0,2"/>
+                        <local:SocialReactionStrip Reactions="{x:Bind GroupReactions}"
+                                                   Visibility="{x:Bind GroupReactionsVisibility}"
+                                                   Margin="0,2,0,2"/>
                         <TextBlock Text="{x:Bind Body}"
                                    Visibility="{x:Bind BodyVisibility}"
                                    Style="{StaticResource BodyTextBlockStyle}"
@@ -134,6 +141,18 @@
                            AutomationProperties.AccessibilityView="Raw"/>
             </Grid>
         </DataTemplate>
+
+        <Style x:Key="SocialNewPostsPillStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="Padding" Value="12,6,12,6"/>
+        </Style>
+
+        <Style x:Key="SocialNewPostsPillTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+        </Style>
 
         <Style x:Key="SocialStatePanelStyle" TargetType="StackPanel">
             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -220,6 +239,17 @@
                         <TextBlock x:Uid="SocialNewNoteLabel" x:Name="NewNoteLabel"/>
                     </StackPanel>
                 </Button>
+                <Button x:Uid="SocialAnnouncementsButton" x:Name="AnnouncementsButton"
+                        Style="{StaticResource ButtonRevealStyle}"
+                        Background="Transparent"
+                        Width="40" Height="40"
+                        MinWidth="40" MinHeight="40"
+                        Padding="0"
+                        contract7Present:CornerRadius="0"
+                        VerticalAlignment="Center"
+                        Click="AnnouncementsButton_Click">
+                    <FontIcon Glyph="&#xE789;" FontSize="16" IsTextScaleFactorEnabled="False"/>
+                </Button>
                 <Button x:Uid="SocialTagsButton" x:Name="SocialTagsButton"
                         Style="{StaticResource ButtonRevealStyle}"
                         Background="Transparent"
@@ -252,6 +282,36 @@
                                           ItemTemplate="{StaticResource SocialHashtagTemplate}"
                                           ItemClick="TagsList_ItemClick"
                                           Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Button x:Uid="SocialTimelineFilterButton" x:Name="TimelineFilterButton"
+                        Style="{StaticResource ButtonRevealStyle}"
+                        Background="Transparent"
+                        Width="40" Height="40"
+                        MinWidth="40" MinHeight="40"
+                        Padding="0"
+                        contract7Present:CornerRadius="0"
+                        VerticalAlignment="Center">
+                    <Grid>
+                        <FontIcon x:Name="TimelineFilterGlyph" Glyph="&#xE71C;" FontSize="16" IsTextScaleFactorEnabled="False"/>
+                        <FontIcon x:Name="TimelineFilterActiveGlyph" Glyph="&#xE71C;" FontSize="16" IsTextScaleFactorEnabled="False"
+                                  Foreground="{ThemeResource SocialReactedForegroundBrush}"
+                                  Visibility="Collapsed"/>
+                    </Grid>
+                    <Button.Flyout>
+                        <Flyout x:Name="TimelineFilterFlyout" Placement="Bottom" Opening="TimelineFilterFlyout_Opening">
+                            <StackPanel Width="280" Spacing="4">
+                                <TextBlock x:Name="TimelineFilterTitle"
+                                           Style="{StaticResource BaseTextBlockStyle}"
+                                           Margin="0,0,0,4"/>
+                                <StackPanel x:Name="TimelineFilterPanel" Spacing="4"/>
+                                <TextBlock x:Uid="SocialTimelineFilterRepliesMediaNote" x:Name="TimelineFilterNote"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0"/>
                             </StackPanel>
                         </Flyout>
                     </Button.Flyout>
@@ -495,6 +555,82 @@
                                    TextAlignment="Center"
                                    AutomationProperties.LiveSetting="Polite"/>
                         <Button x:Name="LocalStateButton"
+                                HorizontalAlignment="Center"
+                                Click="TimelineStateButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </PivotItem>
+
+            <PivotItem x:Uid="SocialHybridPivotItem" x:Name="HybridPivotItem">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <muxc:InfoBar x:Uid="SocialRefreshFailedInfoBar" x:Name="HybridRefreshFailedInfoBar"
+                                  Margin="0,4,0,8"
+                                  Severity="Warning"
+                                  IsOpen="False"
+                                  Visibility="Collapsed"
+                                  Closed="RefreshFailedInfoBar_Closed">
+                        <muxc:InfoBar.ActionButton>
+                            <Button x:Uid="SocialRefreshFailedRetryButton"
+                                    Click="RefreshFailedRetryButton_Click"/>
+                        </muxc:InfoBar.ActionButton>
+                    </muxc:InfoBar>
+
+                    <muxc:RefreshContainer x:Name="HybridRefreshContainer"
+                                           Grid.Row="1"
+                                           Visibility="Collapsed"
+                                           RefreshRequested="RefreshContainer_RefreshRequested">
+                        <ListView x:Uid="SocialHybridList" x:Name="HybridList"
+                                  ItemTemplate="{StaticResource SocialNoteItemTemplate}"
+                                  ItemContainerStyle="{StaticResource SocialFeedItemContainerStyle}"
+                                  SelectionMode="None"
+                                  IsItemClickEnabled="True"
+                                  ItemClick="NoteList_ItemClick">
+                            <i:Interaction.Behaviors>
+                                <local:SocialContextMenuBehavior/>
+                                <local:SocialNoteShortcutsBehavior/>
+                                <local:SocialFeedListBehavior BackToNewest="{x:Bind HybridBackToNewestButton}"/>
+                            </i:Interaction.Behaviors>
+
+                            <ListView.Header>
+                                <Button x:Name="HybridBackToNewestButton"
+                                        Margin="12,8,12,8"
+                                        HorizontalAlignment="Stretch"
+                                        Visibility="Collapsed"
+                                        Click="BackToNewestButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE74A;" FontSize="16" IsTextScaleFactorEnabled="False"/>
+                                        <TextBlock x:Uid="SocialBackToNewest"/>
+                                    </StackPanel>
+                                </Button>
+                            </ListView.Header>
+                        </ListView>
+                    </muxc:RefreshContainer>
+
+                    <local:SocialLoadingIndicator x:Uid="SocialHybridLoading" x:Name="HybridLoadingRing"
+                                  Grid.Row="1"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                    <StackPanel x:Name="HybridStatePanel"
+                                Grid.Row="1"
+                                Style="{StaticResource SocialStatePanelStyle}"
+                                Visibility="Collapsed">
+                        <FontIcon x:Name="HybridStateGlyph"
+                                  FontSize="32"
+                                  HorizontalAlignment="Center"
+                                  Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                  AutomationProperties.AccessibilityView="Raw"/>
+                        <TextBlock x:Name="HybridStateText"
+                                   Style="{StaticResource BodyTextBlockStyle}"
+                                   Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <Button x:Name="HybridStateButton"
                                 HorizontalAlignment="Center"
                                 Click="TimelineStateButton_Click"/>
                     </StackPanel>
@@ -785,22 +921,56 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <local:SocialTabStrip x:Uid="SocialNotificationsTabs"
-                                          x:Name="NotificationsTabStrip"
-                                          Margin="0,0,0,4">
-                        <local:SocialTabButton x:Name="AllNotificationsTab"
-                                               GroupName="SocialNotificationsTabs"
-                                               Style="{StaticResource SocialTabButtonStyle}"
-                                               Checked="NotificationsTab_Checked">
-                            <TextBlock x:Uid="SocialNotificationsAllTab" Style="{StaticResource BaseTextBlockStyle}"/>
-                        </local:SocialTabButton>
-                        <local:SocialTabButton x:Name="MentionsTab"
-                                               GroupName="SocialNotificationsTabs"
-                                               Style="{StaticResource SocialTabButtonStyle}"
-                                               Checked="NotificationsTab_Checked">
-                            <TextBlock x:Uid="SocialNotificationsMentionsTab" Style="{StaticResource BaseTextBlockStyle}"/>
-                        </local:SocialTabButton>
-                    </local:SocialTabStrip>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <local:SocialTabStrip x:Uid="SocialNotificationsTabs"
+                                              x:Name="NotificationsTabStrip">
+                            <local:SocialTabButton x:Name="AllNotificationsTab"
+                                                   GroupName="SocialNotificationsTabs"
+                                                   Style="{StaticResource SocialTabButtonStyle}"
+                                                   Checked="NotificationsTab_Checked">
+                                <TextBlock x:Uid="SocialNotificationsAllTab" Style="{StaticResource BaseTextBlockStyle}"/>
+                            </local:SocialTabButton>
+                            <local:SocialTabButton x:Name="MentionsTab"
+                                                   GroupName="SocialNotificationsTabs"
+                                                   Style="{StaticResource SocialTabButtonStyle}"
+                                                   Checked="NotificationsTab_Checked">
+                                <TextBlock x:Uid="SocialNotificationsMentionsTab" Style="{StaticResource BaseTextBlockStyle}"/>
+                            </local:SocialTabButton>
+                        </local:SocialTabStrip>
+
+                        <Button x:Uid="SocialNotificationsMoreButton"
+                                x:Name="NotificationsMoreButton"
+                                Grid.Column="1"
+                                Style="{StaticResource ButtonRevealStyle}"
+                                Background="Transparent"
+                                Width="40" Height="40"
+                                MinWidth="40" MinHeight="40"
+                                Padding="0"
+                                contract7Present:CornerRadius="0"
+                                VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE712;" FontSize="16" IsTextScaleFactorEnabled="False"/>
+                            <Button.Flyout>
+                                <MenuFlyout Placement="Bottom">
+                                    <MenuFlyoutItem x:Uid="SocialNotificationsMarkAllRead" Click="MarkAllNotificationsRead_Click">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE73E;"/>
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutSeparator/>
+                                    <MenuFlyoutItem x:Uid="SocialNotificationsClear" Click="ClearNotifications_Click">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE74D;"/>
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                    </Grid>
 
                     <Grid x:Name="AllNotificationsHost" Grid.Row="1">
                         <Grid.RowDefinitions>

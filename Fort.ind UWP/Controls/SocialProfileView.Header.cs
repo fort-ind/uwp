@@ -324,6 +324,7 @@ namespace Fort.ind_UWP
             ElementCompositionPreview.SetIsTranslationEnabled(CompactBar, true);
             ElementCompositionPreview.SetIsTranslationEnabled(CompactTextPanel, true);
             ElementCompositionPreview.SetIsTranslationEnabled(AvatarPicture, true);
+            ElementCompositionPreview.SetIsTranslationEnabled(AvatarStatusHost, true);
 
             var headerVisual = ElementCompositionPreview.GetElementVisual(HeaderRoot);
             var avatarVisual = ElementCompositionPreview.GetElementVisual(AvatarPicture);
@@ -344,6 +345,11 @@ namespace Fort.ind_UWP
             Animate(avatarVisual, "Translation", AvatarTravelExpression);
             Animate(avatarVisual, "Scale.X", AvatarScaleExpression);
             Animate(avatarVisual, "Scale.Y", AvatarScaleExpression);
+
+            var statusVisual = ElementCompositionPreview.GetElementVisual(AvatarStatusHost);
+            Animate(statusVisual, "Translation", AvatarTravelExpression);
+            Animate(statusVisual, "Scale.X", AvatarScaleExpression);
+            Animate(statusVisual, "Scale.Y", AvatarScaleExpression);
             Animate(ElementCompositionPreview.GetElementVisual(IdentityPanel), "Opacity", FadeOutExpression);
             Animate(ElementCompositionPreview.GetElementVisual(ActionsPanel), "Opacity", FadeOutExpression);
 

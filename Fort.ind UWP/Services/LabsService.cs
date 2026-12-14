@@ -11,6 +11,16 @@ namespace Fort.ind_UWP
             get { return AppSettings.ReadBool(AppConstants.SettingLabChat, false); }
         }
 
+        public static bool WebhooksEnabled
+        {
+            get { return AppSettings.ReadBool(AppConstants.SettingLabWebhooks, false); }
+        }
+
+        public static void SetWebhooksEnabled(bool enabled)
+        {
+            AppSettings.Write(AppConstants.SettingLabWebhooks, enabled);
+        }
+
         public static void SetChatEnabled(bool enabled)
         {
             if (ChatEnabled == enabled) return;

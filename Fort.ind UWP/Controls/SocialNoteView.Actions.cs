@@ -296,7 +296,7 @@ namespace Fort.ind_UWP
                     OpenRenoteMenu();
                     return true;
                 case SocialNoteShortcut.Quote:
-                    if (!SocialNoteActionService.CanRenote(item)) return false;
+                    if (!SocialNoteActionService.CanQuote(item)) return false;
                     Quote(item);
                     return true;
                 case SocialNoteShortcut.Delete:
