@@ -97,7 +97,7 @@
                             <Style x:Key="SocialTabButtonStyle" TargetType="RadioButton">
                                 <Setter Property="Foreground" Value="{ThemeResource PivotHeaderItemForegroundUnselected}"/>
                                 <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="Padding" Value="12,10,12,0"/>
+                                <Setter Property="Padding" Value="12,12,12,0"/>
                                 <Setter Property="MinWidth" Value="0"/>
                                 <Setter Property="HorizontalAlignment" Value="Left"/>
                                 <Setter Property="VerticalAlignment" Value="Stretch"/>
@@ -250,7 +250,7 @@
                                 <Setter Property="Foreground" Value="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                                 <Setter Property="BorderBrush" Value="{ThemeResource ButtonRevealBorderBrush}"/>
                                 <Setter Property="BorderThickness" Value="{ThemeResource ButtonRevealBorderThemeThickness}"/>
-                                <Setter Property="Padding" Value="10,0,10,0"/>
+                                <Setter Property="Padding" Value="12,0,12,0"/>
                                 <Setter Property="MinWidth" Value="40"/>
                                 <Setter Property="Height" Value="40"/>
                                 <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -333,7 +333,7 @@
                                 <Setter Property="Foreground" Value="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                                 <Setter Property="BorderBrush" Value="{ThemeResource ButtonRevealBorderBrush}"/>
                                 <Setter Property="BorderThickness" Value="{ThemeResource ButtonRevealBorderThemeThickness}"/>
-                                <Setter Property="Padding" Value="10,0,6,0"/>
+                                <Setter Property="Padding" Value="12,0,8,0"/>
                                 <Setter Property="Height" Value="40"/>
                                 <Setter Property="HorizontalAlignment" Value="Left"/>
                                 <Setter Property="VerticalAlignment" Value="Center"/>
@@ -883,6 +883,8 @@
                                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="{ThemeResource SystemAccentColorLight2}"/>
                                     <SolidColorBrush x:Key="SystemControlHyperlinkTextBrush" Color="{ThemeResource SystemAccentColorLight2}"/>
                                     <SolidColorBrush x:Key="SocialReactedForegroundBrush" Color="{ThemeResource SystemAccentColorLight2}"/>
+                                    <SolidColorBrush x:Key="SocialMediaScrimBrush" Color="#99000000"/>
+                                    <SolidColorBrush x:Key="SocialMediaScrimForegroundBrush" Color="White"/>
 
                                     <SolidColorBrush x:Key="PivotPreviousButtonBackground" Color="{ThemeResource SystemChromeMediumLowColor}" Opacity="0.9"/>
                                     <SolidColorBrush x:Key="PivotPreviousButtonBackgroundPointerOver" Color="{ThemeResource SystemChromeMediumHighColor}"/>
@@ -972,6 +974,8 @@
                                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="{ThemeResource SystemAccentColorDark1}"/>
                                     <SolidColorBrush x:Key="SystemControlHyperlinkTextBrush" Color="{ThemeResource SystemAccentColorDark1}"/>
                                     <SolidColorBrush x:Key="SocialReactedForegroundBrush" Color="{ThemeResource SystemAccentColorDark1}"/>
+                                    <SolidColorBrush x:Key="SocialMediaScrimBrush" Color="#99000000"/>
+                                    <SolidColorBrush x:Key="SocialMediaScrimForegroundBrush" Color="White"/>
 
                                     <SolidColorBrush x:Key="PivotPreviousButtonBackground" Color="{ThemeResource SystemChromeMediumLowColor}" Opacity="0.9"/>
                                     <SolidColorBrush x:Key="PivotPreviousButtonBackgroundPointerOver" Color="{ThemeResource SystemChromeMediumHighColor}"/>
@@ -1037,6 +1041,8 @@
                                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="{ThemeResource SystemColorHotlightColor}"/>
                                     <SolidColorBrush x:Key="SystemControlHyperlinkTextBrush" Color="{ThemeResource SystemColorHotlightColor}"/>
                                     <SolidColorBrush x:Key="SocialReactedForegroundBrush" Color="{ThemeResource SystemColorHotlightColor}"/>
+                                    <SolidColorBrush x:Key="SocialMediaScrimBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+                                    <SolidColorBrush x:Key="SocialMediaScrimForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
 
                                     <SolidColorBrush x:Key="PivotPreviousButtonBackground" Color="{ThemeResource SystemColorButtonFaceColor}"/>
                                     <SolidColorBrush x:Key="PivotPreviousButtonBackgroundPointerOver" Color="{ThemeResource SystemColorHighlightColor}"/>

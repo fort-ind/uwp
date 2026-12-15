@@ -25,7 +25,28 @@
         </Style>
     </Page.Resources>
 
-    <Grid MaxWidth="680">
+    <Grid x:Name="RootGrid" MaxWidth="680">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="WindowWidthStates">
+                <VisualState x:Name="NarrowState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0"/>
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="RootGrid.Margin" Value="0"/>
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="WideState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="641"/>
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="RootGrid.Margin" Value="12,0,12,0"/>
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -60,7 +81,7 @@
 
         <Grid x:Name="RemoteNotice"
               Grid.Row="1"
-              Padding="12,10"
+              Padding="12,12"
               ColumnSpacing="12"
               BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
               BorderThickness="0,0,0,1"
@@ -92,38 +113,41 @@
                   ItemClick="UsersList_ItemClick">
             <i:Interaction.Behaviors>
                 <local:SocialContextMenuBehavior/>
-                <local:SocialFeedListBehavior/>
+                <local:SocialFeedListBehavior PagingFooter="{x:Bind ListPagingFooter}"/>
             </i:Interaction.Behaviors>
 
             <ListView.Footer>
-                <Grid x:Name="FooterHost" MinHeight="160" Padding="12,24,12,24">
-                    <local:SocialLoadingIndicator x:Uid="SocialFollowListLoading"
-                                  x:Name="LoadingRing"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Top"/>
+                <StackPanel>
+                    <local:SocialPagingFooter x:Name="ListPagingFooter"/>
+                    <Grid x:Name="FooterHost" MinHeight="160" Padding="12,24,12,24">
+                        <local:SocialLoadingIndicator x:Uid="SocialFollowListLoading"
+                                      x:Name="LoadingRing"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Top"/>
 
-                    <StackPanel x:Name="StatePanel"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Top"
-                                MaxWidth="360"
-                                Spacing="12"
-                                Visibility="Collapsed">
-                        <FontIcon x:Name="StateGlyph"
-                                  FontSize="32"
-                                  HorizontalAlignment="Center"
-                                  Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
-                                  AutomationProperties.AccessibilityView="Raw"/>
-                        <TextBlock x:Name="StateText"
-                                   Style="{StaticResource BodyTextBlockStyle}"
-                                   Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   AutomationProperties.LiveSetting="Polite"/>
-                        <Button x:Name="StateButton"
-                                HorizontalAlignment="Center"
-                                Click="StateButton_Click"/>
-                    </StackPanel>
-                </Grid>
+                        <StackPanel x:Name="StatePanel"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    MaxWidth="360"
+                                    Spacing="12"
+                                    Visibility="Collapsed">
+                            <FontIcon x:Name="StateGlyph"
+                                      FontSize="32"
+                                      HorizontalAlignment="Center"
+                                      Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                      AutomationProperties.AccessibilityView="Raw"/>
+                            <TextBlock x:Name="StateText"
+                                       Style="{StaticResource BodyTextBlockStyle}"
+                                       Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                            <Button x:Name="StateButton"
+                                    HorizontalAlignment="Center"
+                                    Click="StateButton_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
             </ListView.Footer>
         </ListView>
     </Grid>

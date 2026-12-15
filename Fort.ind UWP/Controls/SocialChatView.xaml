@@ -260,7 +260,7 @@
                                    TextTrimming="CharacterEllipsis"
                                    AutomationProperties.AccessibilityView="Raw"/>
                         <ProgressBar x:Name="AttachmentProgress"
-                                     Margin="0,6,0,0"
+                                     Margin="0,8,0,0"
                                      Maximum="1"
                                      Visibility="Collapsed"
                                      AutomationProperties.AccessibilityView="Raw"/>

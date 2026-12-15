@@ -37,7 +37,7 @@
                 <muxc:DropDownButton x:Uid="SocialComposeVisibilityButton"
                                      x:Name="VisibilityButton"
                                      Margin="0,0,0,8"
-                                     Padding="10,4,10,4">
+                                     Padding="12,4,12,4">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon x:Name="VisibilityGlyph" FontSize="14" IsTextScaleFactorEnabled="False"/>
                         <TextBlock x:Name="VisibilityLabel"/>
@@ -112,7 +112,7 @@
                 <Border x:Name="PreviewHost"
                         Margin="0,0,0,8"
                         Visibility="Collapsed"
-                        Padding="12,8,12,10"
+                        Padding="12,8,12,12"
                         BorderThickness="1"
                         BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}">
                     <StackPanel Spacing="4">
@@ -133,7 +133,7 @@
                 <Grid x:Name="QuoteCard"
                       Margin="0,0,0,8"
                       Visibility="Collapsed"
-                      Padding="10,8,4,8"
+                      Padding="12,8,4,8"
                       ColumnSpacing="8"
                       BorderThickness="1"
                       BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}">
@@ -141,7 +141,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2">
+                    <StackPanel Spacing="4">
                         <TextBlock x:Name="QuoteHeader"
                                    Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
@@ -186,47 +186,47 @@
                                     <Grid Background="{ThemeResource SystemControlBackgroundBaseLowBrush}">
                                         <FontIcon Glyph="&#xE723;" FontSize="24" IsTextScaleFactorEnabled="False"/>
                                         <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="UniformToFill"/>
-                                        <Grid Background="#99000000"
+                                        <Grid Background="{ThemeResource SocialMediaScrimBrush}"
                                               Visibility="{x:Bind local:SocialComposer.Shown(HasError), Mode=OneWay}">
-                                            <FontIcon Glyph="&#xE7BA;" FontSize="20" Foreground="White" IsTextScaleFactorEnabled="False"/>
+                                            <FontIcon Glyph="&#xE7BA;" FontSize="20" Foreground="{ThemeResource SocialMediaScrimForegroundBrush}" IsTextScaleFactorEnabled="False"/>
                                         </Grid>
                                         <ProgressBar Value="{x:Bind Progress, Mode=OneWay}"
                                                      Maximum="1"
                                                      VerticalAlignment="Bottom"
-                                                     Margin="6"
+                                                     Margin="8"
                                                      Visibility="{x:Bind local:SocialComposer.Shown(IsUploading), Mode=OneWay}"/>
-                                        <Border Background="#99000000"
+                                        <Border Background="{ThemeResource SocialMediaScrimBrush}"
                                                 Padding="5,1,5,2"
                                                 Margin="4"
                                                 HorizontalAlignment="Left"
                                                 VerticalAlignment="Bottom"
                                                 Visibility="{x:Bind local:SocialComposer.Shown(HasDescription), Mode=OneWay}">
-                                            <TextBlock x:Uid="SocialComposeAltBadge" Style="{StaticResource CaptionTextBlockStyle}" Foreground="White"/>
+                                            <TextBlock x:Uid="SocialComposeAltBadge" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource SocialMediaScrimForegroundBrush}"/>
                                         </Border>
                                     </Grid>
                                 </Button>
                                 <Button x:Uid="SocialComposeMarkUpAttachment"
-                                        Width="28" Height="28"
+                                        Width="32" Height="32"
                                         MinWidth="0" MinHeight="0"
                                         Padding="0"
-                                        Margin="2"
+                                        Margin="4"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Bottom"
-                                        Background="#99000000"
-                                        Foreground="White"
+                                        Background="{ThemeResource SocialMediaScrimBrush}"
+                                        Foreground="{ThemeResource SocialMediaScrimForegroundBrush}"
                                         Visibility="{x:Bind local:SocialComposer.Shown(CanMarkUp), Mode=OneWay}"
                                         Click="MarkUpAttachment_Click">
                                     <FontIcon Glyph="&#xE924;" FontSize="12" IsTextScaleFactorEnabled="False"/>
                                 </Button>
-                                <Button Width="28" Height="28"
+                                <Button Width="32" Height="32"
                                         MinWidth="0" MinHeight="0"
                                         Padding="0"
-                                        Margin="2"
+                                        Margin="4"
                                         contract7Present:CornerRadius="0"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Bottom"
-                                        Background="#99000000"
-                                        Foreground="White"
+                                        Background="{ThemeResource SocialMediaScrimBrush}"
+                                        Foreground="{ThemeResource SocialMediaScrimForegroundBrush}"
                                         AutomationProperties.Name="{x:Bind Preview.Label, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind Preview.Label, Mode=OneWay}"
                                         Visibility="{x:Bind local:SocialComposer.Shown(CanPreview), Mode=OneWay}"
@@ -234,27 +234,27 @@
                                     <FontIcon Glyph="{x:Bind Preview.Glyph, Mode=OneWay}" FontSize="12" IsTextScaleFactorEnabled="False"/>
                                 </Button>
                                 <Button x:Uid="SocialComposeRemoveAttachment"
-                                        Width="28" Height="28"
+                                        Width="32" Height="32"
                                         MinWidth="0" MinHeight="0"
                                         Padding="0"
-                                        Margin="2"
+                                        Margin="4"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Top"
-                                        Background="#99000000"
-                                        Foreground="White"
+                                        Background="{ThemeResource SocialMediaScrimBrush}"
+                                        Foreground="{ThemeResource SocialMediaScrimForegroundBrush}"
                                         Click="RemoveAttachment_Click">
-                                    <FontIcon Glyph="&#xE711;" FontSize="10" IsTextScaleFactorEnabled="False"/>
+                                    <FontIcon Glyph="&#xE711;" FontSize="12" IsTextScaleFactorEnabled="False"/>
                                 </Button>
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <StackPanel x:Name="PollPanel" Spacing="6" Margin="0,0,0,8" Visibility="Collapsed">
+                <StackPanel x:Name="PollPanel" Spacing="8" Margin="0,0,0,8" Visibility="Collapsed">
                     <TextBlock x:Uid="SocialComposePollHeader"
                                Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                    <StackPanel x:Name="PollChoices" Spacing="6"/>
+                    <StackPanel x:Name="PollChoices" Spacing="8"/>
                     <Button x:Uid="SocialComposePollAddChoice"
                             x:Name="AddChoiceButton"
                             Style="{StaticResource TextBlockButtonStyle}"
@@ -306,7 +306,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel x:Name="ToolButtons" Orientation="Horizontal" Spacing="2" Margin="-10,0,0,0">
+                <StackPanel x:Name="ToolButtons" Orientation="Horizontal" Spacing="4" Margin="-12,0,0,0">
                     <Button x:Uid="SocialComposeEmojiButton"
                             x:Name="EmojiButton"
                             Style="{StaticResource SocialToolButtonStyle}">
@@ -390,7 +390,7 @@
                     </Button>
                     <FontIcon x:Name="ReplyVisibilityGlyph"
                               FontSize="14"
-                              Margin="10,0,0,0"
+                              Margin="12,0,0,0"
                               VerticalAlignment="Center"
                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                               IsTextScaleFactorEnabled="False"

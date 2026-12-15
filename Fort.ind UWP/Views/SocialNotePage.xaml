@@ -118,7 +118,7 @@
             <i:Interaction.Behaviors>
                 <local:SocialContextMenuBehavior/>
                 <local:SocialNoteShortcutsBehavior/>
-                <local:SocialFeedListBehavior/>
+                <local:SocialFeedListBehavior PagingFooter="{x:Bind ListPagingFooter}"/>
             </i:Interaction.Behaviors>
 
             <ListView.Header>
@@ -205,7 +205,7 @@
                                                    GroupName="SocialThreadTabs"
                                                    Style="{StaticResource SocialTabButtonStyle}"
                                                    Checked="Tab_Checked">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock x:Uid="SocialThreadRepliesTab" Style="{StaticResource BaseTextBlockStyle}"/>
                                     <TextBlock x:Name="RepliesTabCount"
                                                Style="{StaticResource CaptionTextBlockStyle}"
@@ -216,7 +216,7 @@
                                                    GroupName="SocialThreadTabs"
                                                    Style="{StaticResource SocialTabButtonStyle}"
                                                    Checked="Tab_Checked">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock x:Uid="SocialThreadRenotesTab" Style="{StaticResource BaseTextBlockStyle}"/>
                                     <TextBlock x:Name="RenotesTabCount"
                                                Style="{StaticResource CaptionTextBlockStyle}"
@@ -227,7 +227,7 @@
                                                    GroupName="SocialThreadTabs"
                                                    Style="{StaticResource SocialTabButtonStyle}"
                                                    Checked="Tab_Checked">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock x:Uid="SocialThreadReactionsTab" Style="{StaticResource BaseTextBlockStyle}"/>
                                     <TextBlock x:Name="ReactionsTabCount"
                                                Style="{StaticResource CaptionTextBlockStyle}"
@@ -262,7 +262,7 @@
                                   Visibility="Collapsed">
                         <StackPanel x:Name="ReactionFilters"
                                     Orientation="Horizontal"
-                                    Spacing="6"
+                                    Spacing="8"
                                     Padding="12,8,12,8"
                                     XYFocusKeyboardNavigation="Enabled"/>
                     </ScrollViewer>
@@ -270,34 +270,37 @@
             </ListView.Header>
 
             <ListView.Footer>
-                <Grid x:Name="FooterHost" MinHeight="160" Padding="12,24,12,24">
-                    <local:SocialLoadingIndicator x:Uid="SocialThreadTabLoading"
-                                  x:Name="TabLoadingRing"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Top"/>
+                <StackPanel>
+                    <local:SocialPagingFooter x:Name="ListPagingFooter"/>
+                    <Grid x:Name="FooterHost" MinHeight="160" Padding="12,24,12,24">
+                        <local:SocialLoadingIndicator x:Uid="SocialThreadTabLoading"
+                                      x:Name="TabLoadingRing"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Top"/>
 
-                    <StackPanel x:Name="TabStatePanel"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Top"
-                                MaxWidth="360"
-                                Spacing="12"
-                                Visibility="Collapsed">
-                        <FontIcon x:Name="TabStateGlyph"
-                                  FontSize="32"
-                                  HorizontalAlignment="Center"
-                                  Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
-                                  AutomationProperties.AccessibilityView="Raw"/>
-                        <TextBlock x:Name="TabStateText"
-                                   Style="{StaticResource BodyTextBlockStyle}"
-                                   Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   AutomationProperties.LiveSetting="Polite"/>
-                        <Button x:Name="TabStateButton"
-                                HorizontalAlignment="Center"
-                                Click="TabStateButton_Click"/>
-                    </StackPanel>
-                </Grid>
+                        <StackPanel x:Name="TabStatePanel"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    MaxWidth="360"
+                                    Spacing="12"
+                                    Visibility="Collapsed">
+                            <FontIcon x:Name="TabStateGlyph"
+                                      FontSize="32"
+                                      HorizontalAlignment="Center"
+                                      Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                      AutomationProperties.AccessibilityView="Raw"/>
+                            <TextBlock x:Name="TabStateText"
+                                       Style="{StaticResource BodyTextBlockStyle}"
+                                       Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                            <Button x:Name="TabStateButton"
+                                    HorizontalAlignment="Center"
+                                    Click="TabStateButton_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
             </ListView.Footer>
         </ListView>
     </Grid>

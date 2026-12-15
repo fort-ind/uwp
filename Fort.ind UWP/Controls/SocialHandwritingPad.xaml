@@ -32,7 +32,7 @@
             <InkCanvas x:Name="Ink"/>
         </Grid>
 
-        <Grid Grid.Row="1" ColumnSpacing="2">
+        <Grid Grid.Row="1" ColumnSpacing="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>

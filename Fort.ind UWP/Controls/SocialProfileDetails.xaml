@@ -33,7 +33,7 @@
     </UserControl.Resources>
 
     <StackPanel Spacing="12">
-        <local:TagWrapPanel x:Name="TagsPanel" HorizontalSpacing="6" VerticalSpacing="6" Visibility="Collapsed">
+        <local:TagWrapPanel x:Name="TagsPanel" HorizontalSpacing="8" VerticalSpacing="8" Visibility="Collapsed">
             <Border x:Name="FollowsYouTag" Style="{StaticResource ProfileTagStyle}">
                 <TextBlock x:Uid="SocialProfileFollowsYou" Style="{StaticResource CaptionTextBlockStyle}"/>
             </Border>
@@ -48,7 +48,7 @@
         <Border x:Name="MemoPanel"
                 BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
                 BorderThickness="1"
-                Padding="10,6,10,8"
+                Padding="12,8,12,8"
                 Visibility="Collapsed">
             <StackPanel>
                 <TextBlock x:Uid="SocialProfileMemoHeading"
@@ -66,7 +66,7 @@
                        IsTextSelectionEnabled="False"
                        Visibility="Collapsed"/>
 
-        <Grid x:Name="FieldsGrid" ColumnSpacing="12" RowSpacing="6" Visibility="Collapsed">
+        <Grid x:Name="FieldsGrid" ColumnSpacing="12" RowSpacing="8" Visibility="Collapsed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" MaxWidth="180"/>
                 <ColumnDefinition Width="*"/>

@@ -65,6 +65,7 @@
                               Style="{StaticResource ToggleButtonRevealStyle}"
                               IsChecked="{x:Bind IsFavorite, Mode=OneWay}"
                               AutomationProperties.Name="{x:Bind FavoriteLabel}"
+                              ToolTipService.ToolTip="{x:Bind FavoriteLabel}"
                               Width="40" Height="40"
                               MinWidth="40" MinHeight="40"
                               Padding="0"

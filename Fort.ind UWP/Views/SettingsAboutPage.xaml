@@ -166,7 +166,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <ProgressRing x:Uid="UpdateCheckingRing" x:Name="UpdateProgressRing"
-                                                  Width="20" Height="20" Margin="0,0,10,0"
+                                                  Width="20" Height="20" Margin="0,0,12,0"
                                                   VerticalAlignment="Center"
                                                   Visibility="Collapsed"/>
                                     <TextBlock x:Name="UpdateStatusText" Grid.Column="1"
@@ -270,7 +270,7 @@
                         </StackPanel>
                     </Border>
 
-                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                         <FontIcon Glyph="&#xE734;" FontSize="10" VerticalAlignment="Center"
                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                   AutomationProperties.AccessibilityView="Raw"/>
@@ -284,10 +284,10 @@
                     </StackPanel>
 
                     <StackPanel x:Name="DiagnosticsSection" x:Load="False" HorizontalAlignment="Center" MaxWidth="480"
-                                Margin="0,40,0,0" Spacing="10">
+                                Margin="0,40,0,0" Spacing="12">
                         <TextBlock x:Uid="DiagnosticsTitle" Style="{StaticResource SubtitleTextBlockStyle}"
                                    AutomationProperties.HeadingLevel="Level2"
-                                   TextAlignment="Center" Margin="0,0,0,6"/>
+                                   TextAlignment="Center" Margin="0,0,0,8"/>
                         <TextBlock x:Uid="DiagnosticsDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}"
                                    TextWrapping="Wrap" TextAlignment="Center"

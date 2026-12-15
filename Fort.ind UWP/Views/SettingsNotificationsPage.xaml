@@ -50,7 +50,7 @@
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <ToggleSwitch x:Uid="SocialBackgroundCheckToggle" x:Name="SocialBackgroundCheckToggle"
-                                      Margin="0,14,0,0"
+                                      Margin="0,12,0,0"
                                       Toggled="SocialBackgroundCheckToggle_Toggled"/>
                         <TextBlock x:Uid="SocialBackgroundCheckDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
@@ -61,10 +61,10 @@
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                    AutomationProperties.LiveSetting="Polite"/>
                         <ToggleSwitch x:Uid="TileBadgeToggle" x:Name="TileBadgeToggle"
-                                      Margin="0,14,0,0"
+                                      Margin="0,12,0,0"
                                       Toggled="TileBadgeToggle_Toggled"/>
                         <TextBlock x:Uid="MainTheSmallCounterThat"
-                                   Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,14"
+                                   Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,12"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <TextBlock x:Uid="SocialNotificationsLockScreenHint"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
@@ -75,7 +75,7 @@
                                          VerticalContentAlignment="Center"
                                          Click="SocialNotificationsLockScreenLink_Click"/>
                         <ToggleSwitch x:Uid="SocialGroupNotificationsToggle" x:Name="SocialGroupNotificationsToggle"
-                                      Margin="0,14,0,0"
+                                      Margin="0,12,0,0"
                                       Toggled="SocialGroupNotificationsToggle_Toggled"/>
                         <TextBlock x:Uid="SocialGroupNotificationsDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
@@ -98,24 +98,24 @@
                             <ToggleSwitch x:Uid="TileNotificationsToggle" x:Name="TileNotificationsToggle"
                                           Toggled="TileNotificationsToggle_Toggled"/>
                             <TextBlock x:Uid="TileNotificationsDescription"
-                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,14"
+                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,12"
                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                             <ToggleSwitch x:Uid="LockScreenSendersToggle" x:Name="LockScreenSendersToggle"
                                           Toggled="LockScreenSendersToggle_Toggled"/>
                             <TextBlock x:Uid="LockScreenSendersDescription"
-                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,14"
+                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,12"
                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         </StackPanel>
                         <StackPanel x:Name="TileFeedPanel" Visibility="Collapsed">
                             <ToggleSwitch x:Uid="TileFeedToggle" x:Name="TileFeedToggle"
                                           Toggled="TileFeedToggle_Toggled"/>
                             <TextBlock x:Uid="TileFeedDescription"
-                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,14"
+                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,12"
                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                             <ToggleSwitch x:Uid="TileFeedAvatarsToggle" x:Name="TileFeedAvatarsToggle"
                                           Toggled="TileFeedAvatarsToggle_Toggled"/>
                             <TextBlock x:Uid="TileFeedAvatarsDescription"
-                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,14"
+                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,12"
                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                             <ComboBox x:Uid="TileFeedIntervalCombo" x:Name="TileFeedIntervalCombo"
                                       MinWidth="200"
@@ -125,7 +125,7 @@
                                 <ComboBoxItem x:Uid="TileFeedInterval60" Tag="60"/>
                                 <ComboBoxItem x:Uid="TileFeedInterval120" Tag="120"/>
                             </ComboBox>
-                            <TextBlock x:Uid="TileFeedIntervalDescription" Margin="0,4,0,14"
+                            <TextBlock x:Uid="TileFeedIntervalDescription" Margin="0,4,0,12"
                                        Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         </StackPanel>

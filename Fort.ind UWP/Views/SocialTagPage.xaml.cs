@@ -461,7 +461,7 @@ namespace Fort.ind_UWP
                 var item = FileTypeBox.SelectedItem as ComboBoxItem;
                 var type = item == null ? null : item.Tag as string;
                 _fileType = string.IsNullOrEmpty(type) ? null : type;
-                _localOnly = LocalOnlyBox.IsChecked.GetValueOrDefault();
+                _localOnly = LocalOnlyBox.IsOn;
                 _notesRequested = false;
                 _peopleRequested = false;
                 Load();

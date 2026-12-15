@@ -253,7 +253,7 @@
             <StackPanel x:Uid="SocialEmojiPickerCategories"
                         x:Name="CategoryStrip"
                         Orientation="Horizontal"
-                        Spacing="2"/>
+                        Spacing="4"/>
         </ScrollViewer>
     </Grid>
 </UserControl>

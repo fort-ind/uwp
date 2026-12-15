@@ -60,7 +60,7 @@
                 </ListView.ItemContainerStyle>
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="local:SocialUserItem">
-                        <Grid Padding="4,6" ColumnSpacing="12">
+                        <Grid Padding="4,8" ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="32"/>
                                 <ColumnDefinition Width="*"/>

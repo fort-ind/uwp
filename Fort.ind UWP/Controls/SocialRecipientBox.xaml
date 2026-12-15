@@ -8,7 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <StackPanel Spacing="6">
+    <StackPanel Spacing="8">
         <TextBlock x:Uid="SocialRecipientHeader"
                    x:Name="HeaderLabel"
                    Style="{StaticResource CaptionTextBlockStyle}"
@@ -16,8 +16,8 @@
 
         <local:TagWrapPanel x:Uid="SocialRecipientList"
                             x:Name="Chips"
-                            HorizontalSpacing="6"
-                            VerticalSpacing="6"/>
+                            HorizontalSpacing="8"
+                            VerticalSpacing="8"/>
 
         <AutoSuggestBox x:Uid="SocialRecipientSearch"
                         x:Name="SearchBox"

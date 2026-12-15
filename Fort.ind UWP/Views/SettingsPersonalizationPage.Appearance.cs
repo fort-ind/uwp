@@ -237,6 +237,18 @@ namespace Fort.ind_UWP
             }
         }
 
+        private async void WindowsColorSettingsLink_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:colors"));
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SettingsPersonalizationPage: could not open Windows color settings", ex);
+            }
+        }
+
         private void TintColorButton_Click(object sender, RoutedEventArgs e)
         {
             var btn = sender as Button;

@@ -11,7 +11,7 @@
     <StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8">
             <FontIcon Glyph="&#xE77B;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-            <TextBlock x:Uid="SocialProfileEditorHeading" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+            <TextBlock x:Uid="SocialProfileEditorHeading" Style="{StaticResource BaseTextBlockStyle}"
                        AutomationProperties.HeadingLevel="Level3"/>
         </StackPanel>
 
@@ -70,7 +70,7 @@
                         <local:PenHandwritingBehavior/>
                     </i:Interaction.Behaviors>
                 </TextBox>
-                <local:SocialCharacterRing x:Name="NameRing" Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                <local:SocialCharacterRing x:Name="NameRing" Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
             </Grid>
 
             <Grid Margin="0,24,0,0" ColumnSpacing="8">
@@ -90,7 +90,7 @@
                         <local:PenHandwritingBehavior/>
                     </i:Interaction.Behaviors>
                 </TextBox>
-                <local:SocialCharacterRing x:Name="BioRing" Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                <local:SocialCharacterRing x:Name="BioRing" Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
             </Grid>
 
             <Grid Margin="0,24,0,0" ColumnSpacing="8">
@@ -106,7 +106,7 @@
                         <local:PenHandwritingBehavior/>
                     </i:Interaction.Behaviors>
                 </TextBox>
-                <local:SocialCharacterRing x:Name="LocationRing" Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                <local:SocialCharacterRing x:Name="LocationRing" Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
             </Grid>
 
             <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
@@ -234,7 +234,7 @@
         <StackPanel x:Name="AccountTypePanel" Margin="0,32,0,0">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <FontIcon Glyph="&#xE99A;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-                <TextBlock x:Uid="SocialProfileAccountTypeHeading" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                <TextBlock x:Uid="SocialProfileAccountTypeHeading" Style="{StaticResource BaseTextBlockStyle}"
                            AutomationProperties.HeadingLevel="Level3"/>
             </StackPanel>
 
@@ -243,12 +243,12 @@
                        Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
 
-            <ToggleSwitch x:Uid="SocialProfileCatToggle" x:Name="CatToggle" Margin="0,14,0,0" Toggled="FlagToggle_Toggled"/>
+            <ToggleSwitch x:Uid="SocialProfileCatToggle" x:Name="CatToggle" Margin="0,12,0,0" Toggled="FlagToggle_Toggled"/>
             <TextBlock x:Uid="SocialProfileCatDescription"
                        Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
 
-            <StackPanel x:Name="SpeakAsCatPanel" Margin="0,14,0,0" Visibility="Collapsed">
+            <StackPanel x:Name="SpeakAsCatPanel" Margin="0,12,0,0" Visibility="Collapsed">
                 <ToggleSwitch x:Uid="SocialProfileSpeakAsCatToggle" x:Name="SpeakAsCatToggle" Toggled="FlagToggle_Toggled"/>
                 <TextBlock x:Uid="SocialProfileSpeakAsCatDescription"
                            Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"

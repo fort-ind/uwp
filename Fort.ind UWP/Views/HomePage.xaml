@@ -22,7 +22,7 @@
                         Style="{StaticResource ButtonRevealStyle}"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Left"
-                        Padding="12,10"
+                        Padding="12,12"
                         contract7Present:CornerRadius="0"
                         Click="HomeFavoriteItem_Click">
                     <StackPanel Orientation="Horizontal" Spacing="12">
@@ -45,6 +45,7 @@
                               Style="{StaticResource ToggleButtonRevealStyle}"
                               IsChecked="{x:Bind IsFavorite, Mode=OneWay}"
                               AutomationProperties.Name="{x:Bind FavoriteLabel}"
+                              ToolTipService.ToolTip="{x:Bind FavoriteLabel}"
                               Width="40" Height="40"
                               MinWidth="40" MinHeight="40"
                               Padding="0"
@@ -115,7 +116,7 @@
                           Padding="20"
                           MinHeight="180">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="6"
+                            <StackPanel Orientation="Horizontal" Spacing="8"
                                         Opacity="0.6" Margin="0,0,0,8">
                                 <FontIcon Glyph="&#xE789;" FontSize="12" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
                                 <TextBlock x:Uid="MainWelcome"
@@ -146,7 +147,7 @@
                           Padding="20"
                           MinHeight="180">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="6"
+                            <StackPanel Orientation="Horizontal" Spacing="8"
                                         Opacity="0.6" Margin="0,0,0,8">
                                 <FontIcon Glyph="&#xE7FC;" FontSize="12" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
                                 <TextBlock x:Uid="MainSoon3"

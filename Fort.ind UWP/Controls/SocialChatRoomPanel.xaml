@@ -10,7 +10,7 @@
 
     <UserControl.Resources>
         <DataTemplate x:Key="SocialChatMemberTemplate" x:DataType="local:SocialChatMemberItem">
-            <Grid Padding="0,6,0,6" ColumnSpacing="12" AutomationProperties.Name="{x:Bind AutomationName}">
+            <Grid Padding="0,8,0,8" ColumnSpacing="12" AutomationProperties.Name="{x:Bind AutomationName}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="32"/>
                     <ColumnDefinition Width="*"/>

@@ -28,7 +28,7 @@
             </Button>
 
             <Grid Grid.Column="1"
-                  Margin="4,6,4,6"
+                  Margin="4,8,4,8"
                   VerticalAlignment="Center">
                 <StackPanel x:Name="NormalPanel">
                     <TextBlock x:Name="TitleText"

@@ -12,6 +12,10 @@ namespace Fort.ind_UWP
             DependencyProperty.Register(nameof(BackToNewest), typeof(UIElement), typeof(SocialFeedListBehavior),
                                         new PropertyMetadata(null, OnBackToNewestChanged));
 
+        public static readonly DependencyProperty PagingFooterProperty =
+            DependencyProperty.Register(nameof(PagingFooter), typeof(SocialPagingFooter), typeof(SocialFeedListBehavior),
+                                        new PropertyMetadata(null, OnPagingFooterChanged));
+
         private long _itemsSourceToken = -1;
 
         private INotifyPropertyChanged _watched;
@@ -20,6 +24,12 @@ namespace Fort.ind_UWP
         {
             get { return (UIElement)GetValue(BackToNewestProperty); }
             set { SetValue(BackToNewestProperty, value); }
+        }
+
+        public SocialPagingFooter PagingFooter
+        {
+            get { return (SocialPagingFooter)GetValue(PagingFooterProperty); }
+            set { SetValue(PagingFooterProperty, value); }
         }
 
         protected override void OnAttached()
@@ -68,6 +78,20 @@ namespace Fort.ind_UWP
             if (behavior != null) behavior.UpdateBackToNewest();
         }
 
+        private static void OnPagingFooterChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        {
+            var behavior = sender as SocialFeedListBehavior;
+            if (behavior == null) return;
+
+            var previous = e.OldValue as SocialPagingFooter;
+            if (previous != null) previous.RetryRequested -= behavior.OnRetryRequested;
+
+            var footer = e.NewValue as SocialPagingFooter;
+            if (footer != null) footer.RetryRequested += behavior.OnRetryRequested;
+
+            behavior.UpdatePagingFooter();
+        }
+
         private void OnItemsSourceChanged(DependencyObject sender, DependencyProperty property)
         {
             try
@@ -86,6 +110,7 @@ namespace Fort.ind_UWP
             {
                 ApplyCacheLength();
                 UpdateBackToNewest();
+                UpdatePagingFooter();
             }
             catch (Exception ex)
             {
@@ -97,24 +122,56 @@ namespace Fort.ind_UWP
         {
             if (_watched != null) _watched.PropertyChanged -= OnFeedPropertyChanged;
 
-            _watched = source as ISocialFeedHead;
+            _watched = source is ISocialFeedHead || source is ISocialFeedPaging ? (INotifyPropertyChanged)source : null;
             if (_watched != null) _watched.PropertyChanged += OnFeedPropertyChanged;
 
             UpdateBackToNewest();
+            UpdatePagingFooter();
         }
 
         private void OnFeedPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (!string.Equals(e.PropertyName, nameof(ISocialFeedHead.HasDroppedHead), StringComparison.Ordinal)) return;
+            var name = e.PropertyName;
+            var head = string.Equals(name, nameof(ISocialFeedHead.HasDroppedHead), StringComparison.Ordinal);
+            var paging = string.Equals(name, nameof(ISocialFeedPaging.IsLoadingMore), StringComparison.Ordinal)
+                         || string.Equals(name, nameof(ISocialFeedPaging.PagingFailed), StringComparison.Ordinal);
+            if (!head && !paging) return;
 
             try
             {
-                UpdateBackToNewest();
+                if (head) UpdateBackToNewest();
+                else UpdatePagingFooter();
             }
             catch (Exception ex)
             {
-                AppLog.Error("SocialFeedListBehavior: Failed to show Back to newest", ex);
+                AppLog.Error("SocialFeedListBehavior: Failed to follow the feed's state", ex);
             }
+        }
+
+        private async void OnRetryRequested(object sender, EventArgs e)
+        {
+            try
+            {
+                var paging = _watched as ISocialFeedPaging;
+                var list = AssociatedObject;
+                if (paging == null || list == null) return;
+
+                paging.RetryPaging();
+                await list.LoadMoreItemsAsync();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialFeedListBehavior: Failed to retry loading more", ex);
+            }
+        }
+
+        private void UpdatePagingFooter()
+        {
+            var footer = PagingFooter;
+            if (footer == null) return;
+
+            var paging = _watched as ISocialFeedPaging;
+            footer.Show(paging != null && paging.IsLoadingMore, paging != null && paging.PagingFailed);
         }
 
         private void UpdateBackToNewest()

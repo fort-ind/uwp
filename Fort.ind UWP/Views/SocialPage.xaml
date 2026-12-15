@@ -26,7 +26,7 @@
                            Visibility="{x:Bind UnreadVisibility, Mode=OneWay}"
                            AutomationProperties.AccessibilityView="Raw"/>
 
-                <Grid Margin="12,10,12,10" ColumnSpacing="12">
+                <Grid Margin="12,8,12,8" ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -58,7 +58,7 @@
                                   IsTextScaleFactorEnabled="False"/>
                     </Grid>
 
-                    <StackPanel Grid.Column="1" Spacing="2">
+                    <StackPanel Grid.Column="1">
                         <TextBlock Text="{x:Bind Title}"
                                    Style="{StaticResource BaseTextBlockStyle}"
                                    Foreground="{ThemeResource SystemControlPageTextBaseHighBrush}"
@@ -69,12 +69,13 @@
                         <local:SocialAvatarStack People="{x:Bind GroupPeople}"
                                                  Visibility="{x:Bind GroupVisibility}"
                                                  HorizontalAlignment="Left"
-                                                 Margin="0,4,0,2"/>
+                                                 Margin="0,8,0,0"/>
                         <local:SocialReactionStrip Reactions="{x:Bind GroupReactions}"
                                                    Visibility="{x:Bind GroupReactionsVisibility}"
-                                                   Margin="0,2,0,2"/>
+                                                   Margin="0,4,0,0"/>
                         <TextBlock Text="{x:Bind Body}"
                                    Visibility="{x:Bind BodyVisibility}"
+                                   Margin="0,4,0,0"
                                    Style="{StaticResource BodyTextBlockStyle}"
                                    Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
                                    TextWrapping="Wrap"
@@ -83,7 +84,7 @@
                                    AutomationProperties.AccessibilityView="Raw"/>
                         <StackPanel Orientation="Horizontal"
                                     Spacing="8"
-                                    Margin="0,6,0,0"
+                                    Margin="0,8,0,0"
                                     Visibility="{x:Bind RequestActionsVisibility, Mode=OneWay}">
                             <Button x:Uid="SocialFollowRequestAcceptButton"
                                     Style="{StaticResource AccentButtonStyle}"
@@ -146,7 +147,7 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Top"/>
             <Setter Property="Margin" Value="0,8,0,0"/>
-            <Setter Property="Padding" Value="12,6,12,6"/>
+            <Setter Property="Padding" Value="12,8,12,8"/>
         </Style>
 
         <Style x:Key="SocialNewPostsPillTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
@@ -192,19 +193,32 @@
                         <Setter Target="AnnouncementsPanel.Margin" Value="0,0,0,0"/>
                         <Setter Target="SocialPivot.HeaderTemplate" Value="{StaticResource SocialPivotNarrowHeaderTemplate}"/>
                         <Setter Target="RightHeaderPanel.Spacing" Value="4"/>
+                        <Setter Target="RightHeaderPanel.Margin" Value="0"/>
                         <Setter Target="NewNoteButton.Width" Value="40"/>
                         <Setter Target="NewNoteButton.Height" Value="40"/>
                         <Setter Target="NewNoteContent.Spacing" Value="0"/>
                         <Setter Target="NewNoteLabel.Visibility" Value="Collapsed"/>
                     </VisualState.Setters>
                 </VisualState>
-                <VisualState x:Name="WideState">
+                <VisualState x:Name="MediumState">
                     <VisualState.StateTriggers>
                         <AdaptiveTrigger MinWindowWidth="641"/>
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="SocialPivot.Margin" Value="12,12,12,0"/>
                         <Setter Target="AnnouncementsPanel.Margin" Value="12,12,12,0"/>
+                        <Setter Target="SocialPivot.HeaderTemplate" Value="{StaticResource SocialPivotNarrowHeaderTemplate}"/>
+                        <Setter Target="RightHeaderPanel.Margin" Value="12,0,0,0"/>
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="WideState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="1288"/>
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="SocialPivot.Margin" Value="12,12,12,0"/>
+                        <Setter Target="AnnouncementsPanel.Margin" Value="12,12,12,0"/>
+                        <Setter Target="RightHeaderPanel.Margin" Value="12,0,0,0"/>
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -221,6 +235,7 @@
 
         <Pivot x:Uid="SocialPivot" x:Name="SocialPivot"
                Grid.Row="2"
+               IsHeaderItemsCarouselEnabled="False"
                Visibility="Collapsed"
                HeaderTemplate="{StaticResource SocialPivotHeaderTemplate}"
                SelectionChanged="SocialPivot_SelectionChanged">
@@ -334,7 +349,7 @@
             </Pivot.RightHeader>
 
             <PivotItem x:Uid="SocialForYouPivotItem" x:Name="ForYouPivotItem">
-                <Grid>
+                <Grid MaxWidth="720">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -365,7 +380,7 @@
                             <i:Interaction.Behaviors>
                                 <local:SocialContextMenuBehavior/>
                                 <local:SocialNoteShortcutsBehavior/>
-                                <local:SocialFeedListBehavior BackToNewest="{x:Bind ForYouBackToNewestButton}"/>
+                                <local:SocialFeedListBehavior BackToNewest="{x:Bind ForYouBackToNewestButton}" PagingFooter="{x:Bind ForYouPagingFooter}"/>
                             </i:Interaction.Behaviors>
 
                             <ListView.Header>
@@ -380,6 +395,9 @@
                                     </StackPanel>
                                 </Button>
                             </ListView.Header>
+                            <ListView.Footer>
+                                <local:SocialPagingFooter x:Name="ForYouPagingFooter"/>
+                            </ListView.Footer>
                         </ListView>
                     </muxc:RefreshContainer>
 
@@ -410,7 +428,7 @@
             </PivotItem>
 
             <PivotItem x:Uid="SocialFollowingPivotItem" x:Name="FollowingPivotItem">
-                <Grid>
+                <Grid MaxWidth="720">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -441,7 +459,7 @@
                             <i:Interaction.Behaviors>
                                 <local:SocialContextMenuBehavior/>
                                 <local:SocialNoteShortcutsBehavior/>
-                                <local:SocialFeedListBehavior BackToNewest="{x:Bind FollowingBackToNewestButton}"/>
+                                <local:SocialFeedListBehavior BackToNewest="{x:Bind FollowingBackToNewestButton}" PagingFooter="{x:Bind FollowingPagingFooter}"/>
                             </i:Interaction.Behaviors>
 
                             <ListView.Header>
@@ -456,6 +474,9 @@
                                     </StackPanel>
                                 </Button>
                             </ListView.Header>
+                            <ListView.Footer>
+                                <local:SocialPagingFooter x:Name="FollowingPagingFooter"/>
+                            </ListView.Footer>
                         </ListView>
                     </muxc:RefreshContainer>
 
@@ -486,7 +507,7 @@
             </PivotItem>
 
             <PivotItem x:Uid="SocialLocalPivotItem" x:Name="LocalPivotItem">
-                <Grid>
+                <Grid MaxWidth="720">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -517,7 +538,7 @@
                             <i:Interaction.Behaviors>
                                 <local:SocialContextMenuBehavior/>
                                 <local:SocialNoteShortcutsBehavior/>
-                                <local:SocialFeedListBehavior BackToNewest="{x:Bind LocalBackToNewestButton}"/>
+                                <local:SocialFeedListBehavior BackToNewest="{x:Bind LocalBackToNewestButton}" PagingFooter="{x:Bind LocalPagingFooter}"/>
                             </i:Interaction.Behaviors>
 
                             <ListView.Header>
@@ -532,6 +553,9 @@
                                     </StackPanel>
                                 </Button>
                             </ListView.Header>
+                            <ListView.Footer>
+                                <local:SocialPagingFooter x:Name="LocalPagingFooter"/>
+                            </ListView.Footer>
                         </ListView>
                     </muxc:RefreshContainer>
 
@@ -562,7 +586,7 @@
             </PivotItem>
 
             <PivotItem x:Uid="SocialHybridPivotItem" x:Name="HybridPivotItem">
-                <Grid>
+                <Grid MaxWidth="720">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -593,7 +617,7 @@
                             <i:Interaction.Behaviors>
                                 <local:SocialContextMenuBehavior/>
                                 <local:SocialNoteShortcutsBehavior/>
-                                <local:SocialFeedListBehavior BackToNewest="{x:Bind HybridBackToNewestButton}"/>
+                                <local:SocialFeedListBehavior BackToNewest="{x:Bind HybridBackToNewestButton}" PagingFooter="{x:Bind HybridPagingFooter}"/>
                             </i:Interaction.Behaviors>
 
                             <ListView.Header>
@@ -608,6 +632,9 @@
                                     </StackPanel>
                                 </Button>
                             </ListView.Header>
+                            <ListView.Footer>
+                                <local:SocialPagingFooter x:Name="HybridPagingFooter"/>
+                            </ListView.Footer>
                         </ListView>
                     </muxc:RefreshContainer>
 
@@ -638,7 +665,7 @@
             </PivotItem>
 
             <PivotItem x:Uid="SocialGlobalPivotItem" x:Name="GlobalPivotItem">
-                <Grid>
+                <Grid MaxWidth="720">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -683,7 +710,7 @@
                             <i:Interaction.Behaviors>
                                 <local:SocialContextMenuBehavior/>
                                 <local:SocialNoteShortcutsBehavior/>
-                                <local:SocialFeedListBehavior BackToNewest="{x:Bind GlobalBackToNewestButton}"/>
+                                <local:SocialFeedListBehavior BackToNewest="{x:Bind GlobalBackToNewestButton}" PagingFooter="{x:Bind GlobalPagingFooter}"/>
                             </i:Interaction.Behaviors>
 
                             <ListView.Header>
@@ -698,6 +725,9 @@
                                     </StackPanel>
                                 </Button>
                             </ListView.Header>
+                            <ListView.Footer>
+                                <local:SocialPagingFooter x:Name="GlobalPagingFooter"/>
+                            </ListView.Footer>
                         </ListView>
                     </muxc:RefreshContainer>
 
@@ -728,7 +758,7 @@
             </PivotItem>
 
             <PivotItem x:Uid="SocialCollectionsPivotItem" x:Name="CollectionsPivotItem">
-                <Grid>
+                <Grid MaxWidth="720">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -748,7 +778,7 @@
                                                GroupName="SocialCollectionsTabs"
                                                Style="{StaticResource SocialTabButtonStyle}"
                                                Checked="CollectionsTab_Checked">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock x:Uid="SocialCollectionsAntennasTab" Style="{StaticResource BaseTextBlockStyle}"/>
                                 <Ellipse x:Name="AntennasTabDot"
                                          Width="8" Height="8"
@@ -869,7 +899,7 @@
                                 <i:Interaction.Behaviors>
                                     <local:SocialContextMenuBehavior/>
                                     <local:SocialNoteShortcutsBehavior/>
-                                    <local:SocialFeedListBehavior BackToNewest="{x:Bind CollectionsBackToNewestButton}"/>
+                                    <local:SocialFeedListBehavior BackToNewest="{x:Bind CollectionsBackToNewestButton}" PagingFooter="{x:Bind CollectionsPagingFooter}"/>
                                 </i:Interaction.Behaviors>
 
                                 <ListView.Header>
@@ -884,6 +914,9 @@
                                         </StackPanel>
                                     </Button>
                                 </ListView.Header>
+                                <ListView.Footer>
+                                    <local:SocialPagingFooter x:Name="CollectionsPagingFooter"/>
+                                </ListView.Footer>
                             </ListView>
                         </muxc:RefreshContainer>
 
@@ -915,7 +948,7 @@
             </PivotItem>
 
             <PivotItem x:Uid="SocialNotificationsPivotItem" x:Name="NotificationsPivotItem">
-                <Grid>
+                <Grid MaxWidth="720">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -1002,7 +1035,7 @@
                                       ItemClick="FeedList_ItemClick">
                                 <i:Interaction.Behaviors>
                                     <local:SocialContextMenuBehavior/>
-                                    <local:SocialFeedListBehavior BackToNewest="{x:Bind NotificationsBackToNewestButton}"/>
+                                    <local:SocialFeedListBehavior BackToNewest="{x:Bind NotificationsBackToNewestButton}" PagingFooter="{x:Bind NotificationsPagingFooter}"/>
                                 </i:Interaction.Behaviors>
 
                                 <ListView.Header>
@@ -1017,6 +1050,9 @@
                                         </StackPanel>
                                     </Button>
                                 </ListView.Header>
+                                <ListView.Footer>
+                                    <local:SocialPagingFooter x:Name="NotificationsPagingFooter"/>
+                                </ListView.Footer>
                             </ListView>
                         </muxc:RefreshContainer>
 
@@ -1075,7 +1111,7 @@
                                       ItemClick="FeedList_ItemClick">
                                 <i:Interaction.Behaviors>
                                     <local:SocialContextMenuBehavior/>
-                                    <local:SocialFeedListBehavior BackToNewest="{x:Bind MentionsBackToNewestButton}"/>
+                                    <local:SocialFeedListBehavior BackToNewest="{x:Bind MentionsBackToNewestButton}" PagingFooter="{x:Bind MentionsPagingFooter}"/>
                                 </i:Interaction.Behaviors>
 
                                 <ListView.Header>
@@ -1090,6 +1126,9 @@
                                         </StackPanel>
                                     </Button>
                                 </ListView.Header>
+                                <ListView.Footer>
+                                    <local:SocialPagingFooter x:Name="MentionsPagingFooter"/>
+                                </ListView.Footer>
                             </ListView>
                         </muxc:RefreshContainer>
 

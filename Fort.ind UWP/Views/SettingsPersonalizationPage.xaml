@@ -71,25 +71,30 @@
                             <StackPanel Spacing="8">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE793;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-                                    <TextBlock x:Uid="MainAppTheme" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                                    <TextBlock x:Uid="MainAppTheme" Style="{StaticResource BaseTextBlockStyle}"
                                                AutomationProperties.HeadingLevel="Level3"/>
                                 </StackPanel>
                                 <muxc:RadioButtons x:Uid="ThemeRadioGroup" MaxColumns="3">
-                                    <RadioButton x:Uid="ThemeSystemRadio" x:Name="ThemeSystemRadio"
-                                                 GroupName="AppTheme" Tag="Default"
-                                                 Checked="ThemeRadio_Checked"/>
                                     <RadioButton x:Uid="ThemeLightRadio" x:Name="ThemeLightRadio"
                                                  GroupName="AppTheme" Tag="Light"
                                                  Checked="ThemeRadio_Checked"/>
                                     <RadioButton x:Uid="ThemeDarkRadio" x:Name="ThemeDarkRadio"
                                                  GroupName="AppTheme" Tag="Dark"
                                                  Checked="ThemeRadio_Checked"/>
+                                    <RadioButton x:Uid="ThemeSystemRadio" x:Name="ThemeSystemRadio"
+                                                 GroupName="AppTheme" Tag="Default"
+                                                 Checked="ThemeRadio_Checked"/>
                                 </muxc:RadioButtons>
+                                <HyperlinkButton x:Uid="ThemeWindowsColorSettingsLink"
+                                                 Padding="0"
+                                                 MinHeight="40"
+                                                 VerticalContentAlignment="Center"
+                                                 Click="WindowsColorSettingsLink_Click"/>
                             </StackPanel>
                             <StackPanel Spacing="8">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE771;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-                                    <TextBlock x:Uid="MainBackgroundTint" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                                    <TextBlock x:Uid="MainBackgroundTint" Style="{StaticResource BaseTextBlockStyle}"
                                                AutomationProperties.HeadingLevel="Level3"/>
                                 </StackPanel>
                                 <StackPanel x:Name="TintSwatchGroup" Spacing="8"
@@ -254,7 +259,7 @@
                             <StackPanel Spacing="8">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE790;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-                                    <TextBlock x:Uid="MainAccentColor" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                                    <TextBlock x:Uid="MainAccentColor" Style="{StaticResource BaseTextBlockStyle}"
                                                AutomationProperties.HeadingLevel="Level3"/>
                                 </StackPanel>
                                 <StackPanel x:Name="AccentSwatchGroup" Spacing="8"
@@ -494,13 +499,13 @@
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <ToggleSwitch x:Uid="InkTouchPanToggle" x:Name="InkTouchPanToggle"
-                                      Margin="0,14,0,0"
+                                      Margin="0,12,0,0"
                                       Toggled="InkTouchPanToggle_Toggled"/>
                         <TextBlock x:Uid="InkTouchPanDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <ComboBox x:Uid="InkPenTextModeCombo" x:Name="InkPenTextModeCombo"
-                                  Margin="0,14,0,8"
+                                  Margin="0,12,0,8"
                                   MinWidth="200"
                                   SelectionChanged="InkPenTextModeCombo_SelectionChanged">
                             <ComboBoxItem x:Uid="InkPenTextModeWriteOnBox" Tag="WriteOnBox"/>
@@ -511,7 +516,7 @@
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <ToggleSwitch x:Uid="InkHandwritingFontToggle" x:Name="InkHandwritingFontToggle"
-                                      Margin="0,14,0,0"
+                                      Margin="0,12,0,0"
                                       contract7NotPresent:Visibility="Collapsed"
                                       Toggled="InkHandwritingFontToggle_Toggled"/>
                         <TextBlock x:Uid="InkHandwritingFontDescription"

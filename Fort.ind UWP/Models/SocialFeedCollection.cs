@@ -21,16 +21,29 @@ namespace Fort.ind_UWP
         bool HasDroppedHead { get; }
     }
 
+    public interface ISocialFeedPaging : INotifyPropertyChanged
+    {
+        bool IsLoadingMore { get; }
+
+        bool PagingFailed { get; }
+
+        void RetryPaging();
+    }
+
     public enum SocialFeedPaging
     {
         FullPage,
         NonEmpty
     }
 
-    public sealed class SocialFeedCollection<T> : ObservableCollection<T>, ISupportIncrementalLoading, ISocialFeedHead
+    public sealed class SocialFeedCollection<T> : ObservableCollection<T>, ISupportIncrementalLoading, ISocialFeedHead, ISocialFeedPaging
         where T : class, ISocialFeedEntry
     {
         private static readonly PropertyChangedEventArgs s_hasDroppedHeadChanged = new PropertyChangedEventArgs(nameof(HasDroppedHead));
+
+        private static readonly PropertyChangedEventArgs s_isLoadingMoreChanged = new PropertyChangedEventArgs(nameof(IsLoadingMore));
+
+        private static readonly PropertyChangedEventArgs s_pagingFailedChanged = new PropertyChangedEventArgs(nameof(PagingFailed));
 
         private readonly Func<string, CancellationToken, Task<IReadOnlyList<T>>> _loadPageAfter;
 
@@ -39,6 +52,10 @@ namespace Fort.ind_UWP
         private readonly bool _capped;
 
         private bool _hasDroppedHead;
+
+        private bool _isLoadingMore;
+
+        private bool _pagingFailed;
 
         private bool _loading;
 
@@ -75,6 +92,39 @@ namespace Fort.ind_UWP
             }
         }
 
+        public bool IsLoadingMore
+        {
+            get { return _isLoadingMore; }
+            private set
+            {
+                if (_isLoadingMore == value) return;
+
+                _isLoadingMore = value;
+                OnPropertyChanged(s_isLoadingMoreChanged);
+            }
+        }
+
+        public bool PagingFailed
+        {
+            get { return _pagingFailed; }
+            private set
+            {
+                if (_pagingFailed == value) return;
+
+                _pagingFailed = value;
+                OnPropertyChanged(s_pagingFailedChanged);
+            }
+        }
+
+        public void RetryPaging()
+        {
+            if (!PagingFailed) return;
+
+            _failures = 0;
+            PagingFailed = false;
+            HasMoreItems = Count > 0;
+        }
+
         public void ReplaceAll(IReadOnlyList<T> items, bool hasMore)
         {
             ReplaceItems(items, hasMore);
@@ -86,6 +136,8 @@ namespace Fort.ind_UWP
             _generation++;
             _loading = false;
             _failures = 0;
+            IsLoadingMore = false;
+            PagingFailed = false;
 
             ClearItems();
             foreach (var item in items)
@@ -112,11 +164,13 @@ namespace Fort.ind_UWP
 
             _generation++;
             _loading = false;
+            IsLoadingMore = false;
             for (var i = 0; i < excess; i++)
             {
                 RemoveAt(Count - 1);
             }
 
+            PagingFailed = false;
             HasMoreItems = true;
             _firstPageCount = Math.Min(_firstPageCount, Count);
         }
@@ -178,6 +232,7 @@ namespace Fort.ind_UWP
 
             var generation = _generation;
             _loading = true;
+            IsLoadingMore = true;
             try
             {
                 var page = await TryLoadPageAsync(cancellationToken);
@@ -213,12 +268,20 @@ namespace Fort.ind_UWP
             catch (Exception ex)
             {
                 AppLog.Error("SocialFeedCollection: could not add a page", ex);
-                if (generation == _generation) HasMoreItems = false;
+                if (generation == _generation)
+                {
+                    HasMoreItems = false;
+                    PagingFailed = true;
+                }
                 return new LoadMoreItemsResult { Count = 0 };
             }
             finally
             {
-                if (generation == _generation) _loading = false;
+                if (generation == _generation)
+                {
+                    _loading = false;
+                    IsLoadingMore = false;
+                }
             }
         }
 
@@ -242,6 +305,7 @@ namespace Fort.ind_UWP
             {
                 AppLog.Warning($"SocialFeedCollection: stopped paging after {AppConstants.SocialFeedRetryLimit} retries");
                 HasMoreItems = false;
+                PagingFailed = true;
                 return;
             }
 

@@ -66,29 +66,29 @@
                                    AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,0">
                             <FontIcon Glyph="&#xE716;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-                            <TextBlock x:Uid="SocialPrivacyFollowersHeading" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                            <TextBlock x:Uid="SocialPrivacyFollowersHeading" Style="{StaticResource BaseTextBlockStyle}"
                                        AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ToggleSwitch x:Uid="PrivacyLockedToggle" x:Name="PrivacyLockedToggle" Margin="0,8,0,0" Toggled="PrivacyToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyLockedToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PrivacyAutoAcceptToggle" x:Name="PrivacyAutoAcceptToggle" Margin="0,14,0,0" Toggled="PrivacyToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PrivacyAutoAcceptToggle" x:Name="PrivacyAutoAcceptToggle" Margin="0,12,0,0" Toggled="PrivacyToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyAutoAcceptToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PrivacyCarefulBotToggle" x:Name="PrivacyCarefulBotToggle" Margin="0,14,0,0" Toggled="AccountToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PrivacyCarefulBotToggle" x:Name="PrivacyCarefulBotToggle" Margin="0,12,0,0" Toggled="AccountToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyCarefulBotToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <TextBox x:Uid="PrivacyFollowedMessageBox" x:Name="PrivacyFollowedMessageBox" Margin="0,14,0,0"
+                        <TextBox x:Uid="PrivacyFollowedMessageBox" x:Name="PrivacyFollowedMessageBox" Margin="0,12,0,0"
                                  MaxLength="256" LostFocus="AccountText_LostFocus" KeyDown="AccountText_KeyDown"/>
                         <TextBlock x:Uid="PrivacyFollowedMessageBoxDescription" Margin="0,4,0,0"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,32,0,0">
                             <FontIcon Glyph="&#xE890;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-                            <TextBlock x:Uid="SocialPrivacyVisibilityHeading" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                            <TextBlock x:Uid="SocialPrivacyVisibilityHeading" Style="{StaticResource BaseTextBlockStyle}"
                                        AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ComboBox x:Uid="PrivacyFollowingVisibilityCombo" x:Name="PrivacyFollowingVisibilityCombo" Margin="0,8,0,0" MinWidth="200"
@@ -97,52 +97,52 @@
                             <ComboBoxItem x:Uid="SocialPrivacyVisibilityFollowers" Tag="followers"/>
                             <ComboBoxItem x:Uid="SocialPrivacyVisibilityPrivate" Tag="private"/>
                         </ComboBox>
-                        <ComboBox x:Uid="PrivacyFollowersVisibilityCombo" x:Name="PrivacyFollowersVisibilityCombo" Margin="0,14,0,0" MinWidth="200"
+                        <ComboBox x:Uid="PrivacyFollowersVisibilityCombo" x:Name="PrivacyFollowersVisibilityCombo" Margin="0,12,0,0" MinWidth="200"
                                   SelectionChanged="PrivacyCombo_SelectionChanged">
                             <ComboBoxItem x:Uid="SocialPrivacyVisibilityPublic" Tag="public"/>
                             <ComboBoxItem x:Uid="SocialPrivacyVisibilityFollowers" Tag="followers"/>
                             <ComboBoxItem x:Uid="SocialPrivacyVisibilityPrivate" Tag="private"/>
                         </ComboBox>
-                        <ToggleSwitch x:Uid="PrivacyPublicReactionsToggle" x:Name="PrivacyPublicReactionsToggle" Margin="0,14,0,0" Toggled="PrivacyToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PrivacyPublicReactionsToggle" x:Name="PrivacyPublicReactionsToggle" Margin="0,12,0,0" Toggled="PrivacyToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyPublicReactionsToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PrivacyHideOnlineToggle" x:Name="PrivacyHideOnlineToggle" Margin="0,14,0,0" Toggled="PrivacyToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PrivacyHideOnlineToggle" x:Name="PrivacyHideOnlineToggle" Margin="0,12,0,0" Toggled="PrivacyToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyHideOnlineToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,32,0,0">
                             <FontIcon Glyph="&#xE721;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-                            <TextBlock x:Uid="SocialPrivacyDiscoveryHeading" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                            <TextBlock x:Uid="SocialPrivacyDiscoveryHeading" Style="{StaticResource BaseTextBlockStyle}"
                                        AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ToggleSwitch x:Uid="PrivacyExplorableToggle" x:Name="PrivacyExplorableToggle" Margin="0,8,0,0" Toggled="PrivacyToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyExplorableToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PrivacyNoCrawleToggle" x:Name="PrivacyNoCrawleToggle" Margin="0,14,0,0" Toggled="PrivacyToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PrivacyNoCrawleToggle" x:Name="PrivacyNoCrawleToggle" Margin="0,12,0,0" Toggled="PrivacyToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyNoCrawleToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PrivacyPreventAiToggle" x:Name="PrivacyPreventAiToggle" Margin="0,14,0,0" Toggled="PrivacyToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PrivacyPreventAiToggle" x:Name="PrivacyPreventAiToggle" Margin="0,12,0,0" Toggled="PrivacyToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyPreventAiToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PrivacyNoIndexToggle" x:Name="PrivacyNoIndexToggle" Margin="0,14,0,0" Toggled="AccountToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PrivacyNoIndexToggle" x:Name="PrivacyNoIndexToggle" Margin="0,12,0,0" Toggled="AccountToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyNoIndexToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PrivacyRssToggle" x:Name="PrivacyRssToggle" Margin="0,14,0,0" Toggled="AccountToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PrivacyRssToggle" x:Name="PrivacyRssToggle" Margin="0,12,0,0" Toggled="AccountToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyRssToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PrivacyRequireSigninToggle" x:Name="PrivacyRequireSigninToggle" Margin="0,14,0,0" Toggled="AccountToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PrivacyRequireSigninToggle" x:Name="PrivacyRequireSigninToggle" Margin="0,12,0,0" Toggled="AccountToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyRequireSigninToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,32,0,0">
                             <FontIcon Glyph="&#xE81C;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-                            <TextBlock x:Uid="SocialPrivacyOlderNotesHeading" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                            <TextBlock x:Uid="SocialPrivacyOlderNotesHeading" Style="{StaticResource BaseTextBlockStyle}"
                                        AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ComboBox x:Uid="PrivacyNotesFollowersOnlyCombo" x:Name="PrivacyNotesFollowersOnlyCombo" Margin="0,8,0,0" MinWidth="200"
@@ -150,14 +150,14 @@
                         <TextBlock x:Uid="PrivacyNotesFollowersOnlyComboDescription" Margin="0,4,0,0"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ComboBox x:Uid="PrivacyNotesHiddenCombo" x:Name="PrivacyNotesHiddenCombo" Margin="0,14,0,0" MinWidth="200"
+                        <ComboBox x:Uid="PrivacyNotesHiddenCombo" x:Name="PrivacyNotesHiddenCombo" Margin="0,12,0,0" MinWidth="200"
                                   SelectionChanged="OlderNotesCombo_SelectionChanged"/>
                         <TextBlock x:Uid="PrivacyNotesHiddenComboDescription" Margin="0,4,0,0"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,32,0,0">
                             <FontIcon Glyph="&#xE8BD;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
-                            <TextBlock x:Uid="SocialPrivacyChatHeading" Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                            <TextBlock x:Uid="SocialPrivacyChatHeading" Style="{StaticResource BaseTextBlockStyle}"
                                        AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ComboBox x:Uid="PrivacyChatScopeCombo" x:Name="PrivacyChatScopeCombo" Margin="0,8,0,0" MinWidth="200"
@@ -181,19 +181,19 @@
                         <TextBlock x:Uid="PostingDefaultCwBoxDescription" Margin="0,4,0,0"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PostingDefaultSensitiveToggle" x:Name="PostingDefaultSensitiveToggle" Margin="0,14,0,0" Toggled="AccountToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PostingDefaultSensitiveToggle" x:Name="PostingDefaultSensitiveToggle" Margin="0,12,0,0" Toggled="AccountToggle_Toggled"/>
                         <TextBlock x:Uid="PostingDefaultSensitiveToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PostingAlwaysNsfwToggle" x:Name="PostingAlwaysNsfwToggle" Margin="0,14,0,0" Toggled="AccountToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PostingAlwaysNsfwToggle" x:Name="PostingAlwaysNsfwToggle" Margin="0,12,0,0" Toggled="AccountToggle_Toggled"/>
                         <TextBlock x:Uid="PostingAlwaysNsfwToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ToggleSwitch x:Uid="PostingAutoSensitiveToggle" x:Name="PostingAutoSensitiveToggle" Margin="0,14,0,0" Toggled="AccountToggle_Toggled"/>
+                        <ToggleSwitch x:Uid="PostingAutoSensitiveToggle" x:Name="PostingAutoSensitiveToggle" Margin="0,12,0,0" Toggled="AccountToggle_Toggled"/>
                         <TextBlock x:Uid="PostingAutoSensitiveToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <ComboBox x:Uid="PostingLanguageCombo" x:Name="PostingLanguageCombo" Margin="0,14,0,0" MinWidth="200"
+                        <ComboBox x:Uid="PostingLanguageCombo" x:Name="PostingLanguageCombo" Margin="0,12,0,0" MinWidth="200"
                                   SelectionChanged="LanguageCombo_SelectionChanged"/>
                         <TextBlock x:Uid="PostingLanguageComboDescription" Margin="0,4,0,0"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"

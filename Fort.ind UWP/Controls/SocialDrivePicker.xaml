@@ -17,7 +17,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Grid Margin="-10,0,0,8" ColumnSpacing="4">
+        <Grid Margin="-12,0,0,8" ColumnSpacing="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -82,7 +82,7 @@
                               Background="{ThemeResource SystemControlBackgroundBaseLowBrush}"
                               AutomationProperties.Name="{x:Bind AutomationName}"
                               ToolTipService.ToolTip="{x:Bind Name}">
-                            <StackPanel VerticalAlignment="Center" Margin="6,0">
+                            <StackPanel VerticalAlignment="Center" Margin="8,0">
                                 <FontIcon Glyph="{x:Bind KindGlyph}" FontSize="24" IsTextScaleFactorEnabled="False"/>
                                 <TextBlock Text="{x:Bind Name}"
                                            Style="{StaticResource CaptionTextBlockStyle}"
@@ -93,39 +93,39 @@
                                            Visibility="{x:Bind local:SocialComposer.Shown(ShowsName)}"/>
                             </StackPanel>
                             <Image Source="{x:Bind Thumbnail}" Stretch="UniformToFill"/>
-                            <Border Background="#99000000"
+                            <Border Background="{ThemeResource SocialMediaScrimBrush}"
                                     Width="28" Height="28"
                                     Visibility="{x:Bind local:SocialComposer.Shown(IsVideo)}">
-                                <FontIcon Glyph="&#xE768;" FontSize="12" Foreground="White" IsTextScaleFactorEnabled="False"/>
+                                <FontIcon Glyph="&#xE768;" FontSize="12" Foreground="{ThemeResource SocialMediaScrimForegroundBrush}" IsTextScaleFactorEnabled="False"/>
                             </Border>
-                            <Border Background="#99000000"
+                            <Border Background="{ThemeResource SocialMediaScrimBrush}"
                                     Padding="4"
                                     Margin="4"
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Bottom"
                                     Visibility="{x:Bind local:SocialComposer.Shown(IsSensitive)}">
-                                <FontIcon Glyph="&#xE7B3;" FontSize="12" Foreground="White" IsTextScaleFactorEnabled="False"/>
+                                <FontIcon Glyph="&#xE7B3;" FontSize="12" Foreground="{ThemeResource SocialMediaScrimForegroundBrush}" IsTextScaleFactorEnabled="False"/>
                             </Border>
-                            <Grid Background="#99000000"
+                            <Grid Background="{ThemeResource SocialMediaScrimBrush}"
                                   Visibility="{x:Bind local:SocialComposer.Shown(IsAttached)}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <FontIcon Glyph="&#xE73E;" FontSize="16" Foreground="White" IsTextScaleFactorEnabled="False"/>
+                                    <FontIcon Glyph="&#xE73E;" FontSize="16" Foreground="{ThemeResource SocialMediaScrimForegroundBrush}" IsTextScaleFactorEnabled="False"/>
                                     <TextBlock x:Uid="SocialDriveAttachedBadge"
                                                Style="{StaticResource CaptionTextBlockStyle}"
-                                               Foreground="White"
+                                               Foreground="{ThemeResource SocialMediaScrimForegroundBrush}"
                                                Margin="0,4,0,0"
                                                HorizontalAlignment="Center"/>
                                 </StackPanel>
                             </Grid>
-                            <Button Width="28" Height="28"
+                            <Button Width="32" Height="32"
                                     MinWidth="0" MinHeight="0"
                                     Padding="0"
-                                    Margin="2"
+                                    Margin="4"
                                     contract7Present:CornerRadius="0"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Bottom"
-                                    Background="#99000000"
-                                    Foreground="White"
+                                    Background="{ThemeResource SocialMediaScrimBrush}"
+                                    Foreground="{ThemeResource SocialMediaScrimForegroundBrush}"
                                     AutomationProperties.Name="{x:Bind Preview.Label, Mode=OneWay}"
                                     ToolTipService.ToolTip="{x:Bind Preview.Label, Mode=OneWay}"
                                     Visibility="{x:Bind local:SocialComposer.Shown(IsAudio)}"

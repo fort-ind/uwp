@@ -64,7 +64,7 @@
             <i:Interaction.Behaviors>
                 <local:SocialContextMenuBehavior/>
                 <local:SocialNoteShortcutsBehavior/>
-                <local:SocialFeedListBehavior BackToNewest="{x:Bind BackToNewestButton}"/>
+                <local:SocialFeedListBehavior BackToNewest="{x:Bind BackToNewestButton}" PagingFooter="{x:Bind ListPagingFooter}"/>
             </i:Interaction.Behaviors>
 
             <ListView.Header>
@@ -128,8 +128,8 @@
                                 Visibility="Collapsed">
                         <ComboBox x:Uid="SocialSearchTypeBox"
                                   x:Name="FileTypeBox"
-                                  MinWidth="150"
-                                  VerticalAlignment="Center"
+                                  MinWidth="152"
+                                  VerticalAlignment="Bottom"
                                   SelectedIndex="0"
                                   SelectionChanged="FilterSelection_Changed">
                             <ComboBoxItem x:Uid="SocialSearchTypeAny" Tag=""/>
@@ -137,12 +137,11 @@
                             <ComboBoxItem x:Uid="SocialSearchTypeVideo" Tag="video"/>
                             <ComboBoxItem x:Uid="SocialSearchTypeAudio" Tag="audio"/>
                         </ComboBox>
-                        <CheckBox x:Uid="SocialSearchLocalOnly"
-                                  x:Name="LocalOnlyBox"
-                                  Margin="16,0,0,0"
-                                  VerticalAlignment="Center"
-                                  Checked="Filter_Changed"
-                                  Unchecked="Filter_Changed"/>
+                        <ToggleSwitch x:Uid="SocialSearchLocalOnly"
+                                      x:Name="LocalOnlyBox"
+                                      Margin="16,0,0,0"
+                                      VerticalAlignment="Bottom"
+                                      Toggled="Filter_Changed"/>
                     </StackPanel>
 
                     <Button x:Name="BackToNewestButton"
@@ -159,34 +158,37 @@
             </ListView.Header>
 
             <ListView.Footer>
-                <Grid x:Name="FooterHost" MinHeight="160" Padding="12,24,12,24">
-                    <local:SocialLoadingIndicator x:Uid="SocialTagLoading"
-                                  x:Name="LoadingRing"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Top"/>
+                <StackPanel>
+                    <local:SocialPagingFooter x:Name="ListPagingFooter"/>
+                    <Grid x:Name="FooterHost" MinHeight="160" Padding="12,24,12,24">
+                        <local:SocialLoadingIndicator x:Uid="SocialTagLoading"
+                                      x:Name="LoadingRing"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Top"/>
 
-                    <StackPanel x:Name="StatePanel"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Top"
-                                MaxWidth="360"
-                                Spacing="12"
-                                Visibility="Collapsed">
-                        <FontIcon x:Name="StateGlyph"
-                                  FontSize="32"
-                                  HorizontalAlignment="Center"
-                                  Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
-                                  AutomationProperties.AccessibilityView="Raw"/>
-                        <TextBlock x:Name="StateText"
-                                   Style="{StaticResource BodyTextBlockStyle}"
-                                   Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   AutomationProperties.LiveSetting="Polite"/>
-                        <Button x:Name="StateButton"
-                                HorizontalAlignment="Center"
-                                Click="StateButton_Click"/>
-                    </StackPanel>
-                </Grid>
+                        <StackPanel x:Name="StatePanel"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    MaxWidth="360"
+                                    Spacing="12"
+                                    Visibility="Collapsed">
+                            <FontIcon x:Name="StateGlyph"
+                                      FontSize="32"
+                                      HorizontalAlignment="Center"
+                                      Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                      AutomationProperties.AccessibilityView="Raw"/>
+                            <TextBlock x:Name="StateText"
+                                       Style="{StaticResource BodyTextBlockStyle}"
+                                       Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                            <Button x:Name="StateButton"
+                                    HorizontalAlignment="Center"
+                                    Click="StateButton_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
             </ListView.Footer>
         </ListView>
     </Grid>

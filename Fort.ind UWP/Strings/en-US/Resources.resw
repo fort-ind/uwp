@@ -160,7 +160,7 @@
     <value>You are logged in using fort.social. We cached your login details so we can quickly log you in :p</value>
   </data>
   <data name="StorageCacheSignedOut" xml:space="preserve">
-    <value>Not signed in... why dont you go do that?</value>
+    <value>Not signed in… why dont you go do that?</value>
   </data>
   <data name="StorageSignedInAsFormat" xml:space="preserve">
     <value>Signed in as @{0}@{1}</value>
@@ -636,7 +636,7 @@ Open your profile and try again.</value>
     <value>Games</value>
   </data>
   <data name="GamesLoadingGames.Text" xml:space="preserve">
-    <value>Loading games...</value>
+    <value>Loading games…</value>
   </data>
   <data name="GamesTheGamesListCould.Text" xml:space="preserve">
     <value>aw man :( the games failed to load try relaunching the apps again and if they dont work reinstall/check for a new bulid otherwise open a github issue</value>
@@ -660,7 +660,7 @@ Open your profile and try again.</value>
     <value>Sign in with your fort.social account</value>
   </data>
   <data name="LoginWaitingForFortSocial.Text" xml:space="preserve">
-    <value>Waiting for fort.social in your browser...</value>
+    <value>Waiting for fort.social in your browser…</value>
   </data>
   <data name="LoginWaitingForSignIn.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Waiting for sign-in</value>
@@ -675,7 +675,7 @@ Open your profile and try again.</value>
     <value>Access beta versions and early features (coming soon)</value>
   </data>
   <data name="MainAppTheme.Text" xml:space="preserve">
-    <value>app Theme</value>
+    <value>Choose an app mode</value>
   </data>
   <data name="MainAppearance2.Text" xml:space="preserve">
     <value>appearance</value>
@@ -816,7 +816,7 @@ Open your profile and try again.</value>
     <value>welcome to 4.0!</value>
   </data>
   <data name="NavSearchBox.PlaceholderText" xml:space="preserve">
-    <value>Search for games, pages, and more...</value>
+    <value>Search for games, pages, and more…</value>
   </data>
   <data name="NavSearchBox.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Search for games, pages and more</value>
@@ -920,7 +920,7 @@ Open your profile and try again.</value>
     <value>Light</value>
   </data>
   <data name="ThemeSystemRadio.Content" xml:space="preserve">
-    <value>System Default</value>
+    <value>Windows default</value>
   </data>
   <data name="SkipHintTip.Title" xml:space="preserve">
     <value>dont have an account?</value>
@@ -2189,7 +2189,10 @@ Open your profile and try again.</value>
     <value>{0} days</value>
   </data>
   <data name="ThemeRadioGroup.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>App theme</value>
+    <value>Choose an app mode</value>
+  </data>
+  <data name="ThemeWindowsColorSettingsLink.Content" xml:space="preserve">
+    <value>Windows color settings</value>
   </data>
   <data name="TintScopeRadioGroup.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Apply tint to</value>
@@ -3353,7 +3356,7 @@ Open your profile and try again.</value>
     <value>Account type</value>
   </data>
   <data name="SocialProfileBotToggle.Header" xml:space="preserve">
-    <value>Mark this account as a clan- i mean bot</value>
+    <value>Mark this account as a clan- I mean bot</value>
   </data>
   <data name="SocialProfileBotDescription.Text" xml:space="preserve">
     <value>Turn this on if a program runs this account. Other bots and apps use it to avoid endless chains of replies.</value>
@@ -3365,7 +3368,7 @@ Open your profile and try again.</value>
     <value>meow meow meow meow meow :3 pspspspsps </value>
   </data>
   <data name="SocialProfileSpeakAsCatToggle.Header" xml:space="preserve">
-    <value>speak like a cat :)</value>
+    <value>Speak like a cat :)</value>
   </data>
   <data name="SocialProfileSpeakAsCatDescription.Text" xml:space="preserve">
     <value>you are a cat. you will be nyanafied. your not safe. :3 </value>
@@ -3592,7 +3595,7 @@ Open your profile and try again.</value>
     <value>here you can choose the behavior thats used when writing in notes, search and replies </value>
   </data>
   <data name="InkHandwritingFontToggle.Header" xml:space="preserve">
-    <value>Show my writing in my handwriting font</value>
+    <value>Show your writing in your handwriting font</value>
   </data>
   <data name="InkHandwritingFontToggle.OnContent" xml:space="preserve">
     <value>On</value>
@@ -3976,19 +3979,19 @@ Open your profile and try again.</value>
     <value>Discovery</value>
   </data>
   <data name="PrivacyExplorableToggle.Header" xml:space="preserve">
-    <value>Show my account in Explore</value>
+    <value>Show your account in Explore</value>
   </data>
   <data name="PrivacyExplorableToggleDescription.Text" xml:space="preserve">
     <value>When this is off, fort.social will not suggest your account in Explore.</value>
   </data>
   <data name="PrivacyNoCrawleToggle.Header" xml:space="preserve">
-    <value>Ask search engines not to index me</value>
+    <value>Ask search engines not to index you</value>
   </data>
   <data name="PrivacyNoCrawleToggleDescription.Text" xml:space="preserve">
     <value>Asks search engines to leave your profile and notes out of their results.</value>
   </data>
   <data name="PrivacyPreventAiToggle.Header" xml:space="preserve">
-    <value>Ask AI crawlers not to train on my posts</value>
+    <value>Ask AI crawlers not to train on your posts</value>
   </data>
   <data name="PrivacyPreventAiToggleDescription.Text" xml:space="preserve">
     <value>Adds a "noai" flag to your posts and pictures. AI scrapers can ignore it- so this toggle might not work all the time</value>
@@ -4650,9 +4653,9 @@ Open your profile and try again.</value>
   <data name="SocialSearchTypeAudio.Content" xml:space="preserve">
     <value>With audio</value>
   </data>
-  <data name="SocialSearchLocalOnly.Content" xml:space="preserve">
+  <data name="SocialSearchLocalOnly.Header" xml:space="preserve">
     <value>Only from fort.social</value>
-    <comment>Check box that limits note search to this server.</comment>
+    <comment>Toggle switch that limits note search to this server.</comment>
   </data>
   <data name="DiagnosticsMemoryFormat" xml:space="preserve">
     <value>Memory in use: {0} MB of {1} MB the system allows.</value>
@@ -4728,7 +4731,7 @@ Open your profile and try again.</value>
     <value>A short message shown to the person who follows you. If you approve follow requests, it is shown when you approve one. Press Enter or leave the box to save.</value>
   </data>
   <data name="PrivacyNoIndexToggle.Header" xml:space="preserve">
-    <value>Keep my public notes out of note search</value>
+    <value>Keep your public notes out of note search</value>
   </data>
   <data name="PrivacyNoIndexToggleDescription.Text" xml:space="preserve">
     <value>Stops note search on fort.social from indexing your public notes.</value>
@@ -4740,7 +4743,7 @@ Open your profile and try again.</value>
     <value>Makes an RSS feed with your basic profile details and public notes. People can follow it without a follow request.</value>
   </data>
   <data name="PrivacyRequireSigninToggle.Header" xml:space="preserve">
-    <value>Require sign-in to see my content</value>
+    <value>Require sign-in to see your content</value>
   </data>
   <data name="PrivacyRequireSigninToggleDescription.Text" xml:space="preserve">
     <value>Only signed-in people can see your notes. This keeps crawlers from collecting them, but your notes won't show in link previews or embeds, or on servers that don't support note quotes.</value>
@@ -4806,13 +4809,13 @@ Open your profile and try again.</value>
     <value>Filled in as the content warning of every new note and reply you write here. Leave it empty for none. Press Enter or leave the box to save.</value>
   </data>
   <data name="PostingDefaultSensitiveToggle.Header" xml:space="preserve">
-    <value>Mark my media as sensitive by default</value>
+    <value>Mark your media as sensitive by default</value>
   </data>
   <data name="PostingDefaultSensitiveToggleDescription.Text" xml:space="preserve">
     <value>New uploads start out marked as sensitive. You can still unmark a file.</value>
   </data>
   <data name="PostingAlwaysNsfwToggle.Header" xml:space="preserve">
-    <value>Always mark my media as sensitive</value>
+    <value>Always mark your media as sensitive</value>
   </data>
   <data name="PostingAlwaysNsfwToggleDescription.Text" xml:space="preserve">
     <value>Every upload is marked as sensitive and can't be unmarked.</value>
@@ -4924,6 +4927,15 @@ Open your profile and try again.</value>
   </data>
   <data name="SocialLoadingSlowText.Text" xml:space="preserve">
     <value>fort.social is taking longer than usual to respond…</value>
+  </data>
+  <data name="SocialPagingLoadingBar.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Loading more</value>
+  </data>
+  <data name="SocialPagingFailedText.Text" xml:space="preserve">
+    <value>Couldn't load more.</value>
+  </data>
+  <data name="SocialPagingRetryButton.Content" xml:space="preserve">
+    <value>Try again</value>
   </data>
   <data name="SocialMfmSpoilerName" xml:space="preserve">
     <value>Hidden text. Activate to show it.</value>
@@ -5043,7 +5055,7 @@ Open your profile and try again.</value>
     <value>Sign in again to use chat</value>
   </data>
   <data name="SocialChatSignInAgainInfoBar.Message" xml:space="preserve">
-    <value>before you can chat... sign in again :p and then you can get to chattin </value>
+    <value>before you can chat… sign in again :p and then you can get to chattin </value>
   </data>
   <data name="SocialChatSignInAgainButton.Content" xml:space="preserve">
     <value>Sign in again</value>
@@ -5745,7 +5757,7 @@ Open your profile and try again.</value>
     <value>Clear all notifications?</value>
   </data>
   <data name="SocialNotificationsClearBody" xml:space="preserve">
-    <value>This deletes every notification on fort.social, here and everywhere else you're signed in...</value>
+    <value>This deletes every notification on fort.social, here and everywhere else you're signed in…</value>
   </data>
   <data name="SocialNotificationsClearConfirm" xml:space="preserve">
     <value>Clear</value>
@@ -5805,7 +5817,7 @@ Open your profile and try again.</value>
     <value>Post 10,000 notes</value>
   </data>
   <data name="SocialAchievementTitle_notes20000" xml:space="preserve">
-    <value>Need... more... notes...</value>
+    <value>Need… more… notes…</value>
   </data>
   <data name="SocialAchievementDescription_notes20000" xml:space="preserve">
     <value>Post 20,000 notes</value>
@@ -5979,7 +5991,7 @@ Open your profile and try again.</value>
     <value>Logged in on the first day of the year</value>
   </data>
   <data name="SocialAchievementTitle_noteClipped1" xml:space="preserve">
-    <value>Must... clip...</value>
+    <value>Must… clip…</value>
   </data>
   <data name="SocialAchievementDescription_noteClipped1" xml:space="preserve">
     <value>Clip your first note</value>
@@ -6015,7 +6027,7 @@ Open your profile and try again.</value>
     <value>Follow a user</value>
   </data>
   <data name="SocialAchievementTitle_following10" xml:space="preserve">
-    <value>Keep up... keep up...</value>
+    <value>Keep up… keep up…</value>
   </data>
   <data name="SocialAchievementDescription_following10" xml:space="preserve">
     <value>Follow 10 users</value>

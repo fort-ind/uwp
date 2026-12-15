@@ -256,7 +256,7 @@
                     </i:Interaction.Behaviors>
                     <AutoSuggestBox.ItemTemplate>
                         <DataTemplate x:DataType="local:SearchItem">
-                            <StackPanel Orientation="Horizontal" Spacing="10" Padding="0,4">
+                            <StackPanel Orientation="Horizontal" Spacing="12" Padding="0,4">
                                 <Grid Width="20" VerticalAlignment="Center">
                                     <FontIcon Glyph="{x:Bind Icon}"
                                               FontSize="16"

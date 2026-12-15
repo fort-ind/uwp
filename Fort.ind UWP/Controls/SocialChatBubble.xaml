@@ -174,14 +174,16 @@
                             HorizontalAlignment="Left">
                     <TextBlock x:Name="MetaText"
                                Margin="0,2,0,0"
+                               VerticalAlignment="Center"
                                Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                AutomationProperties.AccessibilityView="Raw"/>
-                    <HyperlinkButton x:Uid="SocialChatRetryButton" x:Name="RetryButton"
-                                     Margin="8,0,0,0"
-                                     Padding="0"
-                                     Visibility="Collapsed"
-                                     Click="RetryButton_Click"/>
+                    <Button x:Uid="SocialChatRetryButton" x:Name="RetryButton"
+                            contract7Present:CornerRadius="0"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed"
+                            Click="RetryButton_Click"/>
                 </StackPanel>
             </StackPanel>
         </Grid>
