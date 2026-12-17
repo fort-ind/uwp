@@ -112,6 +112,7 @@ namespace Fort.ind_UWP
 
             AddSignInAgainHandlers(_handlers);
             AddScheduledHandler(_handlers);
+            AddUpdateHandler(_handlers);
             AddMemoryHandler(_handlers);
             AddChatHandlers(_handlers);
         }

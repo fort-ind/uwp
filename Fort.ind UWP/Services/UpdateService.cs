@@ -1,10 +1,7 @@
 using System;
 using System.Globalization;
-using System.Linq;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Newtonsoft.Json.Linq;
 using Windows.Web.Http;
 using Windows.Web.Http.Filters;
 
@@ -23,9 +20,6 @@ namespace Fort.ind_UWP
         private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
 
         private static readonly TimeSpan AutomaticCheckInterval = TimeSpan.FromHours(AppConstants.UpdateCheckIntervalHours);
-
-        private static readonly Regex s_packageVersionPattern =
-            new Regex(@"(?<!\d)(?<!\d\.)(\d+)\.(\d+)\.(\d+)\.(\d+)(?!\.?\d)", RegexOptions.CultureInvariant);
 
         private static readonly Lazy<HttpClient> s_client = new Lazy<HttpClient>(CreateClient);
 
@@ -55,12 +49,13 @@ namespace Fort.ind_UWP
             var installed = InstalledVersion();
             if (installed == null) return UpdateCheckResult.Failed();
 
-            var latest = await FetchLatestReleaseVersionAsync();
-            if (latest == null) return UpdateCheckResult.Failed();
+            var release = await FetchLatestReleaseAsync();
+            if (release == null) return UpdateCheckResult.Failed();
 
+            var latest = release.Version;
             RememberLatest(latest);
 
-            return latest > installed
+            return latest > installed || (IsDevelopmentCopy && latest == installed)
                    ? UpdateCheckResult.Available(latest)
                    : UpdateCheckResult.UpToDate(latest);
         }
@@ -75,9 +70,10 @@ namespace Fort.ind_UWP
             Version latest = null;
             if (IsAutomaticCheckDue())
             {
-                latest = await FetchLatestReleaseVersionAsync();
-                if (latest != null)
+                var release = await FetchLatestReleaseAsync();
+                if (release != null)
                 {
+                    latest = release.Version;
                     RememberLatest(latest);
                 }
             }
@@ -108,13 +104,23 @@ namespace Fort.ind_UWP
             AppSettings.Write(AppConstants.SettingUpdateDismissedVersion, version.ToString());
         }
 
-        public static string FormatForDisplay(Version version)
+        public static bool IsDevelopmentCopy
         {
-            if (version == null) return "";
-            return $"{version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}";
+            get
+            {
+                try
+                {
+                    return Windows.ApplicationModel.Package.Current.IsDevelopmentMode;
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("UpdateService: could not tell whether this is a development copy", ex);
+                    return false;
+                }
+            }
         }
 
-        private static Version InstalledVersion()
+        public static Version InstalledVersion()
         {
             try
             {
@@ -128,7 +134,7 @@ namespace Fort.ind_UWP
             }
         }
 
-        private static async Task<Version> FetchLatestReleaseVersionAsync()
+        public static async Task<UpdateRelease> FetchLatestReleaseAsync()
         {
             try
             {
@@ -141,14 +147,7 @@ namespace Fort.ind_UWP
                         return null;
                     }
 
-                    var body = await response.Content.ReadAsStringAsync().AsTask(cts.Token);
-
-                    JObject release;
-                    if (!JsonText.TryParseObject(body, out release)) return null;
-
-                    if (JsonBoolean(release, "draft") || JsonBoolean(release, "prerelease")) return null;
-
-                    return ReleaseVersion(release);
+                    return UpdateRelease.Parse(await response.Content.ReadAsStringAsync().AsTask(cts.Token));
                 }
             }
             catch (Exception ex)
@@ -156,62 +155,6 @@ namespace Fort.ind_UWP
                 AppLog.Error("UpdateService: latest release check failed", ex);
                 return null;
             }
-        }
-
-        private static Version ReleaseVersion(JObject release)
-        {
-            Version fromAssets = null;
-
-            JToken assets;
-            if (release.TryGetValue("assets", out assets) && assets.Type == JTokenType.Array)
-            {
-                foreach (var asset in ((JArray)assets).Where(token => token.Type == JTokenType.Object))
-                {
-                    var version = TryParsePackageVersion(JsonString((JObject)asset, "name"));
-                    if (version != null && (fromAssets == null || version > fromAssets))
-                    {
-                        fromAssets = version;
-                    }
-                }
-            }
-
-            return fromAssets ?? TryParseTagVersion(JsonString(release, "tag_name"));
-        }
-
-        private static Version TryParsePackageVersion(string assetName)
-        {
-            if (string.IsNullOrEmpty(assetName)) return null;
-
-            var match = s_packageVersionPattern.Match(assetName);
-            if (!match.Success) return null;
-
-            int major, minor, build, revision;
-            if (!int.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out major) ||
-                !int.TryParse(match.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out minor) ||
-                !int.TryParse(match.Groups[3].Value, NumberStyles.None, CultureInfo.InvariantCulture, out build) ||
-                !int.TryParse(match.Groups[4].Value, NumberStyles.None, CultureInfo.InvariantCulture, out revision))
-            {
-                return null;
-            }
-
-            return new Version(major, minor, build, revision);
-        }
-
-        private static Version TryParseTagVersion(string tag)
-        {
-            if (string.IsNullOrWhiteSpace(tag)) return null;
-
-            var text = tag.Trim().TrimStart('v', 'V');
-            var dash = text.IndexOf('-');
-            if (dash >= 0)
-            {
-                text = text.Substring(0, dash);
-            }
-
-            Version parsed;
-            if (!Version.TryParse(text, out parsed)) return null;
-
-            return new Version(parsed.Major, parsed.Minor, Math.Max(parsed.Build, 0), Math.Max(parsed.Revision, 0));
         }
 
         public static DateTimeOffset? LastChecked
@@ -243,26 +186,12 @@ namespace Fort.ind_UWP
             AppSettings.Write(AppConstants.SettingUpdateLastCheckedUtc, DateTimeOffset.UtcNow.ToString("o", CultureInfo.InvariantCulture));
         }
 
-        private static Version ReadVersionSetting(string key)
+        public static Version ReadVersionSetting(string key)
         {
             var raw = AppSettings.ReadString(key, null);
 
             Version parsed;
             return !string.IsNullOrEmpty(raw) && Version.TryParse(raw, out parsed) ? parsed : null;
-        }
-
-        private static string JsonString(JObject obj, string key)
-        {
-            JToken value;
-            if (obj == null || !obj.TryGetValue(key, out value) || value.Type != JTokenType.String) return null;
-            return (string)value;
-        }
-
-        private static bool JsonBoolean(JObject obj, string key)
-        {
-            JToken value;
-            if (obj == null || !obj.TryGetValue(key, out value) || value.Type != JTokenType.Boolean) return false;
-            return (bool)value;
         }
     }
 

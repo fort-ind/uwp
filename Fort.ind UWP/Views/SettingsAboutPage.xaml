@@ -20,6 +20,7 @@
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="12"/>
                         <Setter Target="LinksPanel.Orientation" Value="Vertical"/>
+                        <Setter Target="UpdateButtonsPanel.Orientation" Value="Vertical"/>
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MediumState">
@@ -183,8 +184,22 @@
                                            Margin="0,4,0,0"
                                            Visibility="Collapsed"/>
 
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                                <ProgressBar x:Uid="UpdateProgressBar" x:Name="UpdateDownloadProgress"
+                                             Margin="0,12,0,0"
+                                             HorizontalAlignment="Stretch"
+                                             Visibility="Collapsed"/>
+
+                                <StackPanel x:Name="UpdateButtonsPanel" Orientation="Horizontal"
+                                            HorizontalAlignment="Center" Margin="0,12,0,0">
+                                    <Button x:Name="UpdateActionButton"
+                                            Margin="4"
+                                            HorizontalAlignment="Center"
+                                            Visibility="Collapsed"
+                                            Click="UpdateActionButton_Click"
+                                            Style="{StaticResource ButtonRevealStyle}"/>
                                     <Button x:Name="CheckForUpdatesButton"
+                                            Margin="4"
+                                            HorizontalAlignment="Center"
                                             Click="CheckForUpdatesButton_Click"
                                             Style="{StaticResource ButtonRevealStyle}">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -192,12 +207,12 @@
                                             <TextBlock x:Uid="CheckForUpdatesButtonText"/>
                                         </StackPanel>
                                     </Button>
-                                    <HyperlinkButton x:Uid="UpdateDownloadLink" x:Name="UpdateDownloadLink"
-                                                     VerticalAlignment="Center"
-                                                     Margin="12,0,0,0"
-                                                     Visibility="Collapsed"
-                                                     Click="UpdateDownloadLink_Click"/>
                                 </StackPanel>
+                                <HyperlinkButton x:Uid="UpdateReleaseLink" x:Name="UpdateReleaseLink"
+                                                 HorizontalAlignment="Center"
+                                                 Margin="0,4,0,0"
+                                                 Visibility="Collapsed"
+                                                 Click="UpdateReleaseLink_Click"/>
 
                                 <ToggleSwitch x:Uid="AutoUpdateCheckToggle" x:Name="AutoUpdateCheckToggle"
                                               HorizontalAlignment="Center" Margin="0,16,0,0"

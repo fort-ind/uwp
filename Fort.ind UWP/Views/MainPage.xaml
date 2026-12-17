@@ -386,9 +386,13 @@
                                   IsClosable="True"
                                   CloseButtonClick="UpdateInfoBar_CloseButtonClick">
                         <muxc:InfoBar.ActionButton>
-                            <Button x:Uid="UpdateDownloadButton"
-                                    Click="UpdateDownloadButton_Click"/>
+                            <Button x:Name="UpdateActionButton"
+                                    Click="UpdateActionButton_Click"/>
                         </muxc:InfoBar.ActionButton>
+                        <ProgressBar x:Uid="UpdateProgressBar" x:Name="UpdateProgressBar"
+                                     Margin="0,0,16,16"
+                                     HorizontalAlignment="Stretch"
+                                     Visibility="Collapsed"/>
                     </muxc:InfoBar>
                 </StackPanel>
 

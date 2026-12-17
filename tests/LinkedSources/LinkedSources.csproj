@@ -43,6 +43,8 @@
     <Compile Include="..\..\Fort.ind UWP\Helpers\SocialReactions.cs" Link="App\Helpers\SocialReactions.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\TextHelper.cs" Link="App\Helpers\TextHelper.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\UnixTimeText.cs" Link="App\Helpers\UnixTimeText.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Helpers\UpdatePackage.cs" Link="App\Helpers\UpdatePackage.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Helpers\UpdateText.cs" Link="App\Helpers\UpdateText.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\WebLauncher.cs" Link="App\Helpers\WebLauncher.cs" />
     <Compile Include="..\..\Fort.ind UWP\Models\AudioPlaybackSnapshot.cs" Link="App\Models\AudioPlaybackSnapshot.cs" />
     <Compile Include="..\..\Fort.ind UWP\Models\SocialAccountSettings.cs" Link="App\Models\SocialAccountSettings.cs" />
@@ -66,6 +68,8 @@
     <Compile Include="..\..\Fort.ind UWP\Models\SocialPrivacySettings.cs" Link="App\Models\SocialPrivacySettings.cs" />
     <Compile Include="..\..\Fort.ind UWP\Models\SocialUserDetail.cs" Link="App\Models\SocialUserDetail.cs" />
     <Compile Include="..\..\Fort.ind UWP\Models\SocialWebhook.cs" Link="App\Models\SocialWebhook.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Models\UpdateInstallState.cs" Link="App\Models\UpdateInstallState.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Models\UpdateRelease.cs" Link="App\Models\UpdateRelease.cs" />
     <Compile Include="..\..\Fort.ind UWP\Models\UserProfile.cs" Link="App\Models\UserProfile.cs" />
     <Compile Include="..\..\Fort.ind UWP\Services\LabsService.cs" Link="App\Services\LabsService.cs" />
   </ItemGroup>

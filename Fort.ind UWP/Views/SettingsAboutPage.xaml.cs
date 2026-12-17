@@ -10,7 +10,13 @@ namespace Fort.ind_UWP
     {
         private readonly bool _loadingSettings = true;
 
+        private readonly EventHookups _handlers = new EventHookups();
+
         private bool _updateCheckInProgress = false;
+
+        private Version _availableUpdate;
+
+        private UpdateInstallPhase _shownUpdatePhase;
 
         private string _pendingRevealSection;
 
@@ -36,7 +42,11 @@ namespace Fort.ind_UWP
                 _loadingSettings = false;
             }
 
+            _handlers.Add(() => UpdateInstallService.Changed += OnUpdateInstallChanged,
+                          () => UpdateInstallService.Changed -= OnUpdateInstallChanged);
+
             Loaded += SettingsAboutPage_Loaded;
+            Unloaded += SettingsAboutPage_Unloaded;
         }
 
         public Control ContentRegion
@@ -54,14 +64,105 @@ namespace Fort.ind_UWP
         {
             try
             {
+                _handlers.Attach();
                 ShowLastChecked();
                 ShowInitialUpdateSummary();
+                ShowUpdateInstallState();
                 RestoreDiagnosticsSection();
                 RevealPendingSection();
             }
             catch (Exception ex)
             {
                 AppLog.Error("SettingsAboutPage: Loaded failed", ex);
+            }
+        }
+
+        private void SettingsAboutPage_Unloaded(object sender, RoutedEventArgs e)
+        {
+            _handlers.Detach();
+        }
+
+        private void OnUpdateInstallChanged(object sender, EventArgs e)
+        {
+            Dispatcher.RunGuarded("SettingsAboutPage: could not show how the update is going", ShowUpdateInstallState);
+        }
+
+        private void ShowUpdateInstallState()
+        {
+            var state = UpdateInstallService.State;
+            var phaseChanged = state.Phase != _shownUpdatePhase;
+            _shownUpdatePhase = state.Phase;
+
+            var isIdle = state.Phase == UpdateInstallPhase.Idle;
+            var isOffered = isIdle && _availableUpdate != null;
+
+            UpdateDownloadProgress.Visibility = state.IsBusy ? Visibility.Visible : Visibility.Collapsed;
+            UpdateDownloadProgress.IsIndeterminate = state.IsBusy && !state.HasKnownProgress;
+            UpdateDownloadProgress.Value = state.Percent;
+
+            UpdateActionButton.Content = UpdateText.Action(state);
+            UpdateActionButton.Visibility = isOffered || (!isIdle && state.Phase != UpdateInstallPhase.Installing)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            CheckForUpdatesButton.Visibility = state.CanStartDownload ? Visibility.Visible : Visibility.Collapsed;
+            UpdateReleaseLink.Visibility = isOffered || state.Phase == UpdateInstallPhase.Ready || state.IsWorthRetrying
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            if (!isIdle)
+            {
+                var status = UpdateText.Status(state);
+                UpdateSummaryText.Text = status;
+                UpdateStatusText.Text = status;
+                UpdateStatusText.Visibility = Visibility.Visible;
+                if (phaseChanged) AutomationHelper.AnnounceLiveRegion(UpdateStatusText);
+            }
+            else if (phaseChanged)
+            {
+                ShowUpdateOffer();
+            }
+        }
+
+        private void ShowUpdateOffer()
+        {
+            if (_availableUpdate == null)
+            {
+                UpdateStatusText.Visibility = Visibility.Collapsed;
+                ShowInitialUpdateSummary();
+                return;
+            }
+
+            var available = LocalizedStrings.Format("UpdateStatusAvailableFormat", UpdateText.ForVersion(_availableUpdate));
+            ShowUpdateStatus(available);
+            UpdateSummaryText.Text = available;
+        }
+
+        private async void UpdateActionButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var state = UpdateInstallService.State;
+
+                if (state.CanCancel)
+                {
+                    UpdateInstallService.CancelDownload();
+                }
+                else if (state.Phase == UpdateInstallPhase.Ready)
+                {
+                    await UpdateInstallService.InstallAsync();
+                }
+                else if (state.NeedsReleasePage)
+                {
+                    await WebLauncher.LaunchAsync(UpdateService.LatestReleasePageUrl);
+                }
+                else
+                {
+                    await UpdateInstallService.DownloadAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SettingsAboutPage: the update button failed", ex);
             }
         }
 
@@ -73,7 +174,9 @@ namespace Fort.ind_UWP
             try
             {
                 CheckForUpdatesButton.IsEnabled = false;
-                UpdateDownloadLink.Visibility = Visibility.Collapsed;
+                _availableUpdate = null;
+                UpdateInstallService.ForgetFailure();
+                ShowUpdateInstallState();
                 UpdateProgressRing.Visibility = Visibility.Visible;
                 UpdateProgressRing.IsActive = true;
                 ShowUpdateStatus(LocalizedStrings.Get("UpdateStatusChecking"));
@@ -84,11 +187,9 @@ namespace Fort.ind_UWP
                 switch (result.Outcome)
                 {
                     case UpdateCheckOutcome.UpdateAvailable:
-                        var available = LocalizedStrings.Format("UpdateStatusAvailableFormat",
-                                                                UpdateService.FormatForDisplay(result.LatestVersion));
-                        ShowUpdateStatus(available);
-                        UpdateSummaryText.Text = available;
-                        UpdateDownloadLink.Visibility = Visibility.Visible;
+                        _availableUpdate = result.LatestVersion;
+                        ShowUpdateOffer();
+                        ShowUpdateInstallState();
                         break;
                     case UpdateCheckOutcome.UpToDate:
                         ShowUpdateStatus(LocalizedStrings.Get("UpdateStatusUpToDate"));
@@ -184,7 +285,7 @@ namespace Fort.ind_UWP
             AutomationHelper.AnnounceLiveRegion(UpdateStatusText);
         }
 
-        private async void UpdateDownloadLink_Click(object sender, RoutedEventArgs e)
+        private async void UpdateReleaseLink_Click(object sender, RoutedEventArgs e)
         {
             try
             {

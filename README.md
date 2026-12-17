@@ -15,6 +15,8 @@ Just run as admin, and you're good to go!
 first install the .cer file to your local machine (otherwise it won't work 3:) click browse and select **trusted people**, NOT trusted root certificates authorities. Click next and Finish, and after that turn on developer mode in Windows. Then run the APPX file and click Install 
 > [!TIP]
 > If the script doesnt run (ps crashes right when you open it), right-click install.ps1 > properties > unblock file
+### updating
+fort.desktop can update itself :) when a new release is out you'll get a banner (or check in Settings > About), it downloads the update from GitHub and installs it when you restart the app. This only works if you installed a release or a build from the Actions tab
 # buliding
 its strongly recommended to build this app on windows 10 21H2, the easiest way is to open the .sln file in visual studio and click "build solution" or just click the green play button to actually see the app 
 OR just run this :) doesn't make the actual app tho; just builds 
