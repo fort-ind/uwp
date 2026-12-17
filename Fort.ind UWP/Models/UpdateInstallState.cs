@@ -43,7 +43,12 @@ namespace Fort.ind_UWP
         public static readonly UpdateInstallState Idle =
             new UpdateInstallState(UpdateInstallPhase.Idle, null, 0, false, UpdateInstallFailure.None);
 
+        public static readonly UpdateInstallState Manual =
+            new UpdateInstallState(UpdateInstallPhase.Idle, null, 0, false, UpdateInstallFailure.None) { IsManual = true };
+
         public UpdateInstallPhase Phase { get; private set; }
+
+        public bool IsManual { get; private set; }
 
         public Version Version { get; private set; }
 
@@ -80,7 +85,7 @@ namespace Fort.ind_UWP
 
         public bool NeedsReleasePage
         {
-            get { return Phase == UpdateInstallPhase.Failed && !IsWorthRetrying; }
+            get { return IsManual || (Phase == UpdateInstallPhase.Failed && !IsWorthRetrying); }
         }
 
         public bool HasKnownProgress
@@ -92,6 +97,7 @@ namespace Fort.ind_UWP
         {
             return other != null &&
                    Phase == other.Phase &&
+                   IsManual == other.IsManual &&
                    Percent == other.Percent &&
                    IsWaiting == other.IsWaiting &&
                    Failure == other.Failure &&

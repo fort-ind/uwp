@@ -27,6 +27,9 @@
     <AppxBundlePlatforms>x86|x64|arm|arm64</AppxBundlePlatforms>
     <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
     <LangVersion>7.3</LangVersion>
+    <AppxOSMinVersionReplaceManifestVersion>false</AppxOSMinVersionReplaceManifestVersion>
+    <AppxOSMaxVersionTestedReplaceManifestVersion>false</AppxOSMaxVersionTestedReplaceManifestVersion>
+    <PhoneXamlMinVersion>10.0.15063.0</PhoneXamlMinVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
     <DebugSymbols>true</DebugSymbols>
@@ -63,6 +66,7 @@
     <DocumentationFile>Fort.ind UWP.xml</DocumentationFile>
     <NoWarn>1591</NoWarn>
     <EnableTypeInfoReflection>false</EnableTypeInfoReflection>
+    <UseDotNetNativeToolchain>true</UseDotNetNativeToolchain>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|ARM'">
     <OutputPath>bin\ARM\Release\</OutputPath>
@@ -142,6 +146,8 @@
     <Compile Include="Behaviors\WindowActivationStateBehavior.cs" />
     <Compile Include="Controls\ExpanderHeaderButton.cs" />
     <Compile Include="Controls\InlineInkLayer.cs" />
+    <Compile Include="Controls\ColorChooser.cs" />
+    <Compile Include="Controls\PersonAvatar.cs" />
     <Compile Include="Controls\SocialMuteListEditor.xaml.cs">
       <DependentUpon>SocialMuteListEditor.xaml</DependentUpon>
     </Compile>
@@ -289,17 +295,24 @@
     <Compile Include="Helpers\ColorHelper.cs" />
     <Compile Include="Helpers\CountText.cs" />
     <Compile Include="Helpers\Debouncer.cs" />
+    <Compile Include="Helpers\DesktopShellMenu.cs" />
+    <Compile Include="Helpers\DeviceKind.cs" />
     <Compile Include="Helpers\EventHookups.cs" />
     <Compile Include="Helpers\GuardedDispatch.cs" />
     <Compile Include="Helpers\RemoteImage.cs" />
     <Compile Include="Helpers\ServerIcon.cs" />
     <Compile Include="Helpers\ElementLoadedState.cs" />
+    <Compile Include="Helpers\ElementTheming.cs" />
+    <Compile Include="Helpers\HoverReveal.cs" />
     <Compile Include="Helpers\IconFont.cs" />
     <Compile Include="Helpers\JsonText.cs" />
     <Compile Include="Helpers\LocalizedStrings.cs" />
     <Compile Include="Helpers\MfmEffects.cs" />
     <Compile Include="Helpers\MfmInlineBuilder.cs" />
     <Compile Include="Helpers\MfmText.cs" />
+    <Compile Include="Helpers\PanelGap.cs" />
+    <Compile Include="Helpers\PhoneShellMenu.cs" />
+    <Compile Include="Helpers\PhoneStatusBar.cs" />
     <Compile Include="Helpers\RelativeTime.cs" />
     <Compile Include="Helpers\SocialLinks.cs" />
     <Compile Include="Helpers\SocialMenus.cs" />
@@ -307,8 +320,11 @@
     <Compile Include="Helpers\SettingsComboTags.cs" />
     <Compile Include="Helpers\SettingsSectionReveal.cs" />
     <Compile Include="Helpers\ShellHeaderTemplateSelector.cs" />
+    <Compile Include="Helpers\ShellMenu.cs" />
+    <Compile Include="Helpers\ShortcutHints.cs" />
     <Compile Include="Helpers\SocialModerationText.cs" />
     <Compile Include="Helpers\SocialReactions.cs" />
+    <Compile Include="Helpers\SurfaceBrushes.cs" />
     <Compile Include="Helpers\SocialAchievements.cs" />
     <Compile Include="Helpers\TextHelper.cs" />
     <Compile Include="Helpers\PathJoin.cs" />
@@ -317,6 +333,7 @@
     <Compile Include="Helpers\UpdateText.cs" />
     <Compile Include="Helpers\VisibilityHelper.cs" />
     <Compile Include="Helpers\VisualTreeSearch.cs" />
+    <Compile Include="Helpers\WindowFit.cs" />
     <Compile Include="Helpers\InkRecognition.cs" />
     <Compile Include="Helpers\InkExport.cs" />
     <Compile Include="Helpers\InkHistory.cs" />
@@ -459,6 +476,9 @@
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\MainPage.Navigation.cs">
+      <DependentUpon>MainPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\MainPage.Phone.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\MainPage.Search.cs">
@@ -768,6 +788,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Page Include="Views\MainPage.DeviceFamily-Mobile.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\MainPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -978,6 +1002,11 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <SDKReference Include="WindowsMobile, Version=10.0.19041.0">
+      <Name>Windows Mobile Extensions for the UWP</Name>
+    </SDKReference>
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="ColorCode.Core">
       <Version>2.0.15</Version>
     </PackageReference>
@@ -1025,4 +1054,48 @@
     <VisualStudioVersion>14.0</VisualStudioVersion>
   </PropertyGroup>
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
+  <Target Name="UsePhoneXamlMinDesignTime" BeforeTargets="DesignTimeMarkupCompilationCT">
+    <PropertyGroup>
+      <DesktopXamlMinVersion>$(TargetPlatformMinVersion)</DesktopXamlMinVersion>
+      <TargetPlatformMinVersion>$(PhoneXamlMinVersion)</TargetPlatformMinVersion>
+    </PropertyGroup>
+  </Target>
+  <Target Name="RestoreDesktopMinDesignTime" AfterTargets="DesignTimeMarkupCompilationCT">
+    <PropertyGroup>
+      <TargetPlatformMinVersion>$(DesktopXamlMinVersion)</TargetPlatformMinVersion>
+    </PropertyGroup>
+  </Target>
+  <Target Name="UsePhoneXamlMinPass1" BeforeTargets="MarkupCompilePass1">
+    <PropertyGroup>
+      <DesktopXamlMinVersion>$(TargetPlatformMinVersion)</DesktopXamlMinVersion>
+      <TargetPlatformMinVersion>$(PhoneXamlMinVersion)</TargetPlatformMinVersion>
+    </PropertyGroup>
+  </Target>
+  <Target Name="RestoreDesktopMinPass1" AfterTargets="MarkupCompilePass1">
+    <PropertyGroup>
+      <TargetPlatformMinVersion>$(DesktopXamlMinVersion)</TargetPlatformMinVersion>
+    </PropertyGroup>
+  </Target>
+  <Target Name="UsePhoneXamlMinPass2" BeforeTargets="MarkupCompilePass2">
+    <PropertyGroup>
+      <DesktopXamlMinVersion>$(TargetPlatformMinVersion)</DesktopXamlMinVersion>
+      <TargetPlatformMinVersion>$(PhoneXamlMinVersion)</TargetPlatformMinVersion>
+    </PropertyGroup>
+  </Target>
+  <Target Name="RestoreDesktopMinPass2" AfterTargets="MarkupCompilePass2">
+    <PropertyGroup>
+      <TargetPlatformMinVersion>$(DesktopXamlMinVersion)</TargetPlatformMinVersion>
+    </PropertyGroup>
+  </Target>
+  <Target Name="UsePhoneXamlMinPreCompileError" BeforeTargets="_OnXamlPreCompileError">
+    <PropertyGroup>
+      <DesktopXamlMinVersion>$(TargetPlatformMinVersion)</DesktopXamlMinVersion>
+      <TargetPlatformMinVersion>$(PhoneXamlMinVersion)</TargetPlatformMinVersion>
+    </PropertyGroup>
+  </Target>
+  <Target Name="RestoreDesktopMinPreCompileError" AfterTargets="_OnXamlPreCompileError">
+    <PropertyGroup>
+      <TargetPlatformMinVersion>$(DesktopXamlMinVersion)</TargetPlatformMinVersion>
+    </PropertyGroup>
+  </Target>
 </Project>

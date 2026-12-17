@@ -19,7 +19,7 @@
         <StackPanel x:Name="FailedPanel"
                     Orientation="Horizontal"
                     HorizontalAlignment="Center"
-                    Spacing="12"
+                    local:PanelGap.Items="12"
                     Visibility="Collapsed">
             <TextBlock x:Uid="SocialPagingFailedText"
                        x:Name="FailedText"

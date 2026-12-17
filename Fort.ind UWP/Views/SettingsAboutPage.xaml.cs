@@ -105,7 +105,7 @@ namespace Fort.ind_UWP
                 ? Visibility.Visible
                 : Visibility.Collapsed;
             CheckForUpdatesButton.Visibility = state.CanStartDownload ? Visibility.Visible : Visibility.Collapsed;
-            UpdateReleaseLink.Visibility = isOffered || state.Phase == UpdateInstallPhase.Ready || state.IsWorthRetrying
+            UpdateReleaseLink.Visibility = (isOffered && !state.IsManual) || state.Phase == UpdateInstallPhase.Ready || state.IsWorthRetrying
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 

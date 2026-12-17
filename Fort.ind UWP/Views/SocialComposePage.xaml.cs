@@ -43,6 +43,13 @@ namespace Fort.ind_UWP
             if (args != null) Show(args);
         }
 
+        protected override void OnNavigatedFrom(NavigationEventArgs e)
+        {
+            base.OnNavigatedFrom(e);
+
+            if (DeviceKind.IsPhone) Release();
+        }
+
         public void Reopen(object parameter)
         {
             var args = parameter as SocialComposeArgs;
@@ -274,7 +281,7 @@ namespace Fort.ind_UWP
 
         private void Page_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            RememberSize(_sizeDebounce.Restart());
+            if (WindowManagerService.SupportsWindows) RememberSize(_sizeDebounce.Restart());
         }
 
         private async void RememberSize(CancellationToken cancellationToken)

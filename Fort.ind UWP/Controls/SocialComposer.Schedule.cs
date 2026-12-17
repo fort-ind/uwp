@@ -160,7 +160,8 @@ namespace Fort.ind_UWP
                 pastNotice.Style = captionStyle as Style;
             }
 
-            var panel = new StackPanel { Spacing = 12 };
+            var panel = new StackPanel();
+            PanelGap.SetItems(panel, 12);
             panel.Children.Add(new TextBlock
             {
                 Text = LocalizedStrings.Format("SocialScheduleSendsAsFormat", LocalizedStrings.Get(NameKeyFor(_visibility))),

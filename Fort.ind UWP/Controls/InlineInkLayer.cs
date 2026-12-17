@@ -141,7 +141,7 @@ namespace Fort.ind_UWP
             var color = Colors.Black;
             var brush = _box.Foreground as SolidColorBrush;
             if (brush != null) color = brush.Color;
-            else if (_box.ActualTheme == ElementTheme.Dark) color = Colors.White;
+            else if (_box.ThemeNow() == ElementTheme.Dark) color = Colors.White;
 
             var attributes = new InkDrawingAttributes
             {

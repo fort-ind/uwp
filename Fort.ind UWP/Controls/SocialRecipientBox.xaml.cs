@@ -109,7 +109,8 @@ namespace Fort.ind_UWP
             foreach (var user in _recipients)
             {
                 var name = SocialNoteItem.DisplayNameOf(user);
-                var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                var content = new StackPanel { Orientation = Orientation.Horizontal };
+                PanelGap.SetItems(content, 8);
                 content.Children.Add(new TextBlock { Text = user.Handle, VerticalAlignment = VerticalAlignment.Center });
                 content.Children.Add(new FontIcon { Glyph = "", FontSize = 10, IsTextScaleFactorEnabled = false, VerticalAlignment = VerticalAlignment.Center });
 

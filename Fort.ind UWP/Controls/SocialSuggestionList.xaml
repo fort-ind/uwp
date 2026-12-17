@@ -21,7 +21,7 @@
                   IsTabStop="False">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="local:SocialSuggestion">
-                    <Grid ColumnSpacing="12" Padding="0,4,0,4" AutomationProperties.Name="{x:Bind AutomationName}">
+                    <Grid local:PanelGap.Columns="12" Padding="0,4,0,4" AutomationProperties.Name="{x:Bind AutomationName}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="24"/>
                             <ColumnDefinition Width="*"/>

@@ -20,7 +20,7 @@ namespace Fort.ind_UWP
                 args.Handled = true;
                 if (NavSearchBox.Focus(FocusState.Keyboard)) return;
 
-                NavView.IsPaneOpen = true;
+                _menu.IsPaneOpen = true;
                 await Dispatcher.RunAsync(CoreDispatcherPriority.Low, () => { });
                 NavSearchBox.Focus(FocusState.Keyboard);
             }

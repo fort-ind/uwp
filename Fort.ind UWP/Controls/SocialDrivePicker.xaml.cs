@@ -43,9 +43,12 @@ namespace Fort.ind_UWP
 
         private bool _started;
 
+        private const double DialogSurroundings = 50;
+
         public SocialDrivePicker(IEnumerable<string> attachedIds, int limit)
         {
             this.InitializeComponent();
+            RootGrid.Width = WindowFit.Width(RootGrid.Width, DialogSurroundings);
 
             _attachedIds = new HashSet<string>(attachedIds ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
             _limit = Math.Max(0, limit);

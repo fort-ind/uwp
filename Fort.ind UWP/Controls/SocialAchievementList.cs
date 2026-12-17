@@ -45,7 +45,7 @@ namespace Fort.ind_UWP
                 Style = SocialNoteView.StyleOf("BaseTextBlockStyle"),
                 Margin = new Thickness(12, 0, 12, 8)
             };
-            AutomationProperties.SetHeadingLevel(heading, AutomationHeadingLevel.Level2);
+            if (ApiContracts.Has1803) AutomationProperties.SetHeadingLevel(heading, AutomationHeadingLevel.Level2);
 
             var panel = new StackPanel();
             panel.Children.Add(heading);
@@ -61,7 +61,8 @@ namespace Fort.ind_UWP
             var description = SocialAchievements.Description(achievement.Name);
             var date = LocalizedStrings.Format("SocialAchievementUnlockedFormat", RelativeTime.FormatDate(achievement.UnlockedAt));
 
-            var grid = new Grid { ColumnSpacing = 12, Padding = new Thickness(0, 8, 0, 8) };
+            var grid = new Grid { Padding = new Thickness(0, 8, 0, 8) };
+            PanelGap.SetColumns(grid, 12);
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 

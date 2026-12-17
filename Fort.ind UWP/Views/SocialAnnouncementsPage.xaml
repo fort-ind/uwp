@@ -2,6 +2,7 @@
     x:Class="Fort.ind_UWP.SocialAnnouncementsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:contract6Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,6)"
     xmlns:local="using:Fort.ind_UWP"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -13,7 +14,7 @@
     <Page.Resources>
         <DataTemplate x:Key="AnnouncementTemplate" x:DataType="local:SocialAnnouncementItem">
             <Grid Padding="12"
-                  ColumnSpacing="12"
+                  local:PanelGap.Columns="12"
                   BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
                   BorderThickness="0,0,0,1"
                   AutomationProperties.Name="{x:Bind AutomationName}">
@@ -91,10 +92,10 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Padding="12,0,12,8" Spacing="4">
+        <StackPanel Padding="12,0,12,8" local:PanelGap.Items="4">
             <TextBlock x:Uid="SocialAnnouncementsTitle"
                        Style="{StaticResource SubtitleTextBlockStyle}"
-                       AutomationProperties.HeadingLevel="Level2"/>
+                       contract6Present:AutomationProperties.HeadingLevel="Level2"/>
             <TextBlock x:Uid="SocialAnnouncementsCaption"
                        Style="{StaticResource CaptionTextBlockStyle}"
                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"

@@ -56,7 +56,7 @@ namespace Fort.ind_UWP
             {
                 AssociatedObject.TextChanged += OnTextChanged;
                 AssociatedObject.SelectionChanged += OnSelectionChanged;
-                AssociatedObject.PreviewKeyDown += OnPreviewKeyDown;
+                if (ApiContracts.Has1709) AssociatedObject.PreviewKeyDown += OnPreviewKeyDown;
                 AssociatedObject.LostFocus += OnLostFocus;
                 AssociatedObject.Loaded += OnLoaded;
                 AssociatedObject.Unloaded += OnUnloaded;
@@ -74,7 +74,7 @@ namespace Fort.ind_UWP
                 Hide();
                 AssociatedObject.TextChanged -= OnTextChanged;
                 AssociatedObject.SelectionChanged -= OnSelectionChanged;
-                AssociatedObject.PreviewKeyDown -= OnPreviewKeyDown;
+                if (ApiContracts.Has1709) AssociatedObject.PreviewKeyDown -= OnPreviewKeyDown;
                 AssociatedObject.LostFocus -= OnLostFocus;
                 AssociatedObject.Loaded -= OnLoaded;
                 AssociatedObject.Unloaded -= OnUnloaded;
@@ -219,7 +219,7 @@ namespace Fort.ind_UWP
                 EnsurePopup();
                 _tokenStart = start;
                 _tokenEnd = Math.Min(AssociatedObject.SelectionStart, (AssociatedObject.Text ?? "").Length);
-                _list.RequestedTheme = AssociatedObject.ActualTheme;
+                _list.RequestedTheme = AssociatedObject.ThemeNow();
                 _list.Show(suggestions);
                 Place(start, suggestions.Count);
                 _popup.IsOpen = true;

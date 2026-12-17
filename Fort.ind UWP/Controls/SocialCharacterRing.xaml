@@ -8,7 +8,7 @@
     mc:Ignorable="d"
     VerticalAlignment="Center">
 
-    <StackPanel x:Name="RootPanel" Orientation="Horizontal" Spacing="8">
+    <StackPanel x:Name="RootPanel" Orientation="Horizontal" local:PanelGap.Items="8">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LimitStates">
                 <VisualState x:Name="UnderLimit"/>

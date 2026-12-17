@@ -47,6 +47,8 @@ namespace Fort.ind_UWP
     {
         private const int AvatarDecodeSize = 40;
 
+        private const double SingleRowToolbarWidth = 480;
+
         private const double ReplyCollapsedHeight = 36;
 
         private const double ReplyAvatarSize = 32;
@@ -173,12 +175,24 @@ namespace Fort.ind_UWP
             AvatarPicture.ProfilePicture = RemoteImage.Load(uri, AvatarDecodeSize, AvatarDecodeSize);
         }
 
+        private void Toolbar_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (!DeviceKind.IsPhone) return;
+
+            var stacked = e.NewSize.Width < SingleRowToolbarWidth;
+            Grid.SetColumnSpan(ToolButtons, stacked ? 3 : 1);
+            Grid.SetRow(Ring, stacked ? 1 : 0);
+            Grid.SetRow(PostButtons, stacked ? 1 : 0);
+        }
+
         private void AddPostAccelerator(UIElement element)
         {
+            if (!ApiContracts.Has1709) return;
+
             var accelerator = new KeyboardAccelerator { Key = VirtualKey.Enter, Modifiers = VirtualKeyModifiers.Control };
             accelerator.Invoked += PostAccelerator_Invoked;
             element.KeyboardAccelerators.Add(accelerator);
-            element.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+            ShortcutHints.Hide(element);
         }
 
         private void PostAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)

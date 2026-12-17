@@ -67,7 +67,7 @@ namespace Fort.ind_UWP
         private static void Render(RichTextBlock target, FillState state)
         {
             target.Blocks.Clear();
-            target.TextHighlighters.Clear();
+            if (ApiContracts.Has1709) target.TextHighlighters.Clear();
             state.Reset();
 
             var writer = new Writer(target, state);
@@ -317,6 +317,8 @@ namespace Fort.ind_UWP
 
             private void ApplyHighlight(PendingHighlight pending)
             {
+                if (!ApiContracts.Has1709) return;
+
                 try
                 {
                     var start = pending.First.ContentStart.Offset;
@@ -526,7 +528,7 @@ namespace Fort.ind_UWP
                 if (string.IsNullOrEmpty(text)) return;
 
                 var brush = Spoiler(_state.IsDark);
-                var run = new Run { Text = text.Replace('\n', ' ') };
+                var run = new Run { Text = ApiContracts.Has1709 ? text.Replace('\n', ' ') : MfmText.Masked(text) };
                 Apply(run, style);
                 run.Foreground = brush;
                 _state.AddSpoiler(run);
@@ -727,7 +729,7 @@ namespace Fort.ind_UWP
             {
                 _target = target;
                 target.SizeChanged += OnSizeChanged;
-                target.ActualThemeChanged += OnActualThemeChanged;
+                target.AddThemeChanged(OnActualThemeChanged);
             }
 
             public IReadOnlyList<MfmSegment> Segments { get; private set; }

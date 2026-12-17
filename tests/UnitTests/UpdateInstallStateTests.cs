@@ -31,6 +31,15 @@ namespace Fort.ind_UWP.Tests
         }
 
         [TestMethod]
+        public void ManualUpdatesPointAtTheReleasePage()
+        {
+            Assert.AreEqual(UpdateInstallPhase.Idle, UpdateInstallState.Manual.Phase);
+            Assert.IsTrue(UpdateInstallState.Manual.NeedsReleasePage);
+            Assert.IsFalse(UpdateInstallState.Idle.NeedsReleasePage);
+            Assert.IsFalse(UpdateInstallState.Manual.IsSameAs(UpdateInstallState.Idle));
+        }
+
+        [TestMethod]
         public void OnlyIdleAndFailedCanStartADownload()
         {
             Assert.IsTrue(UpdateInstallState.Idle.CanStartDownload);

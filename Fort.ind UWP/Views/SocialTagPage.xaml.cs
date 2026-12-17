@@ -67,6 +67,7 @@ namespace Fort.ind_UWP
         public SocialTagPage()
         {
             this.InitializeComponent();
+            ShortcutHints.Hide(this);
 
             _notes = new SocialFeedCollection<SocialNoteItem>(LoadMoreAsync, SocialFeedPaging.NonEmpty, true);
             _people = new SocialFeedCollection<SocialUserItem>(LoadMorePeopleAsync, SocialFeedPaging.FullPage, false);

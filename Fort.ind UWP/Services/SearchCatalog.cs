@@ -25,7 +25,7 @@ namespace Fort.ind_UWP
 
         private static SearchItem[] BuildStaticItems()
         {
-            return new SearchItem[]
+            var items = new SearchItem[]
             {
                 new SearchItem(LocalizedStrings.Get("SearchItemHome"), AppConstants.CategoryMenu, AppConstants.NavigationLatestNews),
                 new SearchItem(LocalizedStrings.Get("SearchItemLatestNews"), AppConstants.CategoryMenu, AppConstants.NavigationLatestNews),
@@ -80,6 +80,10 @@ namespace Fort.ind_UWP
                 new SearchItem(LocalizedStrings.Get("SearchItemAccount"), AppConstants.CategoryProfile, AppConstants.NavigationProfile),
                 new SearchItem(LocalizedStrings.Get("SearchItemSignIn"), AppConstants.CategoryProfile, AppConstants.NavigationProfile)
             };
+
+            return ApiContracts.Has1709
+                ? items
+                : items.Where(item => item.SettingsSection != AppConstants.SettingsSectionTransparency).ToArray();
         }
 
         private static SearchItem SettingsItem(string titleKey, string section)

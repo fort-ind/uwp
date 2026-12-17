@@ -59,6 +59,7 @@ namespace Fort.ind_UWP
         public GamesPage()
         {
             this.InitializeComponent();
+            ShortcutHints.Hide(this);
 
             this.NavigationCacheMode = Windows.UI.Xaml.Navigation.NavigationCacheMode.Required;
 
@@ -85,6 +86,8 @@ namespace Fort.ind_UWP
 
         private void AddAccelerator(VirtualKey key, TypedEventHandler<KeyboardAccelerator, KeyboardAcceleratorInvokedEventArgs> handler)
         {
+            if (!ApiContracts.Has1709) return;
+
             var accelerator = new KeyboardAccelerator();
             accelerator.Modifiers = VirtualKeyModifiers.Control;
             accelerator.Key = key;

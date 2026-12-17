@@ -21,7 +21,7 @@ namespace Fort.ind_UWP
 
         private static readonly SemaphoreSlim s_gate = new SemaphoreSlim(1, 1);
 
-        private static UpdateInstallState s_state = UpdateInstallState.Idle;
+        private static UpdateInstallState s_state = DeviceKind.IsPhone ? UpdateInstallState.Manual : UpdateInstallState.Idle;
 
         private static CancellationTokenSource s_cancel;
 
@@ -43,6 +43,8 @@ namespace Fort.ind_UWP
 
         public static async Task<Version> RestoreAsync()
         {
+            if (State.IsManual) return null;
+
             await s_gate.WaitAsync();
             try
             {
@@ -97,6 +99,8 @@ namespace Fort.ind_UWP
 
         public static async Task DownloadAsync()
         {
+            if (State.IsManual) return;
+
             if (!TryMove(state => state.CanStartDownload, UpdateInstallState.Downloading(null, 0, false))) return;
 
             using (var cancel = new CancellationTokenSource())

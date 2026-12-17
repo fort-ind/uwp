@@ -85,7 +85,7 @@ namespace Fort.ind_UWP
 
         private bool IsReleased => _released;
 
-        private AcrylicBrush _tabBackdropBrush;
+        private Brush _tabBackdropBrush;
 
         public ProfilePage()
         {

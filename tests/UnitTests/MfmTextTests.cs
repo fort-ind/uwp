@@ -316,6 +316,24 @@ namespace Fort.ind_UWP.Tests
         }
 
         [TestMethod]
+        public void MaskedHidesEveryVisibleCharacterButKeepsSpaces()
+        {
+            Assert.AreEqual("\u2588\u2588 \u2588\u2588\u2588", MfmText.Masked("it dog"));
+        }
+
+        [TestMethod]
+        public void MaskedDrawsOneBlockPerEmojiAndTurnsLineBreaksIntoSpaces()
+        {
+            Assert.AreEqual("\u2588 \u2588", MfmText.Masked("\U0001F600\na"));
+        }
+
+        [TestMethod]
+        public void MaskedOfNothingIsEmpty()
+        {
+            Assert.AreEqual("", MfmText.Masked(null));
+        }
+
+        [TestMethod]
         public void PlainNameStripsEmojiCodes()
         {
             Assert.AreEqual("Alice", MfmText.PlainName(":blob: Alice :wave:").Trim());

@@ -27,6 +27,11 @@ namespace Fort.ind_UWP
             get { return s_mainDispatcher; }
         }
 
+        public static bool SupportsWindows
+        {
+            get { return !DeviceKind.IsPhone; }
+        }
+
         public static bool IsSecondaryView
         {
             get
@@ -45,7 +50,7 @@ namespace Fort.ind_UWP
 
         public static async Task<bool> ShowAsync(string navTag, string title, string header, Type pageType)
         {
-            if (string.IsNullOrEmpty(navTag) || pageType == null) return false;
+            if (!SupportsWindows || string.IsNullOrEmpty(navTag) || pageType == null) return false;
 
             if (IsSecondaryView)
             {
@@ -68,6 +73,12 @@ namespace Fort.ind_UWP
         public static async Task<bool> ShowKeyedAsync(WindowRequest request)
         {
             if (request == null || string.IsNullOrEmpty(request.Key) || request.PageType == null) return false;
+
+            if (!SupportsWindows)
+            {
+                var shell = MainPage.Current;
+                return shell != null && shell.OpenInPlace(request);
+            }
 
             if (!IsSecondaryView) CaptureMainView();
 
@@ -138,6 +149,12 @@ namespace Fort.ind_UWP
 
         public static async Task CloseAccountScopedWindowsAsync()
         {
+            if (!SupportsWindows)
+            {
+                MainPage.Current?.CloseWindowPages();
+                return;
+            }
+
             var mainDispatcher = s_mainDispatcher;
             if (mainDispatcher == null) return;
 
@@ -217,6 +234,12 @@ namespace Fort.ind_UWP
 
         public static void CloseCurrentWindow()
         {
+            if (!SupportsWindows)
+            {
+                MainPage.Current?.CloseInPlacePage();
+                return;
+            }
+
             if (!IsSecondaryView) return;
 
             var view = FindById(ApplicationView.GetForCurrentView().Id);
@@ -227,6 +250,12 @@ namespace Fort.ind_UWP
         {
             try
             {
+                if (!SupportsWindows)
+                {
+                    MainPage.Current?.RetitleInPlacePage(title);
+                    return;
+                }
+
                 var rootFrame = Window.Current.Content as Frame;
                 var page = rootFrame == null ? null : rootFrame.Content as SecondaryWindowPage;
                 if (page != null) page.UpdateTitle(title);

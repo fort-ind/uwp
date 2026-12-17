@@ -82,7 +82,7 @@ namespace Fort.ind_UWP
         {
             if (_window == null) return;
 
-            ApplyState(_window.CoreWindow.ActivationMode != CoreWindowActivationMode.Deactivated);
+            ApplyState(!ApiContracts.Has1709 || _window.CoreWindow.ActivationMode != CoreWindowActivationMode.Deactivated);
         }
 
         private void ApplyState(bool active)

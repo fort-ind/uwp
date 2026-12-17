@@ -43,7 +43,7 @@
                       Padding="40"
                       MaxWidth="420">
 
-                    <StackPanel Spacing="16">
+                    <StackPanel local:PanelGap.Items="16">
                         <StackPanel HorizontalAlignment="Center" Margin="0,0,0,16">
                             <FontIcon Glyph="&#xE72E;"
                                       FontSize="48"
@@ -78,7 +78,7 @@
                                 HorizontalAlignment="Stretch"
                                 Click="SignInButton_Click"
                                 Style="{StaticResource AccentButtonStyle}">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" local:PanelGap.Items="8">
                                 <FontIcon Glyph="&#xE774;" FontSize="14" AutomationProperties.AccessibilityView="Raw"/>
                                 <TextBlock x:Uid="LoginSignInWithFort"/>
                             </StackPanel>
@@ -99,7 +99,7 @@
         <Grid x:Name="LoadingOverlay"
               Background="{ThemeResource SystemControlPageBackgroundMediumAltMediumBrush}"
               Visibility="Collapsed">
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" local:PanelGap.Items="8">
                 <ProgressRing x:Uid="LoginWaitingForSignIn" IsActive="True" Width="40" Height="40" HorizontalAlignment="Center"/>
                 <TextBlock x:Uid="LoginWaitingForFortSocial" x:Name="WaitingText" Margin="0,12,0,0"
                            Foreground="{ThemeResource SystemControlForegroundBaseMediumHighBrush}"

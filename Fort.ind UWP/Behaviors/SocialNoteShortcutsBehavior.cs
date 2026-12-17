@@ -18,7 +18,7 @@ namespace Fort.ind_UWP
 
             try
             {
-                AssociatedObject.ContainerContentChanging += OnContainerContentChanging;
+                if (ApiContracts.Has1709) AssociatedObject.ContainerContentChanging += OnContainerContentChanging;
             }
             catch (Exception ex)
             {
@@ -59,7 +59,9 @@ namespace Fort.ind_UWP
 
         internal static void Add(UIElement target, DependencyObject scope)
         {
-            target.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+            if (!ApiContracts.Has1709) return;
+
+            ShortcutHints.Hide(target);
 
             foreach (var key in s_keys)
             {

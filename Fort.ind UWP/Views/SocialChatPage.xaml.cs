@@ -44,6 +44,7 @@ namespace Fort.ind_UWP
         public SocialChatPage()
         {
             this.InitializeComponent();
+            ShortcutHints.Hide(this);
 
             ChatView.PersonResolved += ChatView_PersonResolved;
             ChatView.Left += ChatView_Left;

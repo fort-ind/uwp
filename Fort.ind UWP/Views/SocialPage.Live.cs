@@ -296,7 +296,8 @@ namespace Fort.ind_UWP
             if (grid == null) return;
 
             var text = new TextBlock { Style = (Style)Resources["SocialNewPostsPillTextStyle"] };
-            var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            var content = new StackPanel { Orientation = Orientation.Horizontal };
+            PanelGap.SetItems(content, 8);
             content.Children.Add(new FontIcon { Glyph = "", FontSize = 16, IsTextScaleFactorEnabled = false });
             content.Children.Add(text);
 

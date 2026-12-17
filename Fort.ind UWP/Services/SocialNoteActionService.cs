@@ -530,7 +530,8 @@ namespace Fort.ind_UWP
             Windows.UI.Xaml.Automation.AutomationProperties.SetName(box, LocalizedStrings.Get("SocialReportDialogBoxName"));
             PenHandwritingBehavior.AttachTo(box);
 
-            var body = new StackPanel { Spacing = 12 };
+            var body = new StackPanel();
+            PanelGap.SetItems(body, 12);
             body.Children.Add(new TextBlock
             {
                 Text = LocalizedStrings.Get("SocialReportDialogBody"),

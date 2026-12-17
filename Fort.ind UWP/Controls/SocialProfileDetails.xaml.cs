@@ -205,7 +205,8 @@ namespace Fort.ind_UWP
                 tag.BorderBrush = new SolidColorBrush(color);
             }
 
-            var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+            var content = new StackPanel { Orientation = Orientation.Horizontal };
+            PanelGap.SetItems(content, 4);
 
             var iconUri = WebLauncher.TryCreateFetchUri(role.IconUrl);
             if (iconUri != null)

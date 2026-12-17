@@ -2,6 +2,7 @@
     x:Class="Fort.ind_UWP.SocialChatRoomPanel"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:contract6Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,6)"
     xmlns:local="using:Fort.ind_UWP"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -10,12 +11,12 @@
 
     <UserControl.Resources>
         <DataTemplate x:Key="SocialChatMemberTemplate" x:DataType="local:SocialChatMemberItem">
-            <Grid Padding="0,8,0,8" ColumnSpacing="12" AutomationProperties.Name="{x:Bind AutomationName}">
+            <Grid Padding="0,8,0,8" local:PanelGap.Columns="12" AutomationProperties.Name="{x:Bind AutomationName}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="32"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <PersonPicture Width="32" Height="32"
+                <local:PersonAvatar Width="32" Height="32"
                                VerticalAlignment="Center"
                                DisplayName="{x:Bind PlainName}"
                                ProfilePicture="{x:Bind Avatar}"
@@ -78,7 +79,7 @@
         </Grid.RowDefinitions>
 
         <Grid Padding="16,8,8,8"
-              ColumnSpacing="8"
+              local:PanelGap.Columns="8"
               BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
               BorderThickness="0,0,0,1">
             <Grid.ColumnDefinitions>
@@ -88,7 +89,7 @@
             <TextBlock x:Uid="SocialChatRoomInfoHeader"
                        VerticalAlignment="Center"
                        Style="{StaticResource BaseTextBlockStyle}"
-                       AutomationProperties.HeadingLevel="Level2"/>
+                       contract6Present:AutomationProperties.HeadingLevel="Level2"/>
             <Button x:Uid="SocialChatRoomInfoCloseButton" x:Name="CloseButton"
                     Grid.Column="1"
                     Style="{StaticResource ButtonRevealStyle}"
@@ -160,7 +161,7 @@
                 <TextBlock x:Name="MembersHeading"
                            Margin="16,24,16,8"
                            Style="{StaticResource BaseTextBlockStyle}"
-                           AutomationProperties.HeadingLevel="Level3"/>
+                           contract6Present:AutomationProperties.HeadingLevel="Level3"/>
 
                 <StackPanel x:Name="InvitePanel" Margin="16,0,16,8" Visibility="Collapsed">
                     <AutoSuggestBox x:Uid="SocialChatRoomInviteSearch" x:Name="InviteSearch"
@@ -211,7 +212,7 @@
                     <TextBlock x:Name="InvitedHeading"
                                Margin="16,24,16,8"
                                Style="{StaticResource BaseTextBlockStyle}"
-                               AutomationProperties.HeadingLevel="Level3"/>
+                               contract6Present:AutomationProperties.HeadingLevel="Level3"/>
                     <ListView x:Uid="SocialChatRoomInvitedList" x:Name="InvitedList"
                               SelectionMode="None"
                               IsItemClickEnabled="True"

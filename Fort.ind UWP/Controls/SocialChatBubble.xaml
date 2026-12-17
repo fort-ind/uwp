@@ -2,6 +2,7 @@
     x:Class="Fort.ind_UWP.SocialChatBubble"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:contract6Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,6)"
     xmlns:local="using:Fort.ind_UWP"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -59,7 +60,7 @@
 
         <Grid x:Name="DayDivider"
               Margin="0,16,0,8"
-              ColumnSpacing="12"
+              local:PanelGap.Columns="12"
               Visibility="Collapsed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -74,7 +75,7 @@
                        Grid.Column="1"
                        Style="{StaticResource CaptionTextBlockStyle}"
                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                       AutomationProperties.HeadingLevel="Level3"/>
+                       contract6Present:AutomationProperties.HeadingLevel="Level3"/>
             <Rectangle Grid.Column="2"
                        Height="1"
                        VerticalAlignment="Center"
@@ -103,7 +104,7 @@
                         IsTabStop="False"
                         Click="AvatarButton_Click">
                     <Grid>
-                        <PersonPicture x:Name="AvatarPicture"
+                        <local:PersonAvatar x:Name="AvatarPicture"
                                        Width="32" Height="32"
                                        AutomationProperties.AccessibilityView="Raw"/>
                         <local:SocialPresenceDot x:Name="PresenceDot"

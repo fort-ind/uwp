@@ -176,7 +176,8 @@ namespace Fort.ind_UWP
                 if (selected == null || selected == args.NewFocusedElement) return;
                 if (!selected.IsEnabled || !selected.IsShown()) return;
 
-                args.TrySetNewFocusedElement(selected);
+                if (ApiContracts.Has1803) args.TrySetNewFocusedElement(selected);
+                else args.NewFocusedElement = selected;
             }
             catch (Exception ex)
             {
@@ -292,13 +293,7 @@ namespace Fort.ind_UWP
                         seedColor = ColorHelper.HexToColor("#1E3A5F");
                     }
 
-                    ColorPicker picker = new ColorPicker()
-                    {
-                        IsAlphaEnabled = false,
-                        IsHexInputVisible = true,
-                        IsColorChannelTextInputVisible = true,
-                        Color = seedColor
-                    };
+                    var picker = new ColorChooser { Color = seedColor };
 
                     ContentDialog dialog = new ContentDialog()
                     {
@@ -310,8 +305,7 @@ namespace Fort.ind_UWP
                     };
                     DialogService.AttachToOwner(dialog, this);
 
-                    TypedEventHandler<ColorPicker, ColorChangedEventArgs> previewHandler =
-                        (s, args) => AppearanceService.SetTint(ColorHelper.ColorToHex(args.NewColor), false);
+                    Action<Color> previewHandler = color => AppearanceService.SetTint(ColorHelper.ColorToHex(color), false);
                     picker.ColorChanged += previewHandler;
 
                     var result = await dialog.ShowAsync();

@@ -14,10 +14,13 @@ namespace Fort.ind_UWP
 
         private bool _requested;
 
+        private const double FlyoutSurroundings = 28;
+
         private SocialEditHistoryView(SocialNote note)
         {
             _note = note;
             InitializeComponent();
+            Width = WindowFit.Width(Width, FlyoutSurroundings);
         }
 
         public static void ShowAt(FrameworkElement anchor, SocialNoteItem item)

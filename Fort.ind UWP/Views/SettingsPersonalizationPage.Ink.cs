@@ -11,6 +11,7 @@ namespace Fort.ind_UWP
         {
             InkMouseToggle.IsOn = InkSettingsService.InkWithMouse;
             InkTouchPanToggle.IsOn = InkSettingsService.TouchPansAfterPen;
+            if (!ApiContracts.Has1803) InkPenTextModeCombo.Items.Remove(InkPenTextModeWindowsView);
             var mode = InkSettingsService.PenTextMode.ToString();
             InkPenTextModeCombo.SelectedItem = InkPenTextModeCombo.Items
                                                                   .OfType<ComboBoxItem>()

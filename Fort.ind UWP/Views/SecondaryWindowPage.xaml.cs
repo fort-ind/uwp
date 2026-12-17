@@ -43,6 +43,7 @@ namespace Fort.ind_UWP
         public SecondaryWindowPage()
         {
             this.InitializeComponent();
+            ShortcutHints.Hide(this);
 
             AddBackAccelerators();
             _handlers.Add(SubscribeWindow, UnsubscribeWindow);
@@ -417,7 +418,7 @@ namespace Fort.ind_UWP
                 coreTitleBar.IsVisibleChanged += OnTitleBarIsVisibleChanged;
 
                 _accessibilitySettings.HighContrastChanged += OnHighContrastChanged;
-                ActualThemeChanged += OnActualThemeChanged;
+                this.AddThemeChanged(OnActualThemeChanged);
 
                 SystemNavigationManager.GetForCurrentView().BackRequested += OnSystemBackRequested;
                 Window.Current.CoreWindow.PointerPressed += OnCoreWindowPointerPressed;
@@ -507,7 +508,7 @@ namespace Fort.ind_UWP
                 coreTitleBar.IsVisibleChanged -= OnTitleBarIsVisibleChanged;
 
                 _accessibilitySettings.HighContrastChanged -= OnHighContrastChanged;
-                ActualThemeChanged -= OnActualThemeChanged;
+                this.RemoveThemeChanged(OnActualThemeChanged);
 
                 SystemNavigationManager.GetForCurrentView().BackRequested -= OnSystemBackRequested;
                 Window.Current.CoreWindow.PointerPressed -= OnCoreWindowPointerPressed;
@@ -628,6 +629,8 @@ namespace Fort.ind_UWP
 
         private void AddBackAccelerator(VirtualKey key, VirtualKeyModifiers modifiers)
         {
+            if (!ApiContracts.Has1709) return;
+
             var accelerator = new KeyboardAccelerator();
             accelerator.Key = key;
             accelerator.Modifiers = modifiers;

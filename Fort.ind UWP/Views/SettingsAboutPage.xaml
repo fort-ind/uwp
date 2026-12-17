@@ -2,6 +2,7 @@
     x:Class="Fort.ind_UWP.SettingsAboutPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:contract6Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,6)"
     xmlns:local="using:Fort.ind_UWP"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -67,14 +68,14 @@
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                    HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0"/>
 
-                        <StackPanel x:Name="LinksPanel" Orientation="Horizontal" Spacing="24"
+                        <StackPanel x:Name="LinksPanel" Orientation="Horizontal" local:PanelGap.Items="24"
                                     HorizontalAlignment="Center" Margin="0,16,0,0">
                             <HyperlinkButton x:Uid="WebsiteLink"
                                              NavigateUri="https://fort1nd.com"
                                              Padding="0" MinHeight="40"
                                              HorizontalAlignment="Center"
                                              VerticalContentAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                                     <FontIcon Glyph="&#xE774;" FontSize="16" AutomationProperties.AccessibilityView="Raw"/>
                                     <TextBlock x:Uid="MainWebsite" Style="{StaticResource BodyTextBlockStyle}"
                                                TextDecorations="Underline"/>
@@ -85,7 +86,7 @@
                                              Padding="0" MinHeight="40"
                                              HorizontalAlignment="Center"
                                              VerticalContentAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                                     <FontIcon Glyph="&#xE943;" FontSize="16" AutomationProperties.AccessibilityView="Raw"/>
                                     <TextBlock x:Uid="MainSourceCode" Style="{StaticResource BodyTextBlockStyle}"
                                                TextDecorations="Underline"/>
@@ -96,7 +97,7 @@
                                              Padding="0" MinHeight="40"
                                              HorizontalAlignment="Center"
                                              VerticalContentAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                                     <FontIcon Glyph="&#xE946;" FontSize="16" AutomationProperties.AccessibilityView="Raw"/>
                                     <TextBlock x:Uid="MainReportABug" Style="{StaticResource BodyTextBlockStyle}"
                                                TextDecorations="Underline"/>
@@ -121,7 +122,7 @@
                                     MinWidth="0"
                                     localContract7Present:CornerRadius="0"
                                     Padding="16,12"
-                                    AutomationProperties.HeadingLevel="Level2"
+                                    contract6Present:AutomationProperties.HeadingLevel="Level2"
                                     Click="UpdatesHeader_Click">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -202,7 +203,7 @@
                                             HorizontalAlignment="Center"
                                             Click="CheckForUpdatesButton_Click"
                                             Style="{StaticResource ButtonRevealStyle}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                                             <FontIcon Glyph="&#xE895;" FontSize="14" AutomationProperties.AccessibilityView="Raw"/>
                                             <TextBlock x:Uid="CheckForUpdatesButtonText"/>
                                         </StackPanel>
@@ -233,7 +234,7 @@
                                     MinWidth="0"
                                     localContract7Present:CornerRadius="0"
                                     Padding="16,12"
-                                    AutomationProperties.HeadingLevel="Level2"
+                                    contract6Present:AutomationProperties.HeadingLevel="Level2"
                                     Click="WelcomeHeader_Click">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -276,7 +277,7 @@
                                         Click="ResetWelcomeButton_Click"
                                         HorizontalAlignment="Center"
                                         Style="{StaticResource ButtonRevealStyle}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                                         <FontIcon Glyph="&#xE72C;" FontSize="14" AutomationProperties.AccessibilityView="Raw"/>
                                         <TextBlock x:Uid="MainShowWelcomeDialogAgain"/>
                                     </StackPanel>
@@ -285,7 +286,7 @@
                         </StackPanel>
                     </Border>
 
-                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" local:PanelGap.Items="8" HorizontalAlignment="Center">
                         <FontIcon Glyph="&#xE734;" FontSize="10" VerticalAlignment="Center"
                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                   AutomationProperties.AccessibilityView="Raw"/>
@@ -299,9 +300,9 @@
                     </StackPanel>
 
                     <StackPanel x:Name="DiagnosticsSection" x:Load="False" HorizontalAlignment="Center" MaxWidth="480"
-                                Margin="0,40,0,0" Spacing="12">
+                                Margin="0,40,0,0" local:PanelGap.Items="12">
                         <TextBlock x:Uid="DiagnosticsTitle" Style="{StaticResource SubtitleTextBlockStyle}"
-                                   AutomationProperties.HeadingLevel="Level2"
+                                   contract6Present:AutomationProperties.HeadingLevel="Level2"
                                    TextAlignment="Center" Margin="0,0,0,8"/>
                         <TextBlock x:Uid="DiagnosticsDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}"
@@ -314,7 +315,7 @@
                                 Click="RefreshMemoryButton_Click"
                                 HorizontalAlignment="Center"
                                 Style="{StaticResource ButtonRevealStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                            <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                                 <FontIcon Glyph="&#xE72C;" FontSize="14" AutomationProperties.AccessibilityView="Raw"/>
                                 <TextBlock x:Uid="RefreshMemoryButtonText"/>
                             </StackPanel>
@@ -323,7 +324,7 @@
                                 Click="CopyDiagnosticsButton_Click"
                                 HorizontalAlignment="Center"
                                 Style="{StaticResource ButtonRevealStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                            <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                                 <FontIcon Glyph="&#xE8C8;" FontSize="14" AutomationProperties.AccessibilityView="Raw"/>
                                 <TextBlock x:Uid="CopyDiagnosticsButtonText"/>
                             </StackPanel>

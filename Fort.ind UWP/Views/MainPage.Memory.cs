@@ -35,7 +35,7 @@ namespace Fort.ind_UWP
         private static bool IsSubPage(Page page)
         {
             return page is SocialNotePage || page is SocialTagPage || page is SocialUserListPage || page is SocialScheduledPage
-                   || page is SocialAnnouncementsPage || page is LoginPage;
+                   || page is SocialAnnouncementsPage || page is LoginPage || page is SocialUserPage || page is SocialComposePage;
         }
 
         private void ScheduleUnload(Page page)

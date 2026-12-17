@@ -64,7 +64,7 @@ namespace Fort.ind_UWP
             {
                 _args = e.Parameter as SocialChatArgs;
                 if (_args != null && e.NavigationMode == NavigationMode.Back) _args = _args.WithFocus(null);
-                ChatView.CanPopOut = !IsOwnWindow;
+                ChatView.CanPopOut = WindowManagerService.SupportsWindows && !IsOwnWindow;
                 if (_args != null && SocialContentService.IsCurrentAccount(_args.Account)) ChatView.Open(_args);
             }
             catch (Exception ex)

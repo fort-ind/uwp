@@ -12,6 +12,12 @@ namespace Fort.ind_UWP
             {
                 if (source == null || string.IsNullOrEmpty(message)) return;
 
+                if (!ApiContracts.Has1709)
+                {
+                    AnnounceLiveRegion(source);
+                    return;
+                }
+
                 var peer = FrameworkElementAutomationPeer.FromElement(source)
                            ?? FrameworkElementAutomationPeer.CreatePeerForElement(source);
                 if (peer == null) return;

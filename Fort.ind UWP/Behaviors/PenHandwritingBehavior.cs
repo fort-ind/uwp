@@ -167,17 +167,17 @@ namespace Fort.ind_UWP
         {
             if (_box == null) return;
 
-            HookView(_box.HandwritingView);
+            if (ApiContracts.Has1803) HookView(_box.HandwritingView);
 
             var version = InkSettingsService.Version;
             if (version == _appliedVersion) return;
             _appliedVersion = version;
 
             var mode = InkSettingsService.PenTextMode;
-            var viewEnabled = mode == PenTextMode.WindowsView || (mode == PenTextMode.WriteOnBox && !WriteOnBox);
+            var viewEnabled = ApiContracts.Has1803 && (mode == PenTextMode.WindowsView || (mode == PenTextMode.WriteOnBox && !WriteOnBox));
             _writeOnBox = WriteOnBox && mode == PenTextMode.WriteOnBox;
 
-            _box.IsHandwritingViewEnabled = viewEnabled;
+            if (ApiContracts.Has1803) _box.IsHandwritingViewEnabled = viewEnabled;
             _useFont = viewEnabled && InkSettingsService.HandwritingFont;
             UpdateFont();
             if (!_writeOnBox) CloseLayer();
@@ -247,7 +247,7 @@ namespace Fort.ind_UWP
 
         private void UpdateFont()
         {
-            if (_box == null) return;
+            if (_box == null || !ApiContracts.Has1803) return;
 
             var view = _box.HandwritingView;
             var name = view != null && view.IsOpen && _useFont

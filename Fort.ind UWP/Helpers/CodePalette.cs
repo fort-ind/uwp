@@ -75,7 +75,7 @@ namespace Fort.ind_UWP
 
         public static bool IsDark(FrameworkElement element)
         {
-            var theme = element == null ? ElementTheme.Default : element.ActualTheme;
+            var theme = element == null ? ElementTheme.Default : element.ThemeNow();
             if (theme == ElementTheme.Dark) return true;
             if (theme == ElementTheme.Light) return false;
 

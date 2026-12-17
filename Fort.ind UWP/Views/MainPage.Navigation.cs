@@ -29,15 +29,15 @@ namespace Fort.ind_UWP
             var user = ProfileService.CurrentUser;
             if (user != null)
             {
-                ProfileNavItem.Content = user.DisplayName;
+                _profileItem.Content = user.DisplayName;
                 if (string.IsNullOrWhiteSpace(user.DisplayName))
                 {
-                    ProfileNavItem.Content = user.Username;
+                    _profileItem.Content = user.Username;
                 }
             }
             else
             {
-                ProfileNavItem.Content = LocalizedStrings.Get("ProfileNavItem/Content");
+                _profileItem.Content = LocalizedStrings.Get("ProfileNavItem/Content");
             }
 
             UpdateProfileNavIcon(user == null ? null : user.AvatarUrl);
@@ -55,7 +55,7 @@ namespace Fort.ind_UWP
 
                 if (string.IsNullOrWhiteSpace(avatarUrl))
                 {
-                    ProfileNavItem.Icon = new SymbolIcon(Symbol.Contact);
+                    _menu.SetIcon(_profileItem, new SymbolIcon(Symbol.Contact));
                     return;
                 }
 
@@ -69,7 +69,7 @@ namespace Fort.ind_UWP
                 if (iconUri == null)
                 {
                     _navAvatarUrl = null;
-                    ProfileNavItem.Icon = new SymbolIcon(Symbol.Contact);
+                    _menu.SetIcon(_profileItem, new SymbolIcon(Symbol.Contact));
                     return;
                 }
 
@@ -78,7 +78,7 @@ namespace Fort.ind_UWP
                 icon.UriSource = iconUri;
                 icon.Width = 16;
                 icon.Height = 16;
-                ProfileNavItem.Icon = icon;
+                _menu.SetIcon(_profileItem, icon);
             }
             catch (Exception ex)
             {
@@ -106,10 +106,13 @@ namespace Fort.ind_UWP
 
                 ClosePaneUnlessExpanded();
 
-                UpdateAppTitleVisibility(NavView.IsPaneOpen);
+                if (NavView != null)
+                {
+                    UpdateAppTitleVisibility(NavView.IsPaneOpen);
 
-                AlignPaneToggleButton();
-                ApplyNavViewTitleBarPadding(CoreApplication.GetCurrentView().TitleBar);
+                    AlignPaneToggleButton();
+                    ApplyNavViewTitleBarPadding(CoreApplication.GetCurrentView().TitleBar);
+                }
                 MarkNavigationPaneLandmark();
 
                 if (!SocialNotificationService.OwnsBadge)
@@ -130,18 +133,19 @@ namespace Fort.ind_UWP
 
         private void NavView_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
         {
-            if (args.IsSettingsInvoked)
+            ShowInvokedItem(args.IsSettingsInvoked, args.IsSettingsInvoked ? null : InvokedNavItem(args));
+        }
+
+        private void ShowInvokedItem(bool isSettings, ContentControl invokedItem)
+        {
+            if (isSettings)
             {
                 ShowContent(AppConstants.NavigationSettings, true);
             }
-            else
+            else if (invokedItem != null)
             {
-                var invokedItem = InvokedNavItem(args);
-                if (invokedItem != null)
-                {
-                    var tag = invokedItem.Tag?.ToString() ?? AppConstants.NavigationLatestNews;
-                    ShowContent(tag, true);
-                }
+                var tag = invokedItem.Tag?.ToString() ?? AppConstants.NavigationLatestNews;
+                ShowContent(tag, true);
             }
 
             ClosePaneUnlessExpanded();
@@ -165,10 +169,9 @@ namespace Fort.ind_UWP
 
         private bool ClosePaneUnlessExpanded()
         {
-            var displayMode = NavView.DisplayMode;
-            if (displayMode == NavigationViewDisplayMode.Expanded || !NavView.IsPaneOpen) return false;
+            if (_menu.IsExpanded || !_menu.IsPaneOpen) return false;
 
-            NavView.IsPaneOpen = false;
+            _menu.IsPaneOpen = false;
             return true;
         }
 
@@ -285,7 +288,7 @@ namespace Fort.ind_UWP
         private string TitleSection(string tag)
         {
             var header = HeaderFor(tag);
-            NavView.Header = header;
+            _menu.Header = header;
             RememberLastNavTag(tag);
 
             Windows.UI.Xaml.Automation.AutomationProperties.SetName(ContentHost, header);
@@ -334,7 +337,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                var pane = VisualTreeSearch.FindDescendantByName(NavView, "PaneContentGrid");
+                var pane = VisualTreeSearch.FindDescendantByName(_menu.View, "PaneContentGrid");
                 if (pane == null)
                 {
                     Debug.WriteLine("MainPage: PaneContentGrid not found; navigation landmark not set.");
@@ -493,24 +496,12 @@ namespace Fort.ind_UWP
         {
             if (tag == AppConstants.NavigationSettings)
             {
-                NavView.SelectedItem = NavView.SettingsItem;
+                _menu.SelectSettings();
                 return;
             }
 
-            foreach (var item in NavView.MenuItems)
-            {
-                var navItem = item as NavigationViewItem;
-                if (navItem != null && (navItem.Tag as string) == tag)
-                {
-                    NavView.SelectedItem = navItem;
-                    return;
-                }
-            }
-
-            if (NavView.MenuItems.Count > 0)
-            {
-                NavView.SelectedItem = NavView.MenuItems[0];
-            }
+            var item = _menu.Items.FirstOrDefault(candidate => (candidate.Tag as string) == tag) ?? _menu.Items.FirstOrDefault();
+            if (item != null) _menu.Select(item);
         }
 
         private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
@@ -522,8 +513,9 @@ namespace Fort.ind_UWP
                     PruneContentBackStack(e.SourcePageType);
                 }
 
-                TitleBarBackButton.IsEnabled = ContentFrame.CanGoBack;
+                UpdateBackButton();
                 TrackContentPage(e.Content as Page);
+                TrackUserPage(e.Content as Page);
 
                 var tagArgs = e.Content is SocialTagPage ? e.Parameter as SocialTagArgs : null;
                 var settingsCategory = SettingsCategory.ForPage(e.SourcePageType);
@@ -543,6 +535,10 @@ namespace Fort.ind_UWP
                 {
                     TitleSubPage(LocalizedStrings.Format(tagArgs.IsSearch ? "SocialSearchTitleFormat" : "SocialTagTitleFormat", tagArgs.Tag));
                 }
+                else if (TitleInPlacePage(e.Content as Page, e.Parameter))
+                {
+                    return;
+                }
                 else if (e.NavigationMode == NavigationMode.Back)
                 {
                     ShowSectionAfterBack(e.Parameter as string);
@@ -554,9 +550,14 @@ namespace Fort.ind_UWP
             }
         }
 
+        private void UpdateBackButton()
+        {
+            if (TitleBarBackButton != null) TitleBarBackButton.IsEnabled = ContentFrame.CanGoBack;
+        }
+
         private void TitleSubPage(string header)
         {
-            NavView.Header = header;
+            _menu.Header = header;
             Windows.UI.Xaml.Automation.AutomationProperties.SetName(ContentHost, header);
             NameContentRegion(header);
         }
@@ -568,7 +569,7 @@ namespace Fort.ind_UWP
             SelectNavItemForTag(AppConstants.NavigationSettings);
             RememberLastNavTag(AppConstants.NavigationSettings);
 
-            NavView.Header = category;
+            _menu.Header = category;
             Windows.UI.Xaml.Automation.AutomationProperties.SetName(ContentHost, header);
             NameContentRegion(header);
 
@@ -601,6 +602,8 @@ namespace Fort.ind_UWP
             try
             {
                 var stack = ContentFrame.BackStack;
+                if (PruneInPlaceBackStack(currentPageType)) return;
+
                 var intoThread = SocialThreads.IsInPlacePage(currentPageType);
                 var intoConversation = currentPageType == typeof(SocialChatConversationPage);
 
@@ -611,6 +614,7 @@ namespace Fort.ind_UWP
                         || type == typeof(SocialUserListPage)
                         || type == typeof(SocialScheduledPage)
                         || type == typeof(SocialAnnouncementsPage)
+                        || IsWindowPage(type)
                         || (!intoConversation && type == typeof(SocialChatConversationPage))
                         || (!intoThread && SocialThreads.IsInPlacePage(type)))
                     {
@@ -662,6 +666,8 @@ namespace Fort.ind_UWP
 
         private void AddBackAccelerator(VirtualKey key, VirtualKeyModifiers modifiers)
         {
+            if (!ApiContracts.Has1709) return;
+
             var accelerator = new KeyboardAccelerator();
             accelerator.Key = key;
             accelerator.Modifiers = modifiers;

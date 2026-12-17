@@ -137,6 +137,8 @@ namespace Fort.ind_UWP
 
         private void AddAccelerator(VirtualKey key, VirtualKeyModifiers modifiers, Action<KeyboardAccelerator, KeyboardAcceleratorInvokedEventArgs> action)
         {
+            if (!ApiContracts.Has1709) return;
+
             var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
             accelerator.Invoked += (sender, args) =>
             {
@@ -151,7 +153,7 @@ namespace Fort.ind_UWP
                 }
             };
             KeyboardAccelerators.Add(accelerator);
-            KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+            ShortcutHints.Hide(this);
         }
 
         private void SocialDrawingSurface_Loaded(object sender, RoutedEventArgs e)

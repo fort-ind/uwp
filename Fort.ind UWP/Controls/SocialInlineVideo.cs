@@ -110,7 +110,7 @@ namespace Fort.ind_UWP
             if (poster != null) _element.PosterSource = poster;
             AutomationProperties.SetName(_element, AutomationNameFor(file));
 
-            _element.PreviewKeyDown += Element_PreviewKeyDown;
+            if (ApiContracts.Has1709) _element.PreviewKeyDown += Element_PreviewKeyDown;
             _element.SizeChanged += Element_SizeChanged;
             _fullWindowToken = _element.RegisterPropertyChangedCallback(MediaPlayerElement.IsFullWindowProperty, Element_IsFullWindowChanged);
             _element.Loaded += Element_Loaded;
@@ -360,7 +360,7 @@ namespace Fort.ind_UWP
             if (element == null) return;
 
             element.Loaded -= Element_Loaded;
-            element.PreviewKeyDown -= Element_PreviewKeyDown;
+            if (ApiContracts.Has1709) element.PreviewKeyDown -= Element_PreviewKeyDown;
             element.SizeChanged -= Element_SizeChanged;
             element.UnregisterPropertyChangedCallback(MediaPlayerElement.IsFullWindowProperty, _fullWindowToken);
         }
@@ -416,11 +416,11 @@ namespace Fort.ind_UWP
 
             var panel = new StackPanel
             {
-                Spacing = 8,
                 Margin = new Thickness(12),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            PanelGap.SetItems(panel, 8);
             panel.Children.Add(new FontIcon
             {
                 Glyph = "\uE783",

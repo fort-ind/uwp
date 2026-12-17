@@ -17,6 +17,12 @@ namespace Fort.ind_UWP
 
         private void SetupTitleBar()
         {
+            if (AppTitleBar == null)
+            {
+                SetupPhoneScreen();
+                return;
+            }
+
             var coreTitleBar = CoreApplication.GetCurrentView().TitleBar;
             coreTitleBar.ExtendViewIntoTitleBar = true;
 
@@ -29,7 +35,7 @@ namespace Fort.ind_UWP
 
         private void ApplyTitleBarLayoutMetrics(CoreApplicationViewTitleBar coreTitleBar)
         {
-            if (coreTitleBar == null) return;
+            if (coreTitleBar == null || AppTitleBar == null) return;
 
             if (coreTitleBar.Height > 0)
             {
@@ -107,6 +113,8 @@ namespace Fort.ind_UWP
 
         private void OnTitleBarIsVisibleChanged(CoreApplicationViewTitleBar sender, object args)
         {
+            if (AppTitleBar == null) return;
+
             try
             {
                 var visibility = sender.IsVisible ? Visibility.Visible : Visibility.Collapsed;
@@ -141,6 +149,12 @@ namespace Fort.ind_UWP
 
         private void UpdateTitleBarColors()
         {
+            if (AppTitleBar == null)
+            {
+                UpdateStatusBarColors();
+                return;
+            }
+
             CaptionButtonColors.Apply(ApplicationView.GetForCurrentView().TitleBar,
                                       s_accessibilitySettings.HighContrast,
                                       AppearanceService.IsEffectiveThemeDark());

@@ -27,9 +27,9 @@ namespace Fort.ind_UWP
             "NavigationViewDefaultPaneBackground",
         };
 
-        private static List<KeyValuePair<bool, AcrylicBrush>> s_paneBrushes;
+        private static List<KeyValuePair<bool, Brush>> s_paneBrushes;
 
-        private static AcrylicBrush s_surfaceBrush;
+        private static Brush s_surfaceBrush;
 
         private static volatile SurfacePaint s_surfacePaint;
 
@@ -38,7 +38,7 @@ namespace Fort.ind_UWP
         private static readonly List<WindowSurface> s_windowSurfaces = new List<WindowSurface>();
 
         [ThreadStatic]
-        private static List<AcrylicBrush> t_inAppSurfaces;
+        private static List<Brush> t_inAppSurfaces;
 
         private static readonly Debouncer s_persistDebouncer = new Debouncer();
 
@@ -56,18 +56,21 @@ namespace Fort.ind_UWP
 
         public static double PaneAcrylicOpacity { get; private set; } = AppConstants.DefaultPaneAcrylicOpacity;
 
-        public static AcrylicBrush SurfaceBrush
+        public static Brush SurfaceBrush
         {
             get
             {
-                if (s_surfaceBrush == null)
-                {
-                    s_surfaceBrush = new AcrylicBrush()
-                    {
-                        BackgroundSource = AcrylicBackgroundSource.HostBackdrop
-                    };
-                }
+                if (s_surfaceBrush == null) s_surfaceBrush = SurfaceBrushes.CreateWindowSurface();
                 return s_surfaceBrush;
+            }
+        }
+
+        public static Color SurfaceColor
+        {
+            get
+            {
+                var paint = s_surfacePaint ?? ComputeSurfacePaint();
+                return paint.TintFor(IsEffectiveThemeDark());
             }
         }
 
@@ -293,12 +296,9 @@ namespace Fort.ind_UWP
                 BodyAcrylicOpacity);
         }
 
-        public static AcrylicBrush AttachWindowSurface(FrameworkElement windowRoot)
+        public static Brush AttachWindowSurface(FrameworkElement windowRoot)
         {
-            var surface = new WindowSurface(windowRoot, new AcrylicBrush()
-            {
-                BackgroundSource = AcrylicBackgroundSource.HostBackdrop
-            });
+            var surface = new WindowSurface(windowRoot, SurfaceBrushes.CreateWindowSurface());
 
             lock (s_windowSurfacesLock)
             {
@@ -366,17 +366,11 @@ namespace Fort.ind_UWP
             }
         }
 
-        public static AcrylicBrush AttachInAppSurface(AcrylicBrush brush)
+        public static Brush AttachInAppSurface(Brush brush)
         {
-            if (brush == null)
-            {
-                brush = new AcrylicBrush()
-                {
-                    BackgroundSource = AcrylicBackgroundSource.Backdrop
-                };
-            }
+            if (brush == null) brush = SurfaceBrushes.CreateInAppSurface();
 
-            if (t_inAppSurfaces == null) t_inAppSurfaces = new List<AcrylicBrush>();
+            if (t_inAppSurfaces == null) t_inAppSurfaces = new List<Brush>();
             if (!t_inAppSurfaces.Contains(brush)) t_inAppSurfaces.Add(brush);
 
             try
@@ -392,7 +386,7 @@ namespace Fort.ind_UWP
             return brush;
         }
 
-        public static void DetachInAppSurface(AcrylicBrush brush)
+        public static void DetachInAppSurface(Brush brush)
         {
             if (brush == null || t_inAppSurfaces == null) return;
 
@@ -437,21 +431,17 @@ namespace Fort.ind_UWP
             var darkTint = tinted ? ColorHelper.HexToColor(colorTag) : s_paneTintDark;
             var lightTint = tinted ? ColorHelper.ForLightTheme(colorTag) : s_paneTintLight;
 
-            foreach (var pair in PaneAcrylicBrushes())
+            foreach (var pair in PaneBrushes())
             {
-                var tint = pair.Key ? darkTint : lightTint;
-                pair.Value.TintColor = tint;
-                pair.Value.FallbackColor = tint;
-                pair.Value.TintOpacity = PaneAcrylicOpacity;
-                pair.Value.AlwaysUseFallback = PaneAcrylicOpacity >= 1.0;
+                SurfaceBrushes.Paint(pair.Value, pair.Key ? darkTint : lightTint, PaneAcrylicOpacity);
             }
         }
 
-        private static List<KeyValuePair<bool, AcrylicBrush>> PaneAcrylicBrushes()
+        private static List<KeyValuePair<bool, Brush>> PaneBrushes()
         {
             if (s_paneBrushes != null) return s_paneBrushes;
 
-            var found = new List<KeyValuePair<bool, AcrylicBrush>>(s_paneBrushKeys.Length * 2);
+            var found = new List<KeyValuePair<bool, Brush>>(s_paneBrushKeys.Length * 2);
 
             try
             {
@@ -471,7 +461,7 @@ namespace Fort.ind_UWP
         }
 
         private static void CollectPaneBrushes(IDictionary<object, object> themes, string themeKey, bool isDark,
-                                               List<KeyValuePair<bool, AcrylicBrush>> into)
+                                               List<KeyValuePair<bool, Brush>> into)
         {
             object entry;
             if (!themes.TryGetValue(themeKey, out entry)) return;
@@ -484,10 +474,10 @@ namespace Fort.ind_UWP
                 object value;
                 if (!dictionary.TryGetValue(key, out value)) continue;
 
-                var acrylic = value as AcrylicBrush;
-                if (acrylic != null)
+                var brush = value as Brush;
+                if (brush != null && SurfaceBrushes.CanPaint(brush))
                 {
-                    into.Add(new KeyValuePair<bool, AcrylicBrush>(isDark, acrylic));
+                    into.Add(new KeyValuePair<bool, Brush>(isDark, brush));
                 }
             }
         }
@@ -546,7 +536,7 @@ namespace Fort.ind_UWP
                 return windowRoot.RequestedTheme == ElementTheme.Dark;
             }
 
-            return windowRoot.ActualTheme == ElementTheme.Dark;
+            return windowRoot.ThemeNow() == ElementTheme.Dark;
         }
 
         public static bool IsUsableTintTag(string colorTag)
@@ -583,19 +573,20 @@ namespace Fort.ind_UWP
                 _opacity = opacity;
             }
 
-            public void ApplyTo(AcrylicBrush brush, bool isDark)
+            public void ApplyTo(Brush brush, bool isDark)
             {
-                var tint = isDark ? _darkTint : _lightTint;
-                brush.TintColor = tint;
-                brush.TintOpacity = _opacity;
-                brush.FallbackColor = tint;
-                brush.AlwaysUseFallback = _opacity >= 1.0;
+                SurfaceBrushes.Paint(brush, TintFor(isDark), _opacity);
+            }
+
+            public Color TintFor(bool isDark)
+            {
+                return isDark ? _darkTint : _lightTint;
             }
         }
 
         private sealed class WindowSurface
         {
-            public WindowSurface(FrameworkElement root, AcrylicBrush brush)
+            public WindowSurface(FrameworkElement root, Brush brush)
             {
                 Root = root;
                 Brush = brush;
@@ -604,7 +595,7 @@ namespace Fort.ind_UWP
 
             public FrameworkElement Root { get; private set; }
 
-            public AcrylicBrush Brush { get; private set; }
+            public Brush Brush { get; private set; }
 
             public CoreDispatcher Dispatcher { get; private set; }
         }

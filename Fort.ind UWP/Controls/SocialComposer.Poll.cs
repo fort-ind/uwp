@@ -162,7 +162,8 @@ namespace Fort.ind_UWP
             ToolTipService.SetToolTip(remove, label);
             remove.Click += RemoveChoice_Click;
 
-            var row = new Grid { ColumnSpacing = 4 };
+            var row = new Grid();
+            PanelGap.SetColumns(row, 4);
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             Grid.SetColumn(remove, 1);

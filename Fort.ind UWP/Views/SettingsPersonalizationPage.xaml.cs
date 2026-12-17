@@ -17,6 +17,8 @@ namespace Fort.ind_UWP
         {
             this.InitializeComponent();
 
+            if (!ApiContracts.Has1709) TransparencySection.Visibility = Visibility.Collapsed;
+
             LoadSettingsControls();
 
             _handlers.Add(() => AppearanceService.Changed += OnAppearanceChanged,

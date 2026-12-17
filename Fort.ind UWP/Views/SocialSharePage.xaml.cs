@@ -59,7 +59,7 @@ namespace Fort.ind_UWP
                 _viewId = ApplicationView.GetForCurrentView().Id;
 
                 RootGrid.Background = AppearanceService.AttachWindowSurface(_windowRoot ?? this);
-                ActualThemeChanged += OnActualThemeChanged;
+                this.AddThemeChanged(OnActualThemeChanged);
                 _window.Closed += Window_Closed;
             }
             catch (Exception ex)
@@ -288,7 +288,7 @@ namespace Fort.ind_UWP
             {
                 if (!_finished) Composer.ReleaseUploads();
 
-                ActualThemeChanged -= OnActualThemeChanged;
+                this.RemoveThemeChanged(OnActualThemeChanged);
                 if (_window != null) _window.Closed -= Window_Closed;
 
                 AppearanceService.DetachWindowSurface(_windowRoot ?? this);

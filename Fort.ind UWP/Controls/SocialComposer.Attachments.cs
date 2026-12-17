@@ -428,7 +428,8 @@ namespace Fort.ind_UWP
                 HorizontalAlignment = HorizontalAlignment.Right
             };
 
-            var panel = new StackPanel { Spacing = 12 };
+            var panel = new StackPanel();
+            PanelGap.SetItems(panel, 12);
             panel.Children.Add(box);
             panel.Children.Add(sensitive);
             panel.Children.Add(save);

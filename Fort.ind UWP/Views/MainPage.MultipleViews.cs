@@ -9,13 +9,12 @@ namespace Fort.ind_UWP
     {
         private void AttachOpenInNewWindowMenus()
         {
+            if (!WindowManagerService.SupportsWindows) return;
+
             try
             {
-                foreach (var item in NavView.MenuItems)
+                foreach (var navItem in _menu.Items)
                 {
-                    var navItem = item as NavigationViewItem;
-                    if (navItem == null) continue;
-
                     var tag = navItem.Tag as string;
                     if (!CanOpenInNewWindow(tag)) continue;
 

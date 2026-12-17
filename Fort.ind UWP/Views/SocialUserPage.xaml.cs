@@ -38,13 +38,18 @@ namespace Fort.ind_UWP
             ProfileView.SetTitleBarInset(inset);
         }
 
+        internal bool Shows(SocialUserWindowArgs args)
+        {
+            return args != null && _args != null && string.Equals(args.UserId, _args.UserId, StringComparison.Ordinal);
+        }
+
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
 
             try
             {
-                if (e.NavigationMode == NavigationMode.Back && _args != null)
+                if (e.NavigationMode == NavigationMode.Back && Shows(e.Parameter as SocialUserWindowArgs))
                 {
                     if (!SocialContentService.IsCurrentAccount(_args.AccountId)) WindowManagerService.CloseCurrentWindow();
                     return;
@@ -62,7 +67,12 @@ namespace Fort.ind_UWP
         {
             base.OnNavigatedFrom(e);
 
-            if (SocialThreads.IsInPlacePage(e.SourcePageType)) ProfileView.KeepListsOnNextUnload = true;
+            if (SocialThreads.IsInPlacePage(e.SourcePageType) || (DeviceKind.IsPhone && IsForwardFromHere(e))) ProfileView.KeepListsOnNextUnload = true;
+        }
+
+        private static bool IsForwardFromHere(NavigationEventArgs e)
+        {
+            return e.NavigationMode == NavigationMode.New && e.SourcePageType != typeof(SocialUserPage);
         }
 
         public void Reopen(object parameter)

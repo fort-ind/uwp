@@ -71,7 +71,7 @@ namespace Fort.ind_UWP
             var themed = owner as FrameworkElement ?? Window.Current?.Content as FrameworkElement;
             if (themed != null)
             {
-                dialog.RequestedTheme = themed.ActualTheme;
+                dialog.RequestedTheme = themed.ThemeNow();
             }
         }
 

@@ -459,7 +459,7 @@ namespace Fort.ind_UWP
 
         public static void AddChatWindowItem(MenuFlyout flyout, SocialChatArgs args)
         {
-            if (flyout == null || args == null || string.IsNullOrEmpty(args.Key)) return;
+            if (!WindowManagerService.SupportsWindows || flyout == null || args == null || string.IsNullOrEmpty(args.Key)) return;
 
             if (flyout.Items.Count > 0) flyout.Items.Insert(0, new MenuFlyoutSeparator());
             flyout.Items.Insert(0, MenuItem("SocialChatOpenInWindow", NewWindowGlyph, () => SocialWindows.ShowChatAsync(args)));

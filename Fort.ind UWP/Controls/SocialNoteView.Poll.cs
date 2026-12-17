@@ -79,7 +79,8 @@ namespace Fort.ind_UWP
                 root.Children.Add(bars);
             }
 
-            var line = new Grid { Padding = new Thickness(10, 6, 10, 6), ColumnSpacing = 8 };
+            var line = new Grid { Padding = new Thickness(10, 6, 10, 6) };
+            PanelGap.SetColumns(line, 8);
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -180,7 +181,8 @@ namespace Fort.ind_UWP
         private FrameworkElement BuildPollFooter(SocialNoteItem item, SocialPoll poll, int total, bool expired, bool showResults,
                                                  bool canVote, DateTimeOffset now)
         {
-            var footer = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            var footer = new StackPanel { Orientation = Orientation.Horizontal };
+            PanelGap.SetItems(footer, 8);
 
             if (canVote && poll.Multiple)
             {

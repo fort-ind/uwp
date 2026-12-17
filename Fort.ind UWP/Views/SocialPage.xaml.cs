@@ -89,6 +89,7 @@ namespace Fort.ind_UWP
         public SocialPage()
         {
             this.InitializeComponent();
+            ShortcutHints.Hide(this);
 
             this.NavigationCacheMode = NavigationCacheMode.Enabled;
 
@@ -892,7 +893,7 @@ namespace Fort.ind_UWP
             {
                 var window = Window.Current;
                 return window != null && window.Visible &&
-                       window.CoreWindow.ActivationMode == CoreWindowActivationMode.ActivatedInForeground;
+                       (!ApiContracts.Has1709 || window.CoreWindow.ActivationMode == CoreWindowActivationMode.ActivatedInForeground);
             }
             catch (Exception ex)
             {

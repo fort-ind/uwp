@@ -9,7 +9,6 @@
     xmlns:data="using:Windows.UI.Xaml.Data"
     xmlns:i="using:Microsoft.Xaml.Interactivity"
     mc:Ignorable="d"
-    KeyboardAcceleratorPlacementMode="Hidden"
     Background="Transparent">
 
     <Page.Resources>
@@ -211,7 +210,7 @@
             <StackPanel x:Name="LoadingPanel"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        Spacing="12">
+                        local:PanelGap.Items="12">
                 <ProgressRing x:Name="LoadingRing"
                               IsActive="True"
                               Width="32" Height="32"
@@ -228,7 +227,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         MaxWidth="360"
-                        Spacing="12">
+                        local:PanelGap.Items="12">
                 <TextBlock x:Uid="GamesXe721"
                            FontFamily="{StaticResource SymbolThemeFontFamily}"
                            FontSize="32"
@@ -248,7 +247,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         MaxWidth="360"
-                        Spacing="12">
+                        local:PanelGap.Items="12">
                 <TextBlock x:Uid="GamesXe783"
                            FontFamily="{StaticResource SymbolThemeFontFamily}"
                            FontSize="32"

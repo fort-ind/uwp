@@ -14,11 +14,9 @@ namespace Fort.ind_UWP
             {
                 if (region != null) region.Focus(FocusState.Programmatic);
 
-                section.StartBringIntoView(new BringIntoViewOptions
-                {
-                    VerticalAlignmentRatio = 0,
-                    AnimationDesired = true
-                });
+                var options = new BringIntoViewOptions { AnimationDesired = true };
+                if (ApiContracts.Has1803) options.VerticalAlignmentRatio = 0;
+                section.StartBringIntoView(options);
             }
             catch (Exception ex)
             {

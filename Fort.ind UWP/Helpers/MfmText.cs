@@ -151,6 +151,19 @@ namespace Fort.ind_UWP
             return builder.ToString();
         }
 
+        public static string Masked(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+
+            var builder = new StringBuilder(text.Length);
+            foreach (var character in text)
+            {
+                if (char.IsLowSurrogate(character)) continue;
+                builder.Append(char.IsWhiteSpace(character) ? ' ' : '\u2588');
+            }
+            return builder.ToString();
+        }
+
         public static IEnumerable<MfmSegment> Descendants(IReadOnlyList<MfmSegment> segments)
         {
             if (segments == null) yield break;

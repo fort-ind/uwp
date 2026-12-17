@@ -70,6 +70,7 @@ namespace Fort.ind_UWP
         public SocialNotePage()
         {
             this.InitializeComponent();
+            ShortcutHints.Hide(this);
 
             _replies = new SocialFeedCollection<SocialNoteItem>(LoadMoreRepliesAsync, SocialFeedPaging.NonEmpty);
             _renotes = new SocialFeedCollection<SocialNotePersonItem>(LoadMoreRenotesAsync, SocialFeedPaging.NonEmpty);

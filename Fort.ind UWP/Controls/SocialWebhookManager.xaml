@@ -36,7 +36,7 @@
                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                TextWrapping="Wrap"
                                AutomationProperties.AccessibilityView="Raw"/>
-                    <Grid Margin="0,4,0,0" ColumnSpacing="8">
+                    <Grid Margin="0,4,0,0" local:PanelGap.Columns="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>

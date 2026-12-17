@@ -1141,12 +1141,12 @@ namespace Fort.ind_UWP
                 _fileName.Style = StyleOf("CaptionTextBlockStyle");
                 _fileLabel = new StackPanel
                 {
-                    Spacing = 6,
                     Margin = new Thickness(8),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
                     Visibility = Visibility.Collapsed
                 };
+                PanelGap.SetItems(_fileLabel, 6);
                 _fileLabel.Children.Add(new FontIcon { Glyph = "\uE723", FontSize = 24, IsTextScaleFactorEnabled = false });
                 _fileLabel.Children.Add(_fileName);
                 root.Children.Add(_fileLabel);
@@ -1188,11 +1188,11 @@ namespace Fort.ind_UWP
                 };
                 var sensitiveLabel = new StackPanel
                 {
-                    Spacing = 2,
                     Margin = new Thickness(8),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
+                PanelGap.SetItems(sensitiveLabel, 2);
                 sensitiveLabel.Children.Add(new FontIcon
                 {
                     Glyph = "\uE7B3",

@@ -188,7 +188,7 @@ namespace Fort.ind_UWP
                     var content = contentTemplate?.LoadContent() as FrameworkElement;
                     if (content == null) return;
 
-                    var picker = content.FindName("AccentPicker") as ColorPicker;
+                    var picker = content.FindName("AccentPicker") as ColorChooser;
                     var warning = content.FindName("AccentContrastWarning") as FrameworkElement;
                     var warningText = content.FindName("AccentContrastWarningText") as TextBlock;
                     if (picker == null || warning == null || warningText == null) return;
@@ -212,8 +212,7 @@ namespace Fort.ind_UWP
                     };
                     DialogService.AttachToOwner(dialog, this);
 
-                    TypedEventHandler<ColorPicker, ColorChangedEventArgs> contrastHandler =
-                        (s, args) => UpdateContrastWarning(args.NewColor, warning, warningText, true);
+                    Action<Color> contrastHandler = color => UpdateContrastWarning(color, warning, warningText, true);
                     picker.ColorChanged += contrastHandler;
 
                     var result = await dialog.ShowAsync();

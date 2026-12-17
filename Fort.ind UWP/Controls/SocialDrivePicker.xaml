@@ -10,14 +10,14 @@
     Loaded="UserControl_Loaded"
     Unloaded="UserControl_Unloaded">
 
-    <Grid Width="460">
+    <Grid x:Name="RootGrid" Width="460">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Grid Margin="-12,0,0,8" ColumnSpacing="4">
+        <Grid Margin="-12,0,0,8" local:PanelGap.Columns="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -58,7 +58,7 @@
                                 AutomationProperties.Name="{x:Bind AutomationName}"
                                 ToolTipService.ToolTip="{x:Bind Name}"
                                 Click="Folder_Click">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                            <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                                 <FontIcon Glyph="&#xE8B7;" FontSize="16" IsTextScaleFactorEnabled="False"/>
                                 <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                             </StackPanel>

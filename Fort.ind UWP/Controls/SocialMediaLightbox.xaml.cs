@@ -62,6 +62,7 @@ namespace Fort.ind_UWP
         private SocialMediaLightbox()
         {
             this.InitializeComponent();
+            ShortcutHints.Hide(this);
 
             _popup = new Popup { Child = this };
 
@@ -130,7 +131,7 @@ namespace Fort.ind_UWP
 
             _owner = owner;
             _anchorFor = anchorFor;
-            RequestedTheme = themeSource.ActualTheme;
+            RequestedTheme = themeSource.ThemeNow();
             _focusState = focusState == FocusState.Keyboard ? FocusState.Keyboard : FocusState.Programmatic;
             _returnFocus = FocusManager.GetFocusedElement() as Control;
 
@@ -442,6 +443,8 @@ namespace Fort.ind_UWP
         private void AddAccelerator(VirtualKey key, VirtualKeyModifiers modifiers,
                                     TypedEventHandler<KeyboardAccelerator, KeyboardAcceleratorInvokedEventArgs> handler)
         {
+            if (!ApiContracts.Has1709) return;
+
             var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
             accelerator.Invoked += handler;
             KeyboardAccelerators.Add(accelerator);
@@ -816,11 +819,11 @@ namespace Fort.ind_UWP
 
                 _failure = new StackPanel
                 {
-                    Spacing = 12,
                     MaxWidth = 360,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
+                PanelGap.SetItems(_failure, 12);
                 _failure.Children.Add(new FontIcon
                 {
                     Glyph = "\uE783",

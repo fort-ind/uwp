@@ -27,12 +27,12 @@
 
         <Style x:Key="ProfileInfoLineStyle" TargetType="StackPanel">
             <Setter Property="Orientation" Value="Horizontal"/>
-            <Setter Property="Spacing" Value="8"/>
+            <Setter Property="local:PanelGap.Items" Value="8"/>
             <Setter Property="Visibility" Value="Collapsed"/>
         </Style>
     </UserControl.Resources>
 
-    <StackPanel Spacing="12">
+    <StackPanel local:PanelGap.Items="12">
         <local:TagWrapPanel x:Name="TagsPanel" HorizontalSpacing="8" VerticalSpacing="8" Visibility="Collapsed">
             <Border x:Name="FollowsYouTag" Style="{StaticResource ProfileTagStyle}">
                 <TextBlock x:Uid="SocialProfileFollowsYou" Style="{StaticResource CaptionTextBlockStyle}"/>
@@ -66,7 +66,7 @@
                        IsTextSelectionEnabled="False"
                        Visibility="Collapsed"/>
 
-        <Grid x:Name="FieldsGrid" ColumnSpacing="12" RowSpacing="8" Visibility="Collapsed">
+        <Grid x:Name="FieldsGrid" local:PanelGap.Columns="12" local:PanelGap.Rows="8" Visibility="Collapsed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" MaxWidth="180"/>
                 <ColumnDefinition Width="*"/>
@@ -76,7 +76,7 @@
                     Background="{ThemeResource SocialReactedForegroundBrush}"/>
         </Grid>
 
-        <StackPanel x:Name="InfoPanel" Spacing="4" Visibility="Collapsed">
+        <StackPanel x:Name="InfoPanel" local:PanelGap.Items="4" Visibility="Collapsed">
             <StackPanel x:Name="LocationLine" Style="{StaticResource ProfileInfoLineStyle}">
                 <FontIcon Glyph="&#xE81D;"
                           FontSize="12"
@@ -112,7 +112,7 @@
                     HorizontalAlignment="Left"
                     Visibility="Collapsed"
                     Click="AchievementsButton_Click">
-                <StackPanel Orientation="Horizontal" Spacing="8">
+                <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                     <FontIcon Glyph="&#xECA7;"
                               FontSize="12"
                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"

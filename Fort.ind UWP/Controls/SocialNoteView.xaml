@@ -17,7 +17,7 @@
 
         <Grid x:Name="RowGrid"
               Padding="12,8,12,8"
-              ColumnSpacing="12"
+              local:PanelGap.Columns="12"
               BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
               BorderThickness="0,0,0,1">
             <Grid.ColumnDefinitions>
@@ -36,7 +36,7 @@
             <StackPanel x:Name="ContextPanel"
                         x:Load="False"
                         Grid.Column="1">
-                <StackPanel x:Name="PinnedLine" Orientation="Horizontal" Spacing="8" Margin="0,0,0,4" Visibility="Collapsed">
+                <StackPanel x:Name="PinnedLine" Orientation="Horizontal" local:PanelGap.Items="8" Margin="0,0,0,4" Visibility="Collapsed">
                     <FontIcon Glyph="&#xE718;"
                               FontSize="12"
                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
@@ -79,7 +79,7 @@
                         Visibility="Collapsed"
                         Click="RenoterButton_Click"
                         AutomationProperties.AccessibilityView="Raw">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                         <FontIcon Glyph="&#xE8EE;"
                                   FontSize="12"
                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
@@ -99,7 +99,7 @@
                         Visibility="Collapsed"
                         Click="ReplyToButton_Click"
                         AutomationProperties.AccessibilityView="Raw">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
                         <FontIcon Glyph="&#xE97A;"
                                   FontSize="12"
                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
@@ -118,7 +118,7 @@
                     Style="{StaticResource SocialBareButtonStyle}"
                     Click="AvatarButton_Click">
                 <Grid>
-                    <PersonPicture x:Name="AvatarPicture"
+                    <local:PersonAvatar x:Name="AvatarPicture"
                                    Width="40" Height="40"
                                    AutomationProperties.AccessibilityView="Raw"/>
                     <local:SocialPresenceDot x:Name="PresenceDot"
@@ -128,7 +128,7 @@
             </Button>
 
             <StackPanel Grid.Row="1" Grid.Column="1">
-                <Grid ColumnSpacing="8">
+                <Grid local:PanelGap.Columns="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
@@ -196,7 +196,7 @@
                            FontStyle="Italic"/>
 
                 <Grid Margin="0,8,0,0">
-                    <StackPanel x:Name="MutedPanel" x:Load="False" Spacing="8" Visibility="Collapsed">
+                    <StackPanel x:Name="MutedPanel" x:Load="False" local:PanelGap.Items="8" Visibility="Collapsed">
                         <TextBlock x:Name="MutedText"
                                    Style="{StaticResource BodyTextBlockStyle}"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
@@ -206,7 +206,7 @@
                     </StackPanel>
 
                     <StackPanel x:Name="NoteBody">
-                        <StackPanel x:Name="ContentWarningPanel" x:Load="False" Spacing="8" Margin="0,0,0,8">
+                        <StackPanel x:Name="ContentWarningPanel" x:Load="False" local:PanelGap.Items="8" Margin="0,0,0,8">
                             <TextBlock x:Name="ContentWarningText"
                                        Style="{StaticResource BodyTextBlockStyle}"
                                        TextWrapping="Wrap"/>
@@ -214,7 +214,7 @@
                                                         Click="ContentWarningButton_Click"/>
                         </StackPanel>
 
-                        <StackPanel x:Name="ContentPanel" Spacing="8">
+                        <StackPanel x:Name="ContentPanel" local:PanelGap.Items="8">
                             <RichTextBlock x:Name="BodyText"
                                            Style="{StaticResource BodyRichTextBlockStyle}"
                                            IsTextSelectionEnabled="False"
@@ -229,7 +229,7 @@
 
                             <StackPanel x:Name="PollPanel"
                                         x:Load="False"
-                                        Spacing="8"
+                                        local:PanelGap.Items="8"
                                         MaxWidth="560"
                                         HorizontalAlignment="Stretch"/>
 
@@ -264,7 +264,7 @@
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"
                                     Click="LinkCardButton_Click">
-                                <Grid ColumnSpacing="12">
+                                <Grid local:PanelGap.Columns="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
@@ -310,14 +310,14 @@
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"
                                     Click="QuoteButton_Click">
-                                <StackPanel Spacing="4">
-                                    <Grid ColumnSpacing="8">
+                                <StackPanel local:PanelGap.Items="4">
+                                    <Grid local:PanelGap.Columns="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <PersonPicture x:Name="QuoteAvatar"
+                                        <local:PersonAvatar x:Name="QuoteAvatar"
                                                        Width="20" Height="20"
                                                        AutomationProperties.AccessibilityView="Raw"/>
                                         <RichTextBlock x:Name="QuoteNameText"

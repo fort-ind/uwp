@@ -2,6 +2,7 @@
     x:Class="Fort.ind_UWP.SettingsAccountPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:contract6Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,6)"
     xmlns:local="using:Fort.ind_UWP"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -57,17 +58,17 @@
 
                     <StackPanel x:Name="ProfileSection" Margin="0,0,0,40">
                         <TextBlock x:Uid="MainProfileSettings2" Style="{StaticResource SubtitleTextBlockStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
+                                   contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
                         <local:SocialProfileEditor x:Name="ProfileEditor"/>
                     </StackPanel>
 
                     <StackPanel x:Name="PrivacySection" Margin="0,0,0,40">
                         <TextBlock x:Uid="SocialPrivacyHeading" Style="{StaticResource SubtitleTextBlockStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,0">
+                                   contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
+                        <StackPanel Orientation="Horizontal" local:PanelGap.Items="8" Margin="0,0,0,0">
                             <FontIcon Glyph="&#xE716;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
                             <TextBlock x:Uid="SocialPrivacyFollowersHeading" Style="{StaticResource BaseTextBlockStyle}"
-                                       AutomationProperties.HeadingLevel="Level3"/>
+                                       contract6Present:AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ToggleSwitch x:Uid="PrivacyLockedToggle" x:Name="PrivacyLockedToggle" Margin="0,8,0,0" Toggled="PrivacyToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyLockedToggleDescription"
@@ -86,10 +87,10 @@
                         <TextBlock x:Uid="PrivacyFollowedMessageBoxDescription" Margin="0,4,0,0"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,32,0,0">
+                        <StackPanel Orientation="Horizontal" local:PanelGap.Items="8" Margin="0,32,0,0">
                             <FontIcon Glyph="&#xE890;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
                             <TextBlock x:Uid="SocialPrivacyVisibilityHeading" Style="{StaticResource BaseTextBlockStyle}"
-                                       AutomationProperties.HeadingLevel="Level3"/>
+                                       contract6Present:AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ComboBox x:Uid="PrivacyFollowingVisibilityCombo" x:Name="PrivacyFollowingVisibilityCombo" Margin="0,8,0,0" MinWidth="200"
                                   SelectionChanged="PrivacyCombo_SelectionChanged">
@@ -111,10 +112,10 @@
                         <TextBlock x:Uid="PrivacyHideOnlineToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,32,0,0">
+                        <StackPanel Orientation="Horizontal" local:PanelGap.Items="8" Margin="0,32,0,0">
                             <FontIcon Glyph="&#xE721;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
                             <TextBlock x:Uid="SocialPrivacyDiscoveryHeading" Style="{StaticResource BaseTextBlockStyle}"
-                                       AutomationProperties.HeadingLevel="Level3"/>
+                                       contract6Present:AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ToggleSwitch x:Uid="PrivacyExplorableToggle" x:Name="PrivacyExplorableToggle" Margin="0,8,0,0" Toggled="PrivacyToggle_Toggled"/>
                         <TextBlock x:Uid="PrivacyExplorableToggleDescription"
@@ -140,10 +141,10 @@
                         <TextBlock x:Uid="PrivacyRequireSigninToggleDescription"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,32,0,0">
+                        <StackPanel Orientation="Horizontal" local:PanelGap.Items="8" Margin="0,32,0,0">
                             <FontIcon Glyph="&#xE81C;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
                             <TextBlock x:Uid="SocialPrivacyOlderNotesHeading" Style="{StaticResource BaseTextBlockStyle}"
-                                       AutomationProperties.HeadingLevel="Level3"/>
+                                       contract6Present:AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ComboBox x:Uid="PrivacyNotesFollowersOnlyCombo" x:Name="PrivacyNotesFollowersOnlyCombo" Margin="0,8,0,0" MinWidth="200"
                                   SelectionChanged="OlderNotesCombo_SelectionChanged"/>
@@ -155,10 +156,10 @@
                         <TextBlock x:Uid="PrivacyNotesHiddenComboDescription" Margin="0,4,0,0"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,32,0,0">
+                        <StackPanel Orientation="Horizontal" local:PanelGap.Items="8" Margin="0,32,0,0">
                             <FontIcon Glyph="&#xE8BD;" FontSize="14" Opacity="0.7" AutomationProperties.AccessibilityView="Raw"/>
                             <TextBlock x:Uid="SocialPrivacyChatHeading" Style="{StaticResource BaseTextBlockStyle}"
-                                       AutomationProperties.HeadingLevel="Level3"/>
+                                       contract6Present:AutomationProperties.HeadingLevel="Level3"/>
                         </StackPanel>
                         <ComboBox x:Uid="PrivacyChatScopeCombo" x:Name="PrivacyChatScopeCombo" Margin="0,8,0,0" MinWidth="200"
                                   SelectionChanged="PrivacyCombo_SelectionChanged">
@@ -175,7 +176,7 @@
 
                     <StackPanel x:Name="PostingSection" Margin="0,0,0,40" Visibility="Collapsed">
                         <TextBlock x:Uid="SocialPostingHeading" Style="{StaticResource SubtitleTextBlockStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
+                                   contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
                         <TextBox x:Uid="PostingDefaultCwBox" x:Name="PostingDefaultCwBox"
                                  LostFocus="AccountText_LostFocus" KeyDown="AccountText_KeyDown"/>
                         <TextBlock x:Uid="PostingDefaultCwBoxDescription" Margin="0,4,0,0"
@@ -202,7 +203,7 @@
 
                     <StackPanel x:Name="MutedBlockedSection" Margin="0,0,0,40" Visibility="Collapsed">
                         <TextBlock x:Uid="SocialModerationHeading" Style="{StaticResource SubtitleTextBlockStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
+                                   contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
                         <local:SocialTabStrip x:Uid="SocialModerationTabs"
                                               x:Name="ModerationTabs"
                                               BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
@@ -283,7 +284,7 @@
 
                     <StackPanel x:Name="SentRequestsSection" Margin="0,0,0,40" Visibility="Collapsed">
                         <TextBlock x:Uid="SocialSentRequestsHeading" Style="{StaticResource SubtitleTextBlockStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,8"/>
+                                   contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,8"/>
                         <TextBlock x:Uid="SocialSentRequestsDescription" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="0,0,0,8"/>
 
@@ -321,8 +322,8 @@
 
                     <StackPanel x:Name="RefreshingSection">
                         <TextBlock x:Uid="ProfileRefreshingHeading" Style="{StaticResource SubtitleTextBlockStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
-                        <StackPanel Spacing="12">
+                                   contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
+                        <StackPanel local:PanelGap.Items="12">
                             <ToggleSwitch x:Uid="ProfileAutoRefreshToggle" x:Name="ProfileAutoRefreshToggle"
                                           Toggled="ProfileAutoRefreshToggle_Toggled"/>
                             <ComboBox x:Uid="ProfileRefreshIntervalCombo" x:Name="ProfileRefreshIntervalCombo"

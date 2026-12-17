@@ -1,0 +1,326 @@
+﻿<Page
+    x:Class="Fort.ind_UWP.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:contract6Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,6)"
+    xmlns:local="using:Fort.ind_UWP"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:i="using:Microsoft.Xaml.Interactivity"
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <Page.Resources>
+        <DataTemplate x:Key="WelcomeDialogContentTemplate">
+            <StackPanel local:PanelGap.Items="12">
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            local:PanelGap.Items="24"
+                            Margin="0,8,0,8">
+                    <FontIcon Glyph="&#xE734;" FontSize="32" AutomationProperties.AccessibilityView="Raw"/>
+                    <FontIcon Glyph="&#xE9A1;" FontSize="32" AutomationProperties.AccessibilityView="Raw"/>
+                    <FontIcon Glyph="&#xE774;" FontSize="32" AutomationProperties.AccessibilityView="Raw"/>
+                </StackPanel>
+
+                <TextBlock x:Uid="MainWelcomeToTheBeta"
+                           Style="{StaticResource BodyTextBlockStyle}"
+                           TextWrapping="Wrap"
+                           Opacity="0.9"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <Style x:Key="SettingsBreadcrumbButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0,4,0,4"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+            <Setter Property="UseSystemFocusVisuals" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter x:Name="ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          ContentTransitions="{TemplateBinding ContentTransitions}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          AutomationProperties.AccessibilityView="Raw">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SystemControlForegroundBaseHighBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SystemControlForegroundBaseMediumLowBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SystemControlDisabledBaseMediumLowBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </ContentPresenter>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="ShellTitleHeaderTemplate">
+            <TextBlock Text="{Binding}"
+                       Style="{StaticResource TitleTextBlockStyle}"
+                       contract6Present:AutomationProperties.HeadingLevel="Level1"
+                       VerticalAlignment="Top"
+                       TextTrimming="CharacterEllipsis"
+                       Margin="12,0,12,0"/>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SettingsBreadcrumbHeaderTemplate" x:DataType="local:SettingsCategory">
+            <Grid Margin="12,0,12,0" VerticalAlignment="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Uid="SettingsBreadcrumbHome"
+                        Style="{StaticResource SettingsBreadcrumbButtonStyle}"
+                        Margin="0,-4,0,-4"
+                        VerticalAlignment="Top"
+                        Click="SettingsBreadcrumb_Click">
+                    <TextBlock x:Uid="SettingsBreadcrumbHomeText"
+                               Style="{StaticResource TitleTextBlockStyle}"
+                               TextWrapping="NoWrap"/>
+                </Button>
+                <FontIcon Grid.Column="1" Glyph="&#xE76C;" FontSize="16"
+                          Margin="12,0,12,0" VerticalAlignment="Center"
+                          Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                          AutomationProperties.AccessibilityView="Raw"/>
+                <TextBlock Grid.Column="2" Text="{x:Bind Title}"
+                           Style="{StaticResource TitleTextBlockStyle}"
+                           contract6Present:AutomationProperties.HeadingLevel="Level1"
+                           VerticalAlignment="Top"
+                           TextWrapping="NoWrap"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+
+        <local:ShellHeaderTemplateSelector x:Key="ShellHeaderTemplateSelector"
+                                           TitleTemplate="{StaticResource ShellTitleHeaderTemplate}"
+                                           SettingsBreadcrumbTemplate="{StaticResource SettingsBreadcrumbHeaderTemplate}"/>
+    </Page.Resources>
+
+    <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="UpdateKindStates">
+                <VisualState x:Name="RegularUpdateState"/>
+                <VisualState x:Name="MajorUpdateState">
+                    <VisualState.Setters>
+                        <Setter Target="UpdateInfoBar.Background" Value="{ThemeResource MajorUpdateInfoBarBackgroundBrush}"/>
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <Border x:Name="HighContrastSurface"
+                Background="{ThemeResource HighContrastWindowSurfaceBrush}"
+                IsHitTestVisible="False"/>
+
+        <muxc:NavigationView x:Name="PhoneNavView"
+                             PaneDisplayMode="LeftMinimal"
+                             OpenPaneLength="320"
+                             IsBackButtonVisible="Collapsed"
+                             IsSettingsVisible="True"
+                             IsPaneToggleButtonVisible="True"
+                             IsTitleBarAutoPaddingEnabled="False"
+                             ItemInvoked="PhoneNavView_ItemInvoked"
+                             SelectionChanged="PhoneNavView_SelectionChanged"
+                             Loaded="NavView_Loaded"
+                             Background="Transparent">
+
+            <muxc:NavigationView.HeaderTemplate>
+                <DataTemplate>
+                    <ContentControl Content="{Binding}"
+                                    ContentTemplateSelector="{StaticResource ShellHeaderTemplateSelector}"
+                                    HorizontalContentAlignment="Stretch"
+                                    HorizontalAlignment="Stretch"
+                                    IsTabStop="False"/>
+                </DataTemplate>
+            </muxc:NavigationView.HeaderTemplate>
+
+            <muxc:NavigationView.AutoSuggestBox>
+                <AutoSuggestBox x:Uid="NavSearchBox" x:Name="NavSearchBox"
+                                QueryIcon="Find"
+                                AutomationProperties.LandmarkType="Search"
+                                MaxSuggestionListHeight="400"
+                                TextChanged="NavSearchBox_TextChanged"
+                                QuerySubmitted="NavSearchBox_QuerySubmitted"
+                                SuggestionChosen="NavSearchBox_SuggestionChosen">
+                    <i:Interaction.Behaviors>
+                        <local:PenHandwritingBehavior x:Name="NavSearchInk" WriteOnBox="True"/>
+                    </i:Interaction.Behaviors>
+                    <AutoSuggestBox.ItemTemplate>
+                        <DataTemplate x:DataType="local:SearchItem">
+                            <StackPanel Orientation="Horizontal" local:PanelGap.Items="12" Padding="0,4">
+                                <Grid Width="20" VerticalAlignment="Center">
+                                    <FontIcon Glyph="{x:Bind Icon}"
+                                              FontSize="16"
+                                              HorizontalAlignment="Center"
+                                              Opacity="0.8"
+                                              Visibility="{x:Bind IconVisibility}"
+                                              AutomationProperties.AccessibilityView="Raw"/>
+                                    <local:PersonAvatar Width="20" Height="20"
+                                                   ProfilePicture="{x:Bind Avatar}"
+                                                   DisplayName="{x:Bind Title}"
+                                                   Visibility="{x:Bind AvatarVisibility}"
+                                                   AutomationProperties.AccessibilityView="Raw"/>
+                                </Grid>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Title}"/>
+                                    <TextBlock Text="{x:Bind Category}"
+                                               Style="{ThemeResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </AutoSuggestBox.ItemTemplate>
+                </AutoSuggestBox>
+            </muxc:NavigationView.AutoSuggestBox>
+
+            <muxc:NavigationView.MenuItems>
+                <muxc:NavigationViewItem x:Uid="MainHome" Tag="LatestNews">
+                    <muxc:NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Home"/>
+                    </muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
+                <muxc:NavigationViewItem x:Uid="MainGames" Tag="Games">
+                    <muxc:NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7FC;"/>
+                    </muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
+                <muxc:NavigationViewItem x:Uid="MainBetaPrograms" Tag="Betas">
+                    <muxc:NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="PreviewLink"/>
+                    </muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
+                <muxc:NavigationViewItem x:Uid="ProfileNavItem" x:Name="PhoneProfileNavItem" Tag="Profile">
+                    <muxc:NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Contact"/>
+                    </muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
+                <muxc:NavigationViewItem x:Uid="MainSocial" Tag="Social">
+                    <muxc:NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="People"/>
+                    </muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
+                <muxc:NavigationViewItem x:Uid="MainChat" x:Name="PhoneChatNavItem" Tag="Chat"
+                                     Visibility="Collapsed">
+                    <muxc:NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8F2;"/>
+                    </muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
+            </muxc:NavigationView.MenuItems>
+
+            <Grid x:Name="ContentHost" Background="Transparent"
+                  AutomationProperties.LandmarkType="Main">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <muxc:InfoBar x:Uid="SocialScheduledInfoBar" x:Name="SocialScheduledInfoBar"
+                                  Severity="Success"
+                                  IsOpen="False"
+                                  IsClosable="True"
+                                  Closed="SocialScheduledInfoBar_Closed">
+                        <muxc:InfoBar.ActionButton>
+                            <Button x:Uid="SocialScheduledViewButton"
+                                    Click="SocialScheduledViewButton_Click"/>
+                        </muxc:InfoBar.ActionButton>
+                    </muxc:InfoBar>
+
+                    <muxc:InfoBar x:Uid="SocialPermissionInfoBar" x:Name="SocialPermissionInfoBar"
+                                  Severity="Warning"
+                                  IsOpen="False"
+                                  IsClosable="True"
+                                  CloseButtonClick="SocialPermissionInfoBar_CloseButtonClick">
+                        <muxc:InfoBar.ActionButton>
+                            <Button x:Uid="SocialPermissionSignInButton"
+                                    Click="SocialPermissionSignInButton_Click"/>
+                        </muxc:InfoBar.ActionButton>
+                    </muxc:InfoBar>
+
+                    <muxc:InfoBar x:Uid="SocialWritePermissionInfoBar" x:Name="SocialWritePermissionInfoBar"
+                                  Severity="Informational"
+                                  IsOpen="False"
+                                  IsClosable="True"
+                                  CloseButtonClick="SocialWritePermissionInfoBar_CloseButtonClick">
+                        <muxc:InfoBar.ActionButton>
+                            <Button x:Uid="SocialWritePermissionSignInButton"
+                                    Click="SocialPermissionSignInButton_Click"/>
+                        </muxc:InfoBar.ActionButton>
+                    </muxc:InfoBar>
+
+                    <muxc:InfoBar x:Uid="SocialAccountPermissionInfoBar" x:Name="SocialAccountPermissionInfoBar"
+                                  Severity="Informational"
+                                  IsOpen="False"
+                                  IsClosable="True"
+                                  CloseButtonClick="SocialAccountPermissionInfoBar_CloseButtonClick">
+                        <muxc:InfoBar.ActionButton>
+                            <Button x:Uid="SocialAccountPermissionSignInButton"
+                                    Click="SocialPermissionSignInButton_Click"/>
+                        </muxc:InfoBar.ActionButton>
+                    </muxc:InfoBar>
+
+                    <muxc:InfoBar x:Uid="UpdateInfoBar" x:Name="UpdateInfoBar"
+                                  IsOpen="False"
+                                  IsClosable="True"
+                                  CloseButtonClick="UpdateInfoBar_CloseButtonClick">
+                        <muxc:InfoBar.ActionButton>
+                            <Button x:Name="UpdateActionButton"
+                                    Click="UpdateActionButton_Click"/>
+                        </muxc:InfoBar.ActionButton>
+                        <ProgressBar x:Uid="UpdateProgressBar" x:Name="UpdateProgressBar"
+                                     Margin="0,0,16,16"
+                                     HorizontalAlignment="Stretch"
+                                     Visibility="Collapsed"/>
+                    </muxc:InfoBar>
+                </StackPanel>
+
+                <Frame x:Name="ContentFrame" Grid.Row="1"
+                       Navigated="ContentFrame_Navigated"/>
+
+                <ProgressBar x:Uid="SitemapLoadingBar" x:Name="LoadingIndicator"
+                             Grid.Row="1"
+                             IsIndeterminate="False"
+                             Visibility="Collapsed"
+                             VerticalAlignment="Top"
+                             HorizontalAlignment="Stretch"
+                             Canvas.ZIndex="1"/>
+
+                <Border x:Name="AudioPlayerHost"
+                        x:Load="False"
+                        Grid.Row="2"
+                        Visibility="Collapsed">
+                    <local:SocialAudioBar x:Name="MiniPlayer" IsMini="True"/>
+                </Border>
+            </Grid>
+
+        </muxc:NavigationView>
+
+    </Grid>
+</Page>

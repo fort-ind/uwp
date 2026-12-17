@@ -121,7 +121,7 @@ namespace Fort.ind_UWP
 
         public event EventHandler<string> Left;
 
-        public bool CanPopOut { get; set; } = true;
+        public bool CanPopOut { get; set; } = WindowManagerService.SupportsWindows;
 
         public string ConversationKey
         {

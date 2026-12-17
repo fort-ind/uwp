@@ -82,7 +82,7 @@
         <Grid x:Name="RemoteNotice"
               Grid.Row="1"
               Padding="12,12"
-              ColumnSpacing="12"
+              local:PanelGap.Columns="12"
               BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
               BorderThickness="0,0,0,1"
               Visibility="Collapsed">
@@ -129,7 +129,7 @@
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Top"
                                     MaxWidth="360"
-                                    Spacing="12"
+                                    local:PanelGap.Items="12"
                                     Visibility="Collapsed">
                             <FontIcon x:Name="StateGlyph"
                                       FontSize="32"

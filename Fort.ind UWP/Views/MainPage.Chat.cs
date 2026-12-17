@@ -32,15 +32,15 @@ namespace Fort.ind_UWP
         private void UpdateChatNavItem()
         {
             var enabled = LabsService.ChatEnabled;
-            ChatNavItem.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+            _chatItem.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
 
             var count = enabled ? SocialChatService.UnreadCount : 0;
-            ChatNavItem.Content = count > 0
-                                  ? LocalizedStrings.Format("MainChatUnreadFormat", count)
-                                  : LocalizedStrings.Get("MainChat/Content");
-            AutomationProperties.SetName(ChatNavItem, count > 0
-                                                      ? LocalizedStrings.Format("MainChatUnreadAutomationFormat", count)
-                                                      : LocalizedStrings.Get("MainChat/Content"));
+            _chatItem.Content = count > 0
+                                ? LocalizedStrings.Format("MainChatUnreadFormat", count)
+                                : LocalizedStrings.Get("MainChat/Content");
+            AutomationProperties.SetName(_chatItem, count > 0
+                                                    ? LocalizedStrings.Format("MainChatUnreadAutomationFormat", count)
+                                                    : LocalizedStrings.Get("MainChat/Content"));
         }
 
         private void LeaveChat()
@@ -60,7 +60,7 @@ namespace Fort.ind_UWP
                 if (IsChatPage(stack[i].SourcePageType)) stack.RemoveAt(i);
             }
 
-            TitleBarBackButton.IsEnabled = ContentFrame.CanGoBack;
+            UpdateBackButton();
         }
 
         internal void ShowChat(string key)

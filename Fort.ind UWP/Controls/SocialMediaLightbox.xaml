@@ -7,8 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:contract7Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,7)"
     mc:Ignorable="d"
-    TabFocusNavigation="Cycle"
-    KeyboardAcceleratorPlacementMode="Hidden">
+    TabFocusNavigation="Cycle">
 
     <Grid>
         <Border x:Name="Scrim"
@@ -27,7 +26,7 @@
             <Grid x:Name="TopBar"
                   Grid.Row="1"
                   Padding="24,8,12,8"
-                  ColumnSpacing="12"
+                  local:PanelGap.Columns="12"
                   Opacity="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>

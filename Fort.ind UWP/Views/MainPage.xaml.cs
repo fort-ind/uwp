@@ -22,9 +22,29 @@ namespace Fort.ind_UWP
 
         private string _navAvatarUrl = null;
 
+        private readonly ShellMenu _menu;
+
+        private readonly ContentControl _profileItem;
+
+        private readonly ContentControl _chatItem;
+
         public MainPage()
         {
             this.InitializeComponent();
+            ShortcutHints.Hide(this);
+
+            if (NavView != null)
+            {
+                _menu = new DesktopShellMenu(NavView);
+                _profileItem = ProfileNavItem;
+                _chatItem = ChatNavItem;
+            }
+            else
+            {
+                _menu = new PhoneShellMenu(PhoneNavView);
+                _profileItem = PhoneProfileNavItem;
+                _chatItem = PhoneChatNavItem;
+            }
 
             Current = this;
 
@@ -55,11 +75,12 @@ namespace Fort.ind_UWP
         private void AddHandlers()
         {
             AddAudioHandler(_handlers);
+            AddPhoneHandlers(_handlers);
 
             _handlers.Add(() => ProfileService.AuthStateChanged += OnAuthStateChanged,
                           () => ProfileService.AuthStateChanged -= OnAuthStateChanged)
-                     .Add(() => ActualThemeChanged += OnActualThemeChanged,
-                          () => ActualThemeChanged -= OnActualThemeChanged)
+                     .Add(() => this.AddThemeChanged(OnActualThemeChanged),
+                          () => this.RemoveThemeChanged(OnActualThemeChanged))
                      .Add(() => AppearanceService.Changed += OnAppearanceChanged,
                           () => AppearanceService.Changed -= OnAppearanceChanged)
                      .Add(() =>

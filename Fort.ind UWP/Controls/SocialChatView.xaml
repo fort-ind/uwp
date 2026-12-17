@@ -2,6 +2,8 @@
     x:Class="Fort.ind_UWP.SocialChatView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:contract6Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,6)"
+    xmlns:contract5Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,5)"
     xmlns:local="using:Fort.ind_UWP"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -46,7 +48,7 @@
 
             <Grid x:Name="HeaderBar"
                   Padding="12,8,8,8"
-                  ColumnSpacing="8"
+                  local:PanelGap.Columns="8"
                   BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
                   BorderThickness="0,0,0,1">
                 <Grid.ColumnDefinitions>
@@ -60,13 +62,13 @@
                         HorizontalAlignment="Left"
                         VerticalAlignment="Center"
                         Click="PersonButton_Click">
-                    <Grid ColumnSpacing="12">
+                    <Grid local:PanelGap.Columns="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <Grid Width="32" Height="32" VerticalAlignment="Center">
-                            <PersonPicture x:Name="HeaderPicture"
+                            <local:PersonAvatar x:Name="HeaderPicture"
                                            Width="32" Height="32"
                                            AutomationProperties.AccessibilityView="Raw"/>
                             <local:SocialPresenceDot x:Name="HeaderPresenceDot"
@@ -92,7 +94,7 @@
                                            TextWrapping="NoWrap"
                                            TextTrimming="CharacterEllipsis"
                                            MaxLines="1"
-                                           AutomationProperties.HeadingLevel="Level2"/>
+                                           contract6Present:AutomationProperties.HeadingLevel="Level2"/>
                             <TextBlock x:Name="HeaderHandle"
                                        Style="{StaticResource CaptionTextBlockStyle}"
                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
@@ -212,7 +214,7 @@
             <Grid x:Name="ComposerBar"
                   Grid.Row="3"
                   Padding="12,8,12,12"
-                  ColumnSpacing="4">
+                  local:PanelGap.Columns="4">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -229,7 +231,7 @@
                       Grid.ColumnSpan="5"
                       Margin="0,0,0,8"
                       Padding="8"
-                      ColumnSpacing="12"
+                      local:PanelGap.Columns="12"
                       HorizontalAlignment="Left"
                       MinWidth="240"
                       MaxWidth="420"
@@ -293,7 +295,7 @@
                          MaxHeight="160"
                          ScrollViewer.VerticalScrollBarVisibility="Auto"
                          VerticalAlignment="Bottom"
-                         PreviewKeyDown="ChatInput_PreviewKeyDown"
+                         contract5Present:PreviewKeyDown="ChatInput_PreviewKeyDown"
                          TextChanged="ChatInput_TextChanged"
                          Paste="ChatInput_Paste"/>
 

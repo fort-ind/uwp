@@ -308,7 +308,7 @@ namespace Fort.ind_UWP
         private void FieldRow_Loaded(object sender, RoutedEventArgs e)
         {
             var grid = sender as Grid;
-            if (grid == null || grid.KeyboardAccelerators.Count > 0) return;
+            if (grid == null || !ApiContracts.Has1709 || grid.KeyboardAccelerators.Count > 0) return;
 
             AddFieldRowAccelerator(grid, VirtualKey.Up, -1);
             AddFieldRowAccelerator(grid, VirtualKey.Down, 1);
@@ -339,12 +339,12 @@ namespace Fort.ind_UWP
                 var menu = new MenuFlyout();
 
                 var up = new MenuFlyoutItem { Text = LocalizedStrings.Get("SocialProfileFieldMoveUp"), IsEnabled = index > 0 };
-                up.KeyboardAcceleratorTextOverride = LocalizedStrings.Get("SocialProfileFieldMoveUpKeys");
+                if (ApiContracts.Has1803) up.KeyboardAcceleratorTextOverride = LocalizedStrings.Get("SocialProfileFieldMoveUpKeys");
                 up.Click += (s, e) => MoveFieldRow(row, -1);
                 menu.Items.Add(up);
 
                 var down = new MenuFlyoutItem { Text = LocalizedStrings.Get("SocialProfileFieldMoveDown"), IsEnabled = index < _fieldRows.Count - 1 };
-                down.KeyboardAcceleratorTextOverride = LocalizedStrings.Get("SocialProfileFieldMoveDownKeys");
+                if (ApiContracts.Has1803) down.KeyboardAcceleratorTextOverride = LocalizedStrings.Get("SocialProfileFieldMoveDownKeys");
                 down.Click += (s, e) => MoveFieldRow(row, 1);
                 menu.Items.Add(down);
 

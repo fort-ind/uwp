@@ -3,6 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Fort.ind_UWP"
+    xmlns:contract5Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,5)"
+    xmlns:contract5NotPresent="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractNotPresent(Windows.Foundation.UniversalApiContract,5)"
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:muxp="using:Microsoft.UI.Xaml.Controls.Primitives">
 
@@ -260,7 +262,7 @@
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="Button">
-                                            <Grid x:Name="RootGrid" Background="{TemplateBinding Background}">
+                                            <Grid x:Name="RootGrid" Background="{TemplateBinding Background}" local:HoverReveal.State="Normal">
                                                 <VisualStateManager.VisualStateGroups>
                                                     <VisualStateGroup x:Name="CommonStates">
                                                         <VisualState x:Name="Normal">
@@ -270,7 +272,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="PointerOver">
                                                             <VisualState.Setters>
-                                                                <Setter Target="RootGrid.(RevealBrush.State)" Value="PointerOver"/>
+                                                                <Setter Target="RootGrid.(local:HoverReveal.State)" Value="PointerOver"/>
                                                                 <Setter Target="RootGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPointerOver}"/>
                                                                 <Setter Target="ContentPresenter.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPointerOver}"/>
                                                                 <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ButtonForegroundPointerOver}"/>
@@ -281,7 +283,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="Pressed">
                                                             <VisualState.Setters>
-                                                                <Setter Target="RootGrid.(RevealBrush.State)" Value="Pressed"/>
+                                                                <Setter Target="RootGrid.(local:HoverReveal.State)" Value="Pressed"/>
                                                                 <Setter Target="RootGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPressed}"/>
                                                                 <Setter Target="ContentPresenter.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPressed}"/>
                                                                 <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ButtonForegroundPressed}"/>
@@ -400,7 +402,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="PrimaryPointerOver">
                                                             <VisualState.Setters>
-                                                                <Setter Target="PrimaryBackgroundGrid.(RevealBrush.State)" Value="PointerOver"/>
+                                                                <Setter Target="PrimaryBackgroundGrid.(local:HoverReveal.State)" Value="PointerOver"/>
                                                                 <Setter Target="PrimaryBackgroundGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPointerOver}"/>
                                                                 <Setter Target="Border.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPointerOver}"/>
                                                                 <Setter Target="PrimaryButton.Foreground" Value="{ThemeResource ButtonForegroundPointerOver}"/>
@@ -408,7 +410,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="PrimaryPressed">
                                                             <VisualState.Setters>
-                                                                <Setter Target="PrimaryBackgroundGrid.(RevealBrush.State)" Value="Pressed"/>
+                                                                <Setter Target="PrimaryBackgroundGrid.(local:HoverReveal.State)" Value="Pressed"/>
                                                                 <Setter Target="PrimaryBackgroundGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPressed}"/>
                                                                 <Setter Target="Border.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPressed}"/>
                                                                 <Setter Target="PrimaryButton.Foreground" Value="{ThemeResource ButtonForegroundPressed}"/>
@@ -416,7 +418,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="SecondaryPointerOver">
                                                             <VisualState.Setters>
-                                                                <Setter Target="SecondaryBackgroundGrid.(RevealBrush.State)" Value="PointerOver"/>
+                                                                <Setter Target="SecondaryBackgroundGrid.(local:HoverReveal.State)" Value="PointerOver"/>
                                                                 <Setter Target="SecondaryBackgroundGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPointerOver}"/>
                                                                 <Setter Target="Border.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPointerOver}"/>
                                                                 <Setter Target="SecondaryButton.Foreground" Value="{ThemeResource ButtonForegroundPointerOver}"/>
@@ -424,7 +426,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="SecondaryPressed">
                                                             <VisualState.Setters>
-                                                                <Setter Target="SecondaryBackgroundGrid.(RevealBrush.State)" Value="Pressed"/>
+                                                                <Setter Target="SecondaryBackgroundGrid.(local:HoverReveal.State)" Value="Pressed"/>
                                                                 <Setter Target="SecondaryBackgroundGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPressed}"/>
                                                                 <Setter Target="Border.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPressed}"/>
                                                                 <Setter Target="SecondaryButton.Foreground" Value="{ThemeResource ButtonForegroundPressed}"/>
@@ -447,7 +449,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="CheckedPrimaryPointerOver">
                                                             <VisualState.Setters>
-                                                                <Setter Target="PrimaryBackgroundGrid.(RevealBrush.State)" Value="PointerOver"/>
+                                                                <Setter Target="PrimaryBackgroundGrid.(local:HoverReveal.State)" Value="PointerOver"/>
                                                                 <Setter Target="PrimaryBackgroundGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPointerOver}"/>
                                                                 <Setter Target="Border.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPointerOver}"/>
                                                                 <Setter Target="PrimaryButton.Foreground" Value="{ThemeResource ButtonForegroundPointerOver}"/>
@@ -455,7 +457,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="CheckedPrimaryPressed">
                                                             <VisualState.Setters>
-                                                                <Setter Target="PrimaryBackgroundGrid.(RevealBrush.State)" Value="Pressed"/>
+                                                                <Setter Target="PrimaryBackgroundGrid.(local:HoverReveal.State)" Value="Pressed"/>
                                                                 <Setter Target="PrimaryBackgroundGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPressed}"/>
                                                                 <Setter Target="Border.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPressed}"/>
                                                                 <Setter Target="PrimaryButton.Foreground" Value="{ThemeResource ButtonForegroundPressed}"/>
@@ -463,7 +465,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="CheckedSecondaryPointerOver">
                                                             <VisualState.Setters>
-                                                                <Setter Target="SecondaryBackgroundGrid.(RevealBrush.State)" Value="PointerOver"/>
+                                                                <Setter Target="SecondaryBackgroundGrid.(local:HoverReveal.State)" Value="PointerOver"/>
                                                                 <Setter Target="SecondaryBackgroundGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPointerOver}"/>
                                                                 <Setter Target="Border.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPointerOver}"/>
                                                                 <Setter Target="SecondaryButton.Foreground" Value="{ThemeResource ButtonForegroundPointerOver}"/>
@@ -471,7 +473,7 @@
                                                         </VisualState>
                                                         <VisualState x:Name="CheckedSecondaryPressed">
                                                             <VisualState.Setters>
-                                                                <Setter Target="SecondaryBackgroundGrid.(RevealBrush.State)" Value="Pressed"/>
+                                                                <Setter Target="SecondaryBackgroundGrid.(local:HoverReveal.State)" Value="Pressed"/>
                                                                 <Setter Target="SecondaryBackgroundGrid.Background" Value="{ThemeResource ButtonRevealBackgroundPressed}"/>
                                                                 <Setter Target="Border.BorderBrush" Value="{ThemeResource ButtonRevealBorderBrushPressed}"/>
                                                                 <Setter Target="SecondaryButton.Foreground" Value="{ThemeResource ButtonForegroundPressed}"/>
@@ -494,8 +496,8 @@
                                                     <ColumnDefinition x:Name="SecondColumn" Width="{ThemeResource SplitButtonSecondaryButtonSize}"/>
                                                 </Grid.ColumnDefinitions>
 
-                                                <Grid x:Name="PrimaryBackgroundGrid"/>
-                                                <Grid x:Name="SecondaryBackgroundGrid" Grid.Column="1"/>
+                                                <Grid x:Name="PrimaryBackgroundGrid" local:HoverReveal.State="Normal"/>
+                                                <Grid x:Name="SecondaryBackgroundGrid" Grid.Column="1" local:HoverReveal.State="Normal"/>
                                                 <Grid x:Name="Border"
                                                       Grid.ColumnSpan="2"
                                                       BorderBrush="{TemplateBinding BorderBrush}"
@@ -824,23 +826,26 @@
 
                             <ResourceDictionary.ThemeDictionaries>
                                 <ResourceDictionary x:Key="Default">
-                                    <AcrylicBrush x:Key="NavigationViewExpandedPaneBackground"
-                                                  BackgroundSource="HostBackdrop"
-                                                  TintColor="{ThemeResource SystemChromeMediumColor}"
-                                                  TintOpacity="0.9"
-                                                  FallbackColor="{ThemeResource SystemChromeMediumColor}"/>
+                                    <contract5Present:AcrylicBrush x:Key="NavigationViewExpandedPaneBackground"
+                                                                   BackgroundSource="HostBackdrop"
+                                                                   TintColor="{ThemeResource SystemChromeMediumColor}"
+                                                                   TintOpacity="0.9"
+                                                                   FallbackColor="{ThemeResource SystemChromeMediumColor}"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{ThemeResource SystemChromeMediumColor}"/>
 
-                                    <AcrylicBrush x:Key="NavigationViewDefaultPaneBackground"
-                                                  BackgroundSource="Backdrop"
-                                                  TintColor="{ThemeResource SystemChromeMediumColor}"
-                                                  TintOpacity="0.9"
-                                                  FallbackColor="{ThemeResource SystemChromeMediumColor}"/>
+                                    <contract5Present:AcrylicBrush x:Key="NavigationViewDefaultPaneBackground"
+                                                                   BackgroundSource="Backdrop"
+                                                                   TintColor="{ThemeResource SystemChromeMediumColor}"
+                                                                   TintOpacity="0.9"
+                                                                   FallbackColor="{ThemeResource SystemChromeMediumColor}"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="{ThemeResource SystemChromeMediumColor}"/>
 
-                                    <AcrylicBrush x:Key="CardBackgroundBrush"
-                                                  BackgroundSource="Backdrop"
-                                                  TintColor="{ThemeResource SystemChromeMediumHighColor}"
-                                                  TintOpacity="0.7"
-                                                  FallbackColor="{ThemeResource SystemChromeMediumHighColor}"/>
+                                    <contract5Present:AcrylicBrush x:Key="CardBackgroundBrush"
+                                                                   BackgroundSource="Backdrop"
+                                                                   TintColor="{ThemeResource SystemChromeMediumHighColor}"
+                                                                   TintOpacity="0.7"
+                                                                   FallbackColor="{ThemeResource SystemChromeMediumHighColor}"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="CardBackgroundBrush" Color="{ThemeResource SystemChromeMediumHighColor}"/>
 
                                     <SolidColorBrush x:Key="CardBorderBrush" Color="#14FFFFFF"/>
 
@@ -853,28 +858,42 @@
 
                                     <SolidColorBrush x:Key="MajorUpdateInfoBarBackgroundBrush" Color="#1C3553"/>
 
-                                    <RevealBackgroundBrush x:Key="SettingsSectionHeaderBackgroundBrush" TargetTheme="Dark" Color="#30FFFFFF" FallbackColor="#33FFFFFF"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="SettingsSectionHeaderBackgroundBrush" TargetTheme="Dark" Color="#30FFFFFF" FallbackColor="#33FFFFFF"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="SettingsSectionHeaderBackgroundBrush" Color="#33FFFFFF"/>
 
                                     <SolidColorBrush x:Key="HighContrastWindowSurfaceBrush" Color="Transparent"/>
 
-                                    <AcrylicBrush x:Key="SocialLightboxScrimBrush"
-                                                  BackgroundSource="Backdrop"
-                                                  TintColor="#FF000000"
-                                                  TintOpacity="0.6"
-                                                  FallbackColor="#E6000000"/>
+                                    <contract5Present:AcrylicBrush x:Key="SocialLightboxScrimBrush"
+                                                                   BackgroundSource="Backdrop"
+                                                                   TintColor="#FF000000"
+                                                                   TintOpacity="0.6"
+                                                                   FallbackColor="#E6000000"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="SocialLightboxScrimBrush" Color="#E6000000"/>
 
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackground" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelected" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrush" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelected" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundPointerOver" TargetTheme="Dark" Color="#18FFFFFF" FallbackColor="#19FFFFFF"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" TargetTheme="Dark" Color="#18FFFFFF" FallbackColor="#19FFFFFF"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundPressed" TargetTheme="Dark" Color="#30FFFFFF" FallbackColor="#33FFFFFF"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelectedPressed" TargetTheme="Dark" Color="#30FFFFFF" FallbackColor="#33FFFFFF"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushPointerOver" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushPressed" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelectedPointerOver" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelectedPressed" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackground" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackground" Color="Transparent"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelected" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrush" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrush" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelected" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushSelected" Color="Transparent"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundPointerOver" TargetTheme="Dark" Color="#18FFFFFF" FallbackColor="#19FFFFFF"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#19FFFFFF"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" TargetTheme="Dark" Color="#18FFFFFF" FallbackColor="#19FFFFFF"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#19FFFFFF"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundPressed" TargetTheme="Dark" Color="#30FFFFFF" FallbackColor="#33FFFFFF"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#33FFFFFF"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelectedPressed" TargetTheme="Dark" Color="#30FFFFFF" FallbackColor="#33FFFFFF"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#33FFFFFF"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushPointerOver" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushPointerOver" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushPressed" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushPressed" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelectedPointerOver" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushSelectedPointerOver" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelectedPressed" TargetTheme="Dark" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushSelectedPressed" Color="Transparent"/>
 
                                     <SolidColorBrush x:Key="NavigationViewItemForeground" Color="{ThemeResource SystemBaseHighColor}"/>
                                     <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="{ThemeResource SystemBaseHighColor}"/>
@@ -899,11 +918,12 @@
                                     <SolidColorBrush x:Key="PivotNextButtonForegroundPointerOver" Color="{ThemeResource SystemBaseHighColor}"/>
                                     <SolidColorBrush x:Key="PivotNextButtonForegroundPressed" Color="{ThemeResource SystemBaseHighColor}"/>
 
-                                    <AcrylicBrush x:Key="LegacyTransientBackgroundBrush"
-                                                  BackgroundSource="HostBackdrop"
-                                                  TintColor="{ThemeResource SystemChromeAltHighColor}"
-                                                  TintOpacity="0.8"
-                                                  FallbackColor="{ThemeResource SystemChromeMediumLowColor}"/>
+                                    <contract5Present:AcrylicBrush x:Key="LegacyTransientBackgroundBrush"
+                                                                   BackgroundSource="HostBackdrop"
+                                                                   TintColor="{ThemeResource SystemChromeAltHighColor}"
+                                                                   TintOpacity="0.8"
+                                                                   FallbackColor="{ThemeResource SystemChromeMediumLowColor}"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="LegacyTransientBackgroundBrush" Color="{ThemeResource SystemChromeMediumLowColor}"/>
                                     <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="LegacyTransientBackgroundBrush"/>
                                     <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="LegacyTransientBackgroundBrush"/>
                                     <StaticResource x:Key="CommandBarOverflowPresenterBackground" ResourceKey="LegacyTransientBackgroundBrush"/>
@@ -915,23 +935,26 @@
                                 </ResourceDictionary>
 
                                 <ResourceDictionary x:Key="Light">
-                                    <AcrylicBrush x:Key="NavigationViewExpandedPaneBackground"
-                                                  BackgroundSource="HostBackdrop"
-                                                  TintColor="{ThemeResource SystemChromeMediumColor}"
-                                                  TintOpacity="0.9"
-                                                  FallbackColor="{ThemeResource SystemChromeMediumColor}"/>
+                                    <contract5Present:AcrylicBrush x:Key="NavigationViewExpandedPaneBackground"
+                                                                   BackgroundSource="HostBackdrop"
+                                                                   TintColor="{ThemeResource SystemChromeMediumColor}"
+                                                                   TintOpacity="0.9"
+                                                                   FallbackColor="{ThemeResource SystemChromeMediumColor}"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{ThemeResource SystemChromeMediumColor}"/>
 
-                                    <AcrylicBrush x:Key="NavigationViewDefaultPaneBackground"
-                                                  BackgroundSource="Backdrop"
-                                                  TintColor="{ThemeResource SystemChromeMediumColor}"
-                                                  TintOpacity="0.9"
-                                                  FallbackColor="{ThemeResource SystemChromeMediumColor}"/>
+                                    <contract5Present:AcrylicBrush x:Key="NavigationViewDefaultPaneBackground"
+                                                                   BackgroundSource="Backdrop"
+                                                                   TintColor="{ThemeResource SystemChromeMediumColor}"
+                                                                   TintOpacity="0.9"
+                                                                   FallbackColor="{ThemeResource SystemChromeMediumColor}"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="{ThemeResource SystemChromeMediumColor}"/>
 
-                                    <AcrylicBrush x:Key="CardBackgroundBrush"
-                                                  BackgroundSource="Backdrop"
-                                                  TintColor="{ThemeResource SystemChromeWhiteColor}"
-                                                  TintOpacity="0.7"
-                                                  FallbackColor="{ThemeResource SystemChromeWhiteColor}"/>
+                                    <contract5Present:AcrylicBrush x:Key="CardBackgroundBrush"
+                                                                   BackgroundSource="Backdrop"
+                                                                   TintColor="{ThemeResource SystemChromeWhiteColor}"
+                                                                   TintOpacity="0.7"
+                                                                   FallbackColor="{ThemeResource SystemChromeWhiteColor}"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="CardBackgroundBrush" Color="{ThemeResource SystemChromeWhiteColor}"/>
 
                                     <SolidColorBrush x:Key="CardBorderBrush" Color="#22000000"/>
 
@@ -944,28 +967,42 @@
 
                                     <SolidColorBrush x:Key="MajorUpdateInfoBarBackgroundBrush" Color="#DEECF9"/>
 
-                                    <RevealBackgroundBrush x:Key="SettingsSectionHeaderBackgroundBrush" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="SettingsSectionHeaderBackgroundBrush" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="SettingsSectionHeaderBackgroundBrush" Color="Transparent"/>
 
                                     <SolidColorBrush x:Key="HighContrastWindowSurfaceBrush" Color="Transparent"/>
 
-                                    <AcrylicBrush x:Key="SocialLightboxScrimBrush"
-                                                  BackgroundSource="Backdrop"
-                                                  TintColor="#FFF2F2F2"
-                                                  TintOpacity="0.6"
-                                                  FallbackColor="#E6F2F2F2"/>
+                                    <contract5Present:AcrylicBrush x:Key="SocialLightboxScrimBrush"
+                                                                   BackgroundSource="Backdrop"
+                                                                   TintColor="#FFF2F2F2"
+                                                                   TintOpacity="0.6"
+                                                                   FallbackColor="#E6F2F2F2"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="SocialLightboxScrimBrush" Color="#E6F2F2F2"/>
 
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackground" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelected" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrush" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelected" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundPointerOver" TargetTheme="Light" Color="#17000000" FallbackColor="#19000000"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" TargetTheme="Light" Color="#17000000" FallbackColor="#19000000"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundPressed" TargetTheme="Light" Color="#2E000000" FallbackColor="#33000000"/>
-                                    <RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelectedPressed" TargetTheme="Light" Color="#2E000000" FallbackColor="#33000000"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushPointerOver" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushPressed" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelectedPointerOver" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
-                                    <RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelectedPressed" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackground" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackground" Color="Transparent"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelected" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrush" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrush" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelected" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushSelected" Color="Transparent"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundPointerOver" TargetTheme="Light" Color="#17000000" FallbackColor="#19000000"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#19000000"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" TargetTheme="Light" Color="#17000000" FallbackColor="#19000000"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#19000000"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundPressed" TargetTheme="Light" Color="#2E000000" FallbackColor="#33000000"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#33000000"/>
+                                    <contract5Present:RevealBackgroundBrush x:Key="NavigationViewItemBackgroundSelectedPressed" TargetTheme="Light" Color="#2E000000" FallbackColor="#33000000"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#33000000"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushPointerOver" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushPointerOver" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushPressed" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushPressed" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelectedPointerOver" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushSelectedPointerOver" Color="Transparent"/>
+                                    <contract5Present:RevealBorderBrush x:Key="NavigationViewItemBorderBrushSelectedPressed" TargetTheme="Light" Color="Transparent" FallbackColor="Transparent"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="NavigationViewItemBorderBrushSelectedPressed" Color="Transparent"/>
 
                                     <SolidColorBrush x:Key="NavigationViewItemForeground" Color="{ThemeResource SystemBaseHighColor}"/>
                                     <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="{ThemeResource SystemBaseHighColor}"/>
@@ -990,11 +1027,12 @@
                                     <SolidColorBrush x:Key="PivotNextButtonForegroundPointerOver" Color="{ThemeResource SystemBaseHighColor}"/>
                                     <SolidColorBrush x:Key="PivotNextButtonForegroundPressed" Color="{ThemeResource SystemBaseHighColor}"/>
 
-                                    <AcrylicBrush x:Key="LegacyTransientBackgroundBrush"
-                                                  BackgroundSource="HostBackdrop"
-                                                  TintColor="{ThemeResource SystemChromeAltHighColor}"
-                                                  TintOpacity="0.8"
-                                                  FallbackColor="{ThemeResource SystemChromeMediumLowColor}"/>
+                                    <contract5Present:AcrylicBrush x:Key="LegacyTransientBackgroundBrush"
+                                                                   BackgroundSource="HostBackdrop"
+                                                                   TintColor="{ThemeResource SystemChromeAltHighColor}"
+                                                                   TintOpacity="0.8"
+                                                                   FallbackColor="{ThemeResource SystemChromeMediumLowColor}"/>
+                                    <contract5NotPresent:SolidColorBrush x:Key="LegacyTransientBackgroundBrush" Color="{ThemeResource SystemChromeMediumLowColor}"/>
                                     <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="LegacyTransientBackgroundBrush"/>
                                     <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="LegacyTransientBackgroundBrush"/>
                                     <StaticResource x:Key="CommandBarOverflowPresenterBackground" ResourceKey="LegacyTransientBackgroundBrush"/>

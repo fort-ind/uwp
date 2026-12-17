@@ -29,7 +29,7 @@
             <StackPanel x:Name="MessagePanel"
                         Visibility="Collapsed"
                         MaxWidth="400"
-                        Spacing="12"
+                        local:PanelGap.Items="12"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
                 <FontIcon x:Name="MessageGlyph"

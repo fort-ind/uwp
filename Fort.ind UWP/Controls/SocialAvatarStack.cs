@@ -60,7 +60,7 @@ namespace Fort.ind_UWP
             {
                 var person = people[index];
                 var avatarUri = WebLauncher.TryCreateFetchUri(person.AvatarUrl);
-                var picture = new PersonPicture
+                var picture = new PersonAvatar
                 {
                     Width = AvatarSize,
                     Height = AvatarSize,
@@ -68,8 +68,7 @@ namespace Fort.ind_UWP
                     VerticalAlignment = VerticalAlignment.Top,
                     Margin = new Thickness(index * (AvatarSize + Gap), 0, 0, 0),
                     DisplayName = person.DisplayName ?? "",
-                    ProfilePicture = avatarUri == null ? null : RemoteImage.Load(avatarUri, (int)AvatarSize, (int)AvatarSize),
-                    IsTabStop = false
+                    ProfilePicture = avatarUri == null ? null : RemoteImage.Load(avatarUri, (int)AvatarSize, (int)AvatarSize)
                 };
                 AutomationProperties.SetAccessibilityView(picture, AccessibilityView.Raw);
                 _root.Children.Add(picture);
