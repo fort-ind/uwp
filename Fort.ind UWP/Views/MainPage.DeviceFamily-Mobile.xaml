@@ -165,6 +165,7 @@
                                 QueryIcon="Find"
                                 AutomationProperties.LandmarkType="Search"
                                 MaxSuggestionListHeight="400"
+                                GettingFocus="NavSearchBox_GettingFocus"
                                 TextChanged="NavSearchBox_TextChanged"
                                 QuerySubmitted="NavSearchBox_QuerySubmitted"
                                 SuggestionChosen="NavSearchBox_SuggestionChosen">

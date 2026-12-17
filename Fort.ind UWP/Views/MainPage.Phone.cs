@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Windows.UI.Core;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
@@ -17,6 +18,10 @@ namespace Fort.ind_UWP
 
         private SocialUserPage _userPage;
 
+        private int _menuChanges;
+
+        private bool _searchTakesFocus;
+
         private void PhoneNavView_ItemInvoked(WinUI.NavigationView sender, WinUI.NavigationViewItemInvokedEventArgs args)
         {
             ShowInvokedItem(args.IsSettingsInvoked, args.InvokedItemContainer);
@@ -31,6 +36,41 @@ namespace Fort.ind_UWP
             if (tag == null || ContentFrame.CurrentSourcePageType == PageTypeFor(tag)) return;
 
             ShowInvokedItem(args.IsSettingsSelected, args.SelectedItemContainer);
+        }
+
+        private void WatchPhoneMenu()
+        {
+            PhoneNavView.RegisterPropertyChangedCallback(WinUI.NavigationView.IsPaneOpenProperty, OnPhoneMenuOpenChanged);
+        }
+
+        private async void OnPhoneMenuOpenChanged(DependencyObject sender, DependencyProperty property)
+        {
+            try
+            {
+                var change = ++_menuChanges;
+                _searchTakesFocus = false;
+                if (!PhoneNavView.IsPaneOpen) return;
+
+                await Dispatcher.RunAsync(CoreDispatcherPriority.Low, () => { });
+                await Task.Delay(AppConstants.PhoneMenuOpenMilliseconds);
+
+                if (change == _menuChanges) _searchTakesFocus = true;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("MainPage: could not follow the phone menu", ex);
+                _searchTakesFocus = true;
+            }
+        }
+
+        private void NavSearchBox_GettingFocus(UIElement sender, GettingFocusEventArgs args)
+        {
+            if (!_searchTakesFocus) args.Cancel = true;
+        }
+
+        private void ClosePhoneMenuAfterSearch()
+        {
+            if (DeviceKind.IsPhone) ClosePaneUnlessExpanded();
         }
 
         private void SetupPhoneScreen()
@@ -74,7 +114,7 @@ namespace Fort.ind_UWP
             {
                 if (DialogService.IsDialogOpen) return;
 
-                RootGrid.Padding = new Thickness(0, 0, 0, args.OccludedRect.Height);
+                KeyboardRoom.Make(ContentHost, args.OccludedRect.Height);
                 args.EnsuredFocusedElementInView = true;
 
                 await Dispatcher.RunAsync(CoreDispatcherPriority.Low, () =>
@@ -93,7 +133,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                RootGrid.ClearValue(Grid.PaddingProperty);
+                KeyboardRoom.Make(ContentHost, 0);
             }
             catch (Exception ex)
             {

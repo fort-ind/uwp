@@ -297,6 +297,7 @@ namespace Fort.ind_UWP
                     if (item != null)
                     {
                         await NavigateToSearchItemAsync(item);
+                        ClosePhoneMenuAfterSearch();
                     }
                 }
                 else
@@ -305,6 +306,7 @@ namespace Fort.ind_UWP
                     if (!string.IsNullOrEmpty(query))
                     {
                         await SubmitFreeTextQueryAsync(query);
+                        ClosePhoneMenuAfterSearch();
                     }
                 }
             }

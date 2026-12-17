@@ -44,6 +44,7 @@ namespace Fort.ind_UWP
                 _menu = new PhoneShellMenu(PhoneNavView);
                 _profileItem = PhoneProfileNavItem;
                 _chatItem = PhoneChatNavItem;
+                WatchPhoneMenu();
             }
 
             Current = this;

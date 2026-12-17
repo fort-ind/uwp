@@ -1218,6 +1218,11 @@ namespace Fort.ind_UWP
             if (restoreFocus && InfoButton.IsShown()) InfoButton.Focus(FocusState.Programmatic);
         }
 
+        private void RoomSplit_PaneClosing(SplitView sender, SplitViewPaneClosingEventArgs args)
+        {
+            if (KeyboardRoom.IsChanging) args.Cancel = true;
+        }
+
         private void RoomSplit_PaneClosed(SplitView sender, object args)
         {
             if (ReferenceEquals(OverlayOwner, this)) OverlayOwner = null;

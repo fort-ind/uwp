@@ -311,6 +311,7 @@
     <Compile Include="Helpers\MfmInlineBuilder.cs" />
     <Compile Include="Helpers\MfmText.cs" />
     <Compile Include="Helpers\PanelGap.cs" />
+    <Compile Include="Helpers\KeyboardRoom.cs" />
     <Compile Include="Helpers\PhoneShellMenu.cs" />
     <Compile Include="Helpers\PhoneStatusBar.cs" />
     <Compile Include="Helpers\RelativeTime.cs" />

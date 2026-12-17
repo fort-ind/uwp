@@ -33,6 +33,7 @@
                DisplayMode="Inline"
                IsPaneOpen="False"
                PaneBackground="{ThemeResource CardBackgroundBrush}"
+               PaneClosing="RoomSplit_PaneClosing"
                PaneClosed="RoomSplit_PaneClosed">
         <SplitView.Pane>
             <local:SocialChatRoomPanel x:Name="RoomPanel"/>
