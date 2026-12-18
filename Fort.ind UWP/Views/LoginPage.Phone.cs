@@ -26,7 +26,7 @@ namespace Fort.ind_UWP
             PhonePanel.Visibility = Visibility.Visible;
         }
 
-        private async void StartPhoneSignIn()
+        private async void StartPhoneSignIn(string notice = null)
         {
             MisskeySignIn signIn = null;
             try
@@ -34,6 +34,8 @@ namespace Fort.ind_UWP
                 signIn = MisskeyAuthService.BeginPhoneSignIn();
                 _phoneSignIn = signIn;
                 ShowPhoneCode(PhoneSignInCode.FromSession(signIn.Session));
+                if (notice != null) ShowPhoneNotice(notice, false);
+                ShowLostReplyNotice();
 
                 var result = await ProfileService.WaitForSignInAsync(signIn);
                 if (!IsShowing(signIn)) return;
@@ -41,6 +43,10 @@ namespace Fort.ind_UWP
                 if (result.Success)
                 {
                     GoBackToProfile();
+                }
+                else if (result.CodeSpent)
+                {
+                    StartPhoneSignIn(result.Message + Environment.NewLine + LocalizedStrings.Get("PhoneLoginNewCodeShown"));
                 }
                 else
                 {
@@ -67,10 +73,39 @@ namespace Fort.ind_UWP
             PhoneCodeText.Text = PhoneSignInCode.Format(code);
             AutomationProperties.SetName(PhoneCodeText, PhoneSignInCode.ToSpeech(code));
 
+            PhoneNoticePanel.Visibility = Visibility.Collapsed;
             PhoneRetryPanel.Visibility = Visibility.Collapsed;
             PhoneCodePanel.Visibility = Visibility.Visible;
             PhoneProgressBar.IsIndeterminate = true;
             KeepDisplayOn(true);
+        }
+
+        private void ShowPhoneNotice(string message, bool offerNewCode)
+        {
+            PhoneNoticeText.Text = message;
+            PhoneNewCodeButton.Visibility = offerNewCode ? Visibility.Visible : Visibility.Collapsed;
+            PhoneNoticePanel.Visibility = Visibility.Visible;
+            PageScrollViewer.ChangeView(null, 0, null);
+            AutomationHelper.AnnounceLiveRegion(PhoneNoticeText);
+        }
+
+        private void ShowLostReplyNotice()
+        {
+            if (_phoneSignIn == null || !MisskeyAuthService.IsReplyLost(_phoneSignIn.Session)) return;
+
+            ShowPhoneNotice(LocalizedStrings.Get("PhoneLoginReplyLost"), true);
+        }
+
+        private void OnReplyLost(object sender, EventArgs e)
+        {
+            Dispatcher.RunGuarded("LoginPage: could not show the lost-reply notice", ShowLostReplyNotice);
+        }
+
+        private void PhoneNewCodeButton_Click(object sender, RoutedEventArgs e)
+        {
+            _phoneSignIn = null;
+            MisskeyAuthService.CancelPendingSignIn();
+            StartPhoneSignIn();
         }
 
         private void ShowPhoneError(string message)

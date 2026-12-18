@@ -33,6 +33,7 @@ namespace Fort.ind_UWP
 
         private const string ErrorNotApproved = "SignInErrorNotApproved";
         private const string ErrorUnreachable = "SignInErrorUnreachable";
+        private const string ErrorNotFinished = "SignInErrorNotFinished";
 
         private const int MaximumFailedChecks = 5;
         private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
@@ -45,6 +46,10 @@ namespace Fort.ind_UWP
         private static int s_pendingViewId = NoViewId;
 
         private static string s_lastHandledSession = null;
+
+        private static string s_lostReplySession = null;
+
+        public static event EventHandler ReplyLost;
 
         private static readonly Lazy<HttpClient> s_client = new Lazy<HttpClient>(() => new HttpClient());
 
@@ -86,6 +91,14 @@ namespace Fort.ind_UWP
             return ReadPendingSignIn();
         }
 
+        public static bool IsReplyLost(string session)
+        {
+            lock (s_lock)
+            {
+                return session != null && string.Equals(s_lostReplySession, session, StringComparison.Ordinal);
+            }
+        }
+
         private static async Task<MisskeyAuthResult> WaitForApprovalAsync(MisskeySignIn signIn, Uri pageToOpen)
         {
             var completion = new TaskCompletionSource<bool>();
@@ -120,6 +133,8 @@ namespace Fort.ind_UWP
                 }
 
                 failedChecks = isUnreachable ? failedChecks + 1 : 0;
+                if (isUnreachable) NoteLostReply(signIn.Session);
+
                 if (failedChecks >= MaximumFailedChecks)
                 {
                     StopWaiting(completion);
@@ -261,6 +276,18 @@ namespace Fort.ind_UWP
             }
         }
 
+        private static void NoteLostReply(string session)
+        {
+            lock (s_lock)
+            {
+                if (string.Equals(s_lostReplySession, session, StringComparison.Ordinal)) return;
+
+                s_lostReplySession = session;
+            }
+
+            ReplyLost?.Invoke(null, EventArgs.Empty);
+        }
+
         private static MisskeySignIn Begin(string session)
         {
             var issuedAt = DateTimeOffset.UtcNow;
@@ -373,6 +400,7 @@ namespace Fort.ind_UWP
 
         private static async Task<MisskeyAuthResult> CompleteSessionAsync(string session)
         {
+            JObject json;
             try
             {
                 Uri checkUri = MiAuthLinks.Check(session);
@@ -384,27 +412,7 @@ namespace Fort.ind_UWP
                         response.EnsureSuccessStatusCode();
 
                         var body = await response.Content.ReadAsStringAsync().AsTask(cts.Token);
-                        var json = JsonText.ParseObject(body);
-
-                        if (!SocialJson.Bool(json, "ok").GetValueOrDefault())
-                        {
-                            return MisskeyAuthResult.Failed(ErrorNotApproved);
-                        }
-
-                        var token = SocialJson.String(json, "token") ?? "";
-                        if (string.IsNullOrWhiteSpace(token))
-                        {
-                            return MisskeyAuthResult.Failed("SignInErrorNoToken");
-                        }
-
-                        var profile = ParseUser(SocialJson.Object(json, "user"), false);
-                        if (profile == null)
-                        {
-                            return MisskeyAuthResult.Failed("SignInErrorNoAccount");
-                        }
-
-                        SaveToken(token);
-                        return MisskeyAuthResult.Succeeded(token, profile);
+                        json = JsonText.ParseObject(body);
                     }
                 }
             }
@@ -412,6 +420,38 @@ namespace Fort.ind_UWP
             {
                 AppLog.Error("MisskeyAuthService: check failed", ex);
                 return MisskeyAuthResult.Failed(ErrorUnreachable);
+            }
+
+            return SocialJson.Bool(json, "ok").GetValueOrDefault()
+                   ? KeepApproval(json)
+                   : MisskeyAuthResult.Failed(ErrorNotApproved);
+        }
+
+        private static MisskeyAuthResult KeepApproval(JObject json)
+        {
+            try
+            {
+                var token = SocialJson.String(json, "token") ?? "";
+                if (string.IsNullOrWhiteSpace(token))
+                {
+                    AppLog.Warning("MisskeyAuthService: approved, but no token came back");
+                    return MisskeyAuthResult.Spent("SignInErrorNoToken");
+                }
+
+                var profile = ParseUser(SocialJson.Object(json, "user"), false);
+                if (profile == null)
+                {
+                    AppLog.Warning("MisskeyAuthService: approved, but no account came back");
+                    return MisskeyAuthResult.Spent("SignInErrorNoAccount");
+                }
+
+                SaveToken(token);
+                return MisskeyAuthResult.Succeeded(token, profile);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("MisskeyAuthService: approved, but could not finish signing in", ex);
+                return MisskeyAuthResult.Spent(ErrorNotFinished);
             }
         }
 
@@ -693,6 +733,8 @@ namespace Fort.ind_UWP
         public string Token { get; set; }
         public UserProfile Profile { get; set; }
 
+        public bool CodeSpent { get; set; }
+
         private MisskeyAuthResult()
         {
         }
@@ -700,6 +742,11 @@ namespace Fort.ind_UWP
         public static MisskeyAuthResult Failed(string errorKey)
         {
             return new MisskeyAuthResult { Success = false, ErrorKey = errorKey };
+        }
+
+        public static MisskeyAuthResult Spent(string errorKey)
+        {
+            return new MisskeyAuthResult { Success = false, ErrorKey = errorKey, CodeSpent = true };
         }
 
         public static MisskeyAuthResult Succeeded(string token, UserProfile profile)

@@ -6,9 +6,13 @@ namespace Fort.ind_UWP
 {
     public sealed partial class LoginPage : Page
     {
+        private readonly EventHookups _handlers = new EventHookups();
+
         public LoginPage()
         {
             this.InitializeComponent();
+            _handlers.Add(() => MisskeyAuthService.ReplyLost += OnReplyLost,
+                          () => MisskeyAuthService.ReplyLost -= OnReplyLost);
             if (DeviceKind.IsPhone) ShowPhoneLayout();
         }
 
@@ -16,6 +20,7 @@ namespace Fort.ind_UWP
         {
             if (DeviceKind.IsPhone)
             {
+                _handlers.Attach();
                 StartPhoneSignIn();
                 return;
             }
@@ -36,6 +41,7 @@ namespace Fort.ind_UWP
 
         private void LoginPage_Unloaded(object sender, RoutedEventArgs e)
         {
+            _handlers.Detach();
             KeepDisplayOn(false);
         }
 

@@ -91,6 +91,18 @@
 
                             <StackPanel x:Name="PhonePanel" Visibility="Collapsed" SizeChanged="PhonePanel_SizeChanged">
                                 <StackPanel x:Name="PhoneCodePanel">
+                                    <StackPanel x:Name="PhoneNoticePanel" Margin="0,0,0,16" Visibility="Collapsed">
+                                        <TextBlock x:Name="PhoneNoticeText"
+                                                   Style="{StaticResource BodyTextBlockStyle}"
+                                                   Foreground="{ThemeResource SystemControlErrorTextForegroundBrush}"
+                                                   TextWrapping="Wrap"
+                                                   TextAlignment="Center"
+                                                   AutomationProperties.LiveSetting="Assertive"/>
+                                        <Button x:Uid="PhoneLoginNewCodeButton" x:Name="PhoneNewCodeButton"
+                                                Margin="0,8,0,0"
+                                                HorizontalAlignment="Center"
+                                                Click="PhoneNewCodeButton_Click"/>
+                                    </StackPanel>
                                     <TextBlock x:Uid="PhoneLoginScan"
                                                Style="{StaticResource BodyTextBlockStyle}"
                                                TextWrapping="Wrap"

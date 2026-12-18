@@ -86,7 +86,7 @@ namespace Fort.ind_UWP
         {
             if (!result.Success)
             {
-                return new LoginResult(false, result.ErrorMessage);
+                return new LoginResult(false, result.ErrorMessage) { CodeSpent = result.CodeSpent };
             }
 
             await ApplySignInResultAsync(result);
@@ -394,6 +394,7 @@ namespace Fort.ind_UWP
         public bool Success { get; set; }
         public string Message { get; set; }
         public UserProfile Profile { get; set; }
+        public bool CodeSpent { get; set; }
 
         public LoginResult(bool success, string message, UserProfile profile = null)
         {
