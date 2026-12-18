@@ -9,10 +9,17 @@ namespace Fort.ind_UWP
         public LoginPage()
         {
             this.InitializeComponent();
+            if (DeviceKind.IsPhone) ShowPhoneLayout();
         }
 
         private void LoginPage_Loaded(object sender, RoutedEventArgs e)
         {
+            if (DeviceKind.IsPhone)
+            {
+                StartPhoneSignIn();
+                return;
+            }
+
             try
             {
                 if (!AppSettings.Contains(AppConstants.SettingHasSeenSkipSignInTip))
@@ -25,6 +32,11 @@ namespace Fort.ind_UWP
             {
                 AppLog.Error("LoginPage: skip-hint tip failed", ex);
             }
+        }
+
+        private void LoginPage_Unloaded(object sender, RoutedEventArgs e)
+        {
+            KeepDisplayOn(false);
         }
 
         private async void SignInButton_Click(object sender, RoutedEventArgs e)
@@ -66,6 +78,7 @@ namespace Fort.ind_UWP
         private void SkipButton_Click(object sender, RoutedEventArgs e)
         {
             GoBackToProfile();
+            if (DeviceKind.IsPhone) MisskeyAuthService.CancelPendingSignIn();
         }
 
         private void GoBackToProfile()

@@ -8,7 +8,8 @@
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     mc:Ignorable="d"
     Background="Transparent"
-    Loaded="LoginPage_Loaded">
+    Loaded="LoginPage_Loaded"
+    Unloaded="LoginPage_Unloaded">
 
     <Grid x:Name="RootGrid" Background="Transparent">
         <VisualStateManager.VisualStateGroups>
@@ -45,11 +46,12 @@
 
                     <StackPanel local:PanelGap.Items="16">
                         <StackPanel HorizontalAlignment="Center" Margin="0,0,0,16">
-                            <FontIcon Glyph="&#xE72E;"
+                            <FontIcon x:Name="LoginIcon"
+                                      Glyph="&#xE72E;"
                                       FontSize="48"
                                       HorizontalAlignment="Center"
                                       AutomationProperties.AccessibilityView="Raw"/>
-                            <TextBlock x:Uid="LoginFortDesktop"
+                            <TextBlock x:Uid="LoginFortDesktop" x:Name="LoginTitle"
                                        Style="{StaticResource TitleTextBlockStyle}"
                                        HorizontalAlignment="Center"/>
                             <TextBlock x:Uid="LoginSignInWithYour"
@@ -60,29 +62,76 @@
                                        TextAlignment="Center"/>
                         </StackPanel>
 
-                        <TextBlock x:Uid="LoginYouLlBeTaken"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"/>
+                        <Grid>
+                            <StackPanel x:Name="BrowserPanel" local:PanelGap.Items="16">
+                                <TextBlock x:Uid="LoginYouLlBeTaken"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"/>
 
-                        <TextBlock x:Name="ErrorText"
-                                   Foreground="{ThemeResource SystemControlErrorTextForegroundBrush}"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   Visibility="Collapsed"
-                                   AutomationProperties.LiveSetting="Assertive"/>
+                                <TextBlock x:Name="ErrorText"
+                                           Foreground="{ThemeResource SystemControlErrorTextForegroundBrush}"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"
+                                           Visibility="Collapsed"
+                                           AutomationProperties.LiveSetting="Assertive"/>
 
-                        <Button x:Uid="SignInButton" x:Name="SignInButton"
-                                HorizontalAlignment="Stretch"
-                                Click="SignInButton_Click"
-                                Style="{StaticResource AccentButtonStyle}">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" local:PanelGap.Items="8">
-                                <FontIcon Glyph="&#xE774;" FontSize="14" AutomationProperties.AccessibilityView="Raw"/>
-                                <TextBlock x:Uid="LoginSignInWithFort"/>
+                                <Button x:Uid="SignInButton" x:Name="SignInButton"
+                                        HorizontalAlignment="Stretch"
+                                        Click="SignInButton_Click"
+                                        Style="{StaticResource AccentButtonStyle}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" local:PanelGap.Items="8">
+                                        <FontIcon Glyph="&#xE774;" FontSize="14" AutomationProperties.AccessibilityView="Raw"/>
+                                        <TextBlock x:Uid="LoginSignInWithFort"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
-                        </Button>
+
+                            <StackPanel x:Name="PhonePanel" Visibility="Collapsed" SizeChanged="PhonePanel_SizeChanged">
+                                <StackPanel x:Name="PhoneCodePanel">
+                                    <TextBlock x:Uid="PhoneLoginScan"
+                                               Style="{StaticResource BodyTextBlockStyle}"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"/>
+                                    <Image x:Uid="PhoneLoginQr" x:Name="PhoneQrImage"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,12,0,0"/>
+                                    <TextBlock x:Uid="PhoneLoginOrType"
+                                               Margin="0,12,0,0"
+                                               Style="{StaticResource BodyTextBlockStyle}"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"/>
+                                    <TextBlock x:Name="PhoneCodeText"
+                                               Margin="0,8,0,0"
+                                               Style="{StaticResource TitleTextBlockStyle}"
+                                               FontFamily="Consolas"
+                                               HorizontalAlignment="Center"/>
+                                    <ProgressBar x:Uid="PhoneLoginProgress" x:Name="PhoneProgressBar"
+                                                 Margin="0,16,0,0"/>
+                                    <TextBlock x:Uid="PhoneLoginWaiting"
+                                               Margin="0,8,0,0"
+                                               Style="{StaticResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel x:Name="PhoneRetryPanel" Visibility="Collapsed">
+                                    <TextBlock x:Name="PhoneErrorText"
+                                               Style="{StaticResource BodyTextBlockStyle}"
+                                               Foreground="{ThemeResource SystemControlErrorTextForegroundBrush}"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"
+                                               AutomationProperties.LiveSetting="Assertive"/>
+                                    <Button x:Uid="PhoneLoginRetryButton" x:Name="PhoneRetryButton"
+                                            Margin="0,16,0,0"
+                                            HorizontalAlignment="Stretch"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            Click="PhoneRetryButton_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
 
                         <HyperlinkButton x:Uid="SkipButton" x:Name="SkipButton"
                                          HorizontalAlignment="Center"
@@ -105,6 +154,11 @@
                            Foreground="{ThemeResource SystemControlForegroundBaseMediumHighBrush}"
                            TextAlignment="Center"
                            AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock x:Uid="LoginWaitingHint"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource SystemControlForegroundBaseMediumHighBrush}"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"/>
                 <Button x:Uid="CancelSignInButton" x:Name="CancelSignInButton"
                         HorizontalAlignment="Center"
                         Margin="0,8,0,0"

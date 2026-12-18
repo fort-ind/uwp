@@ -14,6 +14,7 @@ namespace Fort.ind_UWP
     {
         public const string InstanceHost = "social.fort1nd.com";
         private const string AppName = "Fort.ind";
+        private const string PhoneAppName = "Fort.ind phone";
         private const string RequestedPermissions = SocialPermissions.Requested;
 
         private const string GrantedPermissionsSettingKey = "MisskeyAuth.GrantedPermissions";
@@ -21,13 +22,20 @@ namespace Fort.ind_UWP
         private const string VaultResource = "Fort.ind.Misskey";
         private const string VaultUsernameKey = "token";
 
-        private const string CallbackScheme = "fortind";
         private const string CallbackHost = "miauth-callback";
         private const string CallbackSessionParam = "session";
 
         private const string PendingSessionSettingKey = "MisskeyAuth.PendingSession";
         private const string PendingSessionIssuedAtSettingKey = "MisskeyAuth.PendingSessionIssuedAtUtc";
         private static readonly TimeSpan PendingSessionExpiry = TimeSpan.FromMinutes(10);
+
+        private static readonly TimeSpan MinimumCodeLifetime = TimeSpan.FromMinutes(2);
+
+        private const string ErrorNotApproved = "SignInErrorNotApproved";
+        private const string ErrorUnreachable = "SignInErrorUnreachable";
+
+        private const int MaximumFailedChecks = 5;
+        private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
 
         private const int NoViewId = -1;
 
@@ -40,77 +48,122 @@ namespace Fort.ind_UWP
 
         private static readonly Lazy<HttpClient> s_client = new Lazy<HttpClient>(() => new HttpClient());
 
-        private static readonly TimeSpan SignInTimeout = TimeSpan.FromMinutes(5);
-
         private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
 
-        public static async Task<MisskeyAuthResult> SignInAsync()
+        public static Task<MisskeyAuthResult> SignInAsync()
         {
-            var session = Guid.NewGuid().ToString();
-            Uri callbackUri = new Uri($"{CallbackScheme}://{CallbackHost}?{CallbackSessionParam}={session}");
+            var signIn = Begin(Guid.NewGuid().ToString());
+            return WaitForApprovalAsync(signIn, MiAuthLinks.Approve(signIn.Session, AppName, RequestedPermissions));
+        }
 
-            Uri startUri = new Uri(
-                $"https://{InstanceHost}/miauth/{session}" +
-                $"?name={Uri.EscapeDataString(AppName)}" +
-                $"&callback={Uri.EscapeDataString(callbackUri.ToString())}" +
-                $"&permission={RequestedPermissions}");
+        public static Task<MisskeyAuthResult> WaitForApprovalAsync(MisskeySignIn signIn)
+        {
+            return WaitForApprovalAsync(signIn, null);
+        }
 
-            TaskCompletionSource<bool> completion = new TaskCompletionSource<bool>();
+        public static MisskeySignIn BeginPhoneSignIn()
+        {
+            var pending = ReadPendingSignIn();
+            return pending != null
+                   && PhoneSignInCode.FromSession(pending.Session) != null
+                   && pending.ExpiresAt - DateTimeOffset.UtcNow > MinimumCodeLifetime
+                   ? pending
+                   : Begin(PhoneSignInCode.ToSession(PhoneSignInCode.Create()));
+        }
+
+        public static Uri PhoneApprovalLink(string code)
+        {
+            return MiAuthLinks.Approve(PhoneSignInCode.ToSession(code), PhoneAppName, RequestedPermissions);
+        }
+
+        public static MisskeySignIn FindUnattendedSignIn()
+        {
+            lock (s_lock)
+            {
+                if (s_pendingCompletion != null) return null;
+            }
+
+            return ReadPendingSignIn();
+        }
+
+        private static async Task<MisskeyAuthResult> WaitForApprovalAsync(MisskeySignIn signIn, Uri pageToOpen)
+        {
+            var completion = new TaskCompletionSource<bool>();
             TaskCompletionSource<bool> superseded;
             var viewId = CurrentViewId();
             lock (s_lock)
             {
                 superseded = s_pendingCompletion;
-                s_pendingSession = session;
+                s_pendingSession = signIn.Session;
                 s_pendingCompletion = completion;
                 s_pendingViewId = viewId;
             }
-            PersistPendingSession(session);
 
             superseded?.TrySetResult(false);
 
-            try
+            if (pageToOpen != null && !await TryOpenAsync(pageToOpen))
             {
-                var launched = await Windows.System.Launcher.LaunchUriAsync(startUri);
-                if (!launched)
-                {
-                    ClearPending(session);
-                    return MisskeyAuthResult.Failed("SignInErrorBrowserLaunch");
-                }
-            }
-            catch (Exception ex)
-            {
-                ClearPending(session);
-                AppLog.Error("MisskeyAuthService: launch failed", ex);
+                ClearPending(signIn.Session);
                 return MisskeyAuthResult.Failed("SignInErrorBrowserLaunch");
             }
 
-            Task finished = null;
-            using (var timeoutCts = new CancellationTokenSource())
+            var failedChecks = 0;
+            while (true)
             {
-                try
+                var result = await CompleteSessionAsync(signIn.Session);
+                var isUnreachable = string.Equals(result.ErrorKey, ErrorUnreachable, StringComparison.Ordinal);
+                var isWaiting = isUnreachable || string.Equals(result.ErrorKey, ErrorNotApproved, StringComparison.Ordinal);
+                if (!isWaiting)
                 {
-                    finished = await Task.WhenAny(completion.Task, Task.Delay(SignInTimeout, timeoutCts.Token));
+                    ClearPending(signIn.Session);
+                    return result;
                 }
-                finally
+
+                failedChecks = isUnreachable ? failedChecks + 1 : 0;
+                if (failedChecks >= MaximumFailedChecks)
                 {
-                    timeoutCts.Cancel();
+                    StopWaiting(completion);
+                    return result;
+                }
+
+                if (DateTimeOffset.UtcNow >= signIn.ExpiresAt)
+                {
+                    ClearPending(signIn.Session);
+                    return MisskeyAuthResult.Failed("SignInErrorTimedOut");
+                }
+
+                using (var delayCts = new CancellationTokenSource())
+                {
+                    try
+                    {
+                        await Task.WhenAny(completion.Task, Task.Delay(CheckInterval, delayCts.Token));
+                    }
+                    finally
+                    {
+                        delayCts.Cancel();
+                    }
+                }
+
+                if (completion.Task.IsCompleted)
+                {
+                    return await completion.Task
+                           ? await CompleteSessionAsync(signIn.Session)
+                           : MisskeyAuthResult.Failed("SignInErrorCancelled");
                 }
             }
+        }
 
-            if (finished != completion.Task)
+        private static async Task<bool> TryOpenAsync(Uri page)
+        {
+            try
             {
-                ClearPending(session);
-                return MisskeyAuthResult.Failed("SignInErrorTimedOut");
+                return await Windows.System.Launcher.LaunchUriAsync(page);
             }
-
-            var approved = await completion.Task;
-            if (!approved)
+            catch (Exception ex)
             {
-                return MisskeyAuthResult.Failed("SignInErrorCancelled");
+                AppLog.Error("MisskeyAuthService: launch failed", ex);
+                return false;
             }
-
-            return await CompleteSessionAsync(session);
         }
 
         public static async Task<MisskeyAuthResult> HandleProtocolActivationAsync(Uri uri)
@@ -182,18 +235,37 @@ namespace Fort.ind_UWP
             completion?.TrySetResult(false);
         }
 
-        public static void ForgetView(int viewId)
+        public static bool ForgetView(int viewId)
         {
             TaskCompletionSource<bool> completion;
             lock (s_lock)
             {
-                if (s_pendingCompletion == null || s_pendingViewId != viewId) return;
+                if (s_pendingCompletion == null || s_pendingViewId != viewId) return false;
 
                 completion = s_pendingCompletion;
                 s_pendingSession = null;
                 s_pendingCompletion = null;
             }
             completion.TrySetResult(false);
+            return true;
+        }
+
+        private static void StopWaiting(TaskCompletionSource<bool> completion)
+        {
+            lock (s_lock)
+            {
+                if (!ReferenceEquals(s_pendingCompletion, completion)) return;
+
+                s_pendingSession = null;
+                s_pendingCompletion = null;
+            }
+        }
+
+        private static MisskeySignIn Begin(string session)
+        {
+            var issuedAt = DateTimeOffset.UtcNow;
+            PersistPendingSession(session, issuedAt);
+            return new MisskeySignIn(session, issuedAt + PendingSessionExpiry);
         }
 
         private static int CurrentViewId()
@@ -223,38 +295,37 @@ namespace Fort.ind_UWP
             ClearPersistedSession(session);
         }
 
-        private static void PersistPendingSession(string session)
+        private static void PersistPendingSession(string session, DateTimeOffset issuedAt)
         {
             var values = Windows.Storage.ApplicationData.Current.LocalSettings.Values;
             values[PendingSessionSettingKey] = session;
-            values[PendingSessionIssuedAtSettingKey] = DateTimeOffset.UtcNow.ToString("o");
+            values[PendingSessionIssuedAtSettingKey] = issuedAt.ToString("o");
+        }
+
+        private static MisskeySignIn ReadPendingSignIn()
+        {
+            var values = Windows.Storage.ApplicationData.Current.LocalSettings.Values;
+            var session = values[PendingSessionSettingKey] as string;
+            var issuedAtRaw = values[PendingSessionIssuedAtSettingKey] as string;
+
+            if (string.IsNullOrEmpty(session) || string.IsNullOrEmpty(issuedAtRaw)) return null;
+
+            DateTimeOffset issuedAt;
+            if (!DateTimeOffset.TryParse(issuedAtRaw, System.Globalization.CultureInfo.InvariantCulture,
+                                            System.Globalization.DateTimeStyles.RoundtripKind, out issuedAt))
+            {
+                return null;
+            }
+
+            return DateTimeOffset.UtcNow - issuedAt > PendingSessionExpiry
+                   ? null
+                   : new MisskeySignIn(session, issuedAt + PendingSessionExpiry);
         }
 
         private static bool TryConsumePersistedSession(string session)
         {
-            var values = Windows.Storage.ApplicationData.Current.LocalSettings.Values;
-            var storedSession = values[PendingSessionSettingKey] as string;
-            var storedIssuedAtRaw = values[PendingSessionIssuedAtSettingKey] as string;
-
-            if (string.IsNullOrEmpty(storedSession) || string.IsNullOrEmpty(storedIssuedAtRaw))
-            {
-                return false;
-            }
-            if (!string.Equals(storedSession, session, StringComparison.Ordinal))
-            {
-                return false;
-            }
-
-            DateTimeOffset issuedAt;
-            if (!DateTimeOffset.TryParse(storedIssuedAtRaw, System.Globalization.CultureInfo.InvariantCulture,
-                                            System.Globalization.DateTimeStyles.RoundtripKind, out issuedAt))
-            {
-                return false;
-            }
-            if (DateTimeOffset.UtcNow - issuedAt > PendingSessionExpiry)
-            {
-                return false;
-            }
+            var pending = ReadPendingSignIn();
+            if (pending == null || !string.Equals(pending.Session, session, StringComparison.Ordinal)) return false;
 
             ClearPersistedSession();
             return true;
@@ -304,7 +375,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                Uri checkUri = new Uri($"https://{InstanceHost}/api/miauth/{Uri.EscapeDataString(session)}/check");
+                Uri checkUri = MiAuthLinks.Check(session);
                 using (HttpStringContent content = new HttpStringContent("{}", Windows.Storage.Streams.UnicodeEncoding.Utf8, "application/json"))
                 using (var cts = new CancellationTokenSource(RequestTimeout))
                 {
@@ -317,7 +388,7 @@ namespace Fort.ind_UWP
 
                         if (!SocialJson.Bool(json, "ok").GetValueOrDefault())
                         {
-                            return MisskeyAuthResult.Failed("SignInErrorNotApproved");
+                            return MisskeyAuthResult.Failed(ErrorNotApproved);
                         }
 
                         var token = SocialJson.String(json, "token") ?? "";
@@ -340,7 +411,7 @@ namespace Fort.ind_UWP
             catch (Exception ex)
             {
                 AppLog.Error("MisskeyAuthService: check failed", ex);
-                return MisskeyAuthResult.Failed("SignInErrorUnreachable");
+                return MisskeyAuthResult.Failed(ErrorUnreachable);
             }
         }
 
@@ -593,6 +664,19 @@ namespace Fort.ind_UWP
         }
 
         #endregion
+    }
+
+    public sealed class MisskeySignIn
+    {
+        public MisskeySignIn(string session, DateTimeOffset expiresAt)
+        {
+            Session = session;
+            ExpiresAt = expiresAt;
+        }
+
+        public string Session { get; }
+
+        public DateTimeOffset ExpiresAt { get; }
     }
 
     public class MisskeyAuthResult

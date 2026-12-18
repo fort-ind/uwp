@@ -101,6 +101,7 @@ namespace Fort.ind_UWP
         public const string SettingsSectionPrivacy = "Privacy";
         public const string SettingsSectionMutedBlocked = "MutedBlocked";
         public const string SettingsSectionPosting = "Posting";
+        public const string SettingsSectionPhoneSignIn = "PhoneSignIn";
         public const string SettingsSectionNotificationFilters = "NotificationFilters";
         public const string SettingsSectionNotifications = "Notifications";
         public const string SettingsSectionStorage = "Storage";

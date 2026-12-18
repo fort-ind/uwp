@@ -9,6 +9,12 @@ namespace Fort.ind_UWP
 
         public static event EventHandler<bool> AuthStateChanged;
 
+        private static readonly object s_signInLock = new object();
+
+        private static Task<LoginResult> s_signInInFlight;
+
+        private static string s_signInInFlightSession;
+
         private static readonly object s_refreshLock = new object();
 
         private static Task s_refreshInFlight;
@@ -39,7 +45,45 @@ namespace Fort.ind_UWP
 
         public static async Task<LoginResult> LoginWithMisskeyAsync()
         {
-            var result = await MisskeyAuthService.SignInAsync();
+            return await FinishSignInAsync(await MisskeyAuthService.SignInAsync());
+        }
+
+        public static Task<LoginResult> WaitForSignInAsync(MisskeySignIn signIn)
+        {
+            lock (s_signInLock)
+            {
+                if (s_signInInFlight == null
+                    || s_signInInFlight.IsCompleted
+                    || !string.Equals(s_signInInFlightSession, signIn.Session, StringComparison.Ordinal))
+                {
+                    s_signInInFlightSession = signIn.Session;
+                    s_signInInFlight = WaitForSignInCoreAsync(signIn);
+                }
+
+                return s_signInInFlight;
+            }
+        }
+
+        public static async void ResumeSignInInBackground()
+        {
+            try
+            {
+                var signIn = MisskeyAuthService.FindUnattendedSignIn();
+                if (signIn != null) await WaitForSignInAsync(signIn);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("ProfileService: could not resume the sign-in", ex);
+            }
+        }
+
+        private static async Task<LoginResult> WaitForSignInCoreAsync(MisskeySignIn signIn)
+        {
+            return await FinishSignInAsync(await MisskeyAuthService.WaitForApprovalAsync(signIn));
+        }
+
+        private static async Task<LoginResult> FinishSignInAsync(MisskeyAuthResult result)
+        {
             if (!result.Success)
             {
                 return new LoginResult(false, result.ErrorMessage);

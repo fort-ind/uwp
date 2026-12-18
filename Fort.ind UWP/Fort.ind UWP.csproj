@@ -310,6 +310,7 @@
     <Compile Include="Helpers\MfmEffects.cs" />
     <Compile Include="Helpers\MfmInlineBuilder.cs" />
     <Compile Include="Helpers\MfmText.cs" />
+    <Compile Include="Helpers\MiAuthLinks.cs" />
     <Compile Include="Helpers\PanelGap.cs" />
     <Compile Include="Helpers\KeyboardRoom.cs" />
     <Compile Include="Helpers\PhoneShellMenu.cs" />
@@ -329,6 +330,8 @@
     <Compile Include="Helpers\SocialAchievements.cs" />
     <Compile Include="Helpers\TextHelper.cs" />
     <Compile Include="Helpers\PathJoin.cs" />
+    <Compile Include="Helpers\PhoneSignInCode.cs" />
+    <Compile Include="Helpers\QrCode.cs" />
     <Compile Include="Helpers\UnixTimeText.cs" />
     <Compile Include="Helpers\UpdatePackage.cs" />
     <Compile Include="Helpers\UpdateText.cs" />
@@ -455,6 +458,9 @@
     <Compile Include="Views\LoginPage.xaml.cs">
       <DependentUpon>LoginPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\LoginPage.Phone.cs">
+      <DependentUpon>LoginPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\MainPage.xaml.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
@@ -520,6 +526,9 @@
       <DependentUpon>SettingsAboutPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SettingsAccountPage.xaml.cs">
+      <DependentUpon>SettingsAccountPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SettingsAccountPage.PhoneSignIn.cs">
       <DependentUpon>SettingsAccountPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SettingsAccountPage.Privacy.cs">

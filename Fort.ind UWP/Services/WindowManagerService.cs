@@ -529,12 +529,16 @@ namespace Fort.ind_UWP
                 SocialNoteHub.ForgetView(view.Id);
                 SocialChatService.ForgetView(view.Id);
                 DialogService.ForgetView(view.Id);
-                MisskeyAuthService.ForgetView(view.Id);
+                var leavesSignIn = MisskeyAuthService.ForgetView(view.Id);
 
                 var mainDispatcher = s_mainDispatcher;
                 if (mainDispatcher != null)
                 {
-                    await mainDispatcher.RunAsync(CoreDispatcherPriority.Normal, () => Forget(view));
+                    await mainDispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+                    {
+                        Forget(view);
+                        if (leavesSignIn) ProfileService.ResumeSignInInBackground();
+                    });
                 }
 
                 CloseCurrentWindowNow();

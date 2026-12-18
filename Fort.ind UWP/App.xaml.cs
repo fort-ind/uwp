@@ -183,6 +183,7 @@ namespace Fort.ind_UWP
                 await LocalStorageService.InitializeAsync();
                 await ProfileService.TryRestoreSessionAsync();
                 StartSocialNotifications();
+                ProfileService.ResumeSignInInBackground();
 
                 if (_composeAfterRestore)
                 {
@@ -506,6 +507,7 @@ namespace Fort.ind_UWP
                     await LocalStorageService.InitializeAsync();
                     await ProfileService.TryRestoreSessionAsync();
                     StartSocialNotifications();
+                    if (protocolArgs == null) ProfileService.ResumeSignInInBackground();
 
                     if (toastTarget != null && (toastTarget.OpensNote || toastTarget.OpensChat))
                     {

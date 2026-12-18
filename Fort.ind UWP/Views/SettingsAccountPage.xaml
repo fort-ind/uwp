@@ -62,6 +62,30 @@
                         <local:SocialProfileEditor x:Name="ProfileEditor"/>
                     </StackPanel>
 
+                    <StackPanel x:Name="PhoneSignInSection" Margin="0,0,0,40">
+                        <TextBlock x:Uid="PhoneSignInHeading" Style="{StaticResource SubtitleTextBlockStyle}"
+                                   contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,8"/>
+                        <TextBlock x:Uid="PhoneSignInDescription" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"/>
+                        <TextBox x:Uid="PhoneSignInCodeBox" x:Name="PhoneSignInCodeBox" Margin="0,16,0,0"
+                                 MaxWidth="280" HorizontalAlignment="Stretch"
+                                 MaxLength="20" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                                 KeyDown="PhoneSignInCodeBox_KeyDown"/>
+                        <TextBlock x:Uid="PhoneSignInWarning" Margin="0,8,0,0"
+                                   Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                        <Button x:Uid="PhoneSignInContinueButton" x:Name="PhoneSignInContinueButton" Margin="0,12,0,0"
+                                Click="PhoneSignInContinueButton_Click"/>
+                        <TextBlock x:Name="PhoneSignInErrorText" Margin="0,12,0,0"
+                                   Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource SystemControlErrorTextForegroundBrush}"
+                                   Visibility="Collapsed"
+                                   AutomationProperties.LiveSetting="Assertive"/>
+                        <TextBlock x:Uid="PhoneSignInNextStep" x:Name="PhoneSignInNextStep" Margin="0,12,0,0"
+                                   Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"
+                                   Visibility="Collapsed"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+
                     <StackPanel x:Name="PrivacySection" Margin="0,0,0,40">
                         <TextBlock x:Uid="SocialPrivacyHeading" Style="{StaticResource SubtitleTextBlockStyle}"
                                    contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>

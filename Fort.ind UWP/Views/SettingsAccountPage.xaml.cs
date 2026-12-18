@@ -19,6 +19,7 @@ namespace Fort.ind_UWP
             this.InitializeComponent();
 
             LoadSettingsControls();
+            if (DeviceKind.IsPhone) PhoneSignInSection.Visibility = Visibility.Collapsed;
 
             AddPrivacyHandler(_handlers);
             AddSentRequestsHandler(_handlers);
@@ -148,6 +149,9 @@ namespace Fort.ind_UWP
             {
                 case AppConstants.SettingsSectionProfile:
                     SettingsSectionReveal.Reveal(PageScrollViewer, ProfileSection);
+                    break;
+                case AppConstants.SettingsSectionPhoneSignIn:
+                    SettingsSectionReveal.Reveal(PageScrollViewer, PhoneSignInSection);
                     break;
                 case AppConstants.SettingsSectionPrivacy:
                     SettingsSectionReveal.Reveal(PageScrollViewer, PrivacySection);

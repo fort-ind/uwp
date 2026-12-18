@@ -36,7 +36,10 @@
     <Compile Include="..\..\Fort.ind UWP\Helpers\JsonText.cs" Link="App\Helpers\JsonText.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\LocalizedStrings.cs" Link="App\Helpers\LocalizedStrings.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\MfmText.cs" Link="App\Helpers\MfmText.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Helpers\MiAuthLinks.cs" Link="App\Helpers\MiAuthLinks.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\PathJoin.cs" Link="App\Helpers\PathJoin.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Helpers\PhoneSignInCode.cs" Link="App\Helpers\PhoneSignInCode.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Helpers\QrCode.cs" Link="App\Helpers\QrCode.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\RelativeTime.cs" Link="App\Helpers\RelativeTime.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\SocialAchievements.cs" Link="App\Helpers\SocialAchievements.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\SocialLinks.cs" Link="App\Helpers\SocialLinks.cs" />

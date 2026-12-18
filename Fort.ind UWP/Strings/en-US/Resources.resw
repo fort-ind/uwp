@@ -666,7 +666,7 @@ Open your profile and try again.</value>
     <value>Waiting for sign-in</value>
   </data>
   <data name="LoginYouLlBeTaken.Text" xml:space="preserve">
-    <value>You'll be taken to fort.social to login to your account. you will be taken back here after signing in!</value>
+    <value>You'll be taken to fort.social to login to your account. once it says access granted, come back here and you'll be signed in!</value>
   </data>
   <data name="MainAbout2.Text" xml:space="preserve">
     <value>About</value>
@@ -6826,5 +6826,56 @@ Open your profile and try again.</value>
   </data>
   <data name="SocialWebhookResumedAnnouncementFormat" xml:space="preserve">
     <value>Turned on {0}</value>
+  </data>
+  <data name="LoginWaitingHint.Text" xml:space="preserve">
+    <value>once it says access granted, come back here :)</value>
+  </data>
+  <data name="PhoneLoginScan.Text" xml:space="preserve">
+    <value>Scan this with another phone to sign in</value>
+  </data>
+  <data name="PhoneLoginQr.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>QR code for signing in with another device</value>
+  </data>
+  <data name="PhoneLoginOrType.Text" xml:space="preserve">
+    <value>or on a PC with fort.desktop, go to Settings &gt; fort.social account &gt; Sign in a phone, and type this code:</value>
+  </data>
+  <data name="PhoneLoginProgress.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Waiting for approval</value>
+  </data>
+  <data name="PhoneLoginWaiting.Text" xml:space="preserve">
+    <value>Waiting for you to approve it… keep this open, you'll be signed in</value>
+  </data>
+  <data name="PhoneLoginRetryButton.Content" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="PhoneSignInHeading.Text" xml:space="preserve">
+    <value>Sign in a phone</value>
+  </data>
+  <data name="PhoneSignInDescription.Text" xml:space="preserve">
+    <value>Using fort.desktop on a Windows phone? Choose sign in there, then type the code it shows you here. Your browser will open so you can approve it :p</value>
+  </data>
+  <data name="PhoneSignInCodeBox.Header" xml:space="preserve">
+    <value>Code from your phone</value>
+  </data>
+  <data name="PhoneSignInCodeBox.PlaceholderText" xml:space="preserve">
+    <value>XXXX-XXXX-XXXX</value>
+  </data>
+  <data name="PhoneSignInWarning.Text" xml:space="preserve">
+    <value>Only type a code from a phone you own.</value>
+  </data>
+  <data name="PhoneSignInContinueButton.Content" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="PhoneSignInContinueButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve">
+    <value>Opens fort.social in your browser to approve the phone</value>
+  </data>
+  <data name="PhoneSignInNextStep.Text" xml:space="preserve">
+    <value>Now approve it in your browser. :)</value>
+  </data>
+  <data name="PhoneSignInCodeInvalid" xml:space="preserve">
+    <value>That code doesn't look right...</value>
+  </data>
+  <data name="SearchItemPhoneSignIn" xml:space="preserve">
+    <value>Sign in a phone</value>
   </data>
 </root>

@@ -61,6 +61,7 @@ namespace Fort.ind_UWP
                 SettingsItem("SearchItemFollowerCountRefresh", AppConstants.SettingsSectionProfile),
                 SettingsItem("SearchItemProfileFields", AppConstants.SettingsSectionProfile),
                 SettingsItem("SearchItemBirthday", AppConstants.SettingsSectionProfile),
+                SettingsItem("SearchItemPhoneSignIn", AppConstants.SettingsSectionPhoneSignIn),
                 SettingsItem("SearchItemPrivacy", AppConstants.SettingsSectionPrivacy),
                 SettingsItem("SearchItemApproveFollowers", AppConstants.SettingsSectionPrivacy),
                 SettingsItem("SearchItemChatPrivacy", AppConstants.SettingsSectionPrivacy),
@@ -81,9 +82,17 @@ namespace Fort.ind_UWP
                 new SearchItem(LocalizedStrings.Get("SearchItemSignIn"), AppConstants.CategoryProfile, AppConstants.NavigationProfile)
             };
 
-            return ApiContracts.Has1709
-                ? items
-                : items.Where(item => item.SettingsSection != AppConstants.SettingsSectionTransparency).ToArray();
+            return items.Where(item => IsAvailable(item.SettingsSection)).ToArray();
+        }
+
+        private static bool IsAvailable(string section)
+        {
+            switch (section)
+            {
+                case AppConstants.SettingsSectionTransparency: return ApiContracts.Has1709;
+                case AppConstants.SettingsSectionPhoneSignIn: return !DeviceKind.IsPhone;
+                default: return true;
+            }
         }
 
         private static SearchItem SettingsItem(string titleKey, string section)
