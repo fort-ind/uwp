@@ -161,7 +161,7 @@
                 <StackPanel>
                     <local:SocialPagingFooter x:Name="ListPagingFooter"/>
                     <Grid x:Name="FooterHost" MinHeight="160" Padding="12,24,12,24">
-                        <local:SocialLoadingIndicator x:Uid="SocialTagLoading"
+                        <local:SocialLoadingIndicator x:Uid="SocialTagLoading" InPhoneStatusBar="True"
                                       x:Name="LoadingRing"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Top"/>

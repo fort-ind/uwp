@@ -70,7 +70,7 @@ namespace Fort.ind_UWP
 
                 if (ContentFrame.Content is ProfilePage)
                 {
-                    ContentFrame.Navigate(typeof(SocialScheduledPage), new SocialScheduledArgs(account));
+                    ContentFrame.NavigateDeeper(typeof(SocialScheduledPage), new SocialScheduledArgs(account));
                 }
             }
             catch (Exception ex)

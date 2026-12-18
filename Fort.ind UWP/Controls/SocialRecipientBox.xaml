@@ -19,7 +19,7 @@
                             HorizontalSpacing="8"
                             VerticalSpacing="8"/>
 
-        <AutoSuggestBox x:Uid="SocialRecipientSearch"
+        <AutoSuggestBox local:TouchKeyboard.IsSearch="True" x:Uid="SocialRecipientSearch"
                         x:Name="SearchBox"
                         QueryIcon="Find"
                         UpdateTextOnSelect="False"

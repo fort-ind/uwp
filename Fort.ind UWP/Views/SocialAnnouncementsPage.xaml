@@ -129,7 +129,7 @@
                   IsItemClickEnabled="False">
             <ListView.Footer>
                 <Grid x:Name="FooterHost" Padding="12,24,12,24">
-                    <local:SocialLoadingIndicator x:Uid="SocialAnnouncementsLoading"
+                    <local:SocialLoadingIndicator x:Uid="SocialAnnouncementsLoading" InPhoneStatusBar="True"
                                                   x:Name="LoadingRing"
                                                   HorizontalAlignment="Center"
                                                   VerticalAlignment="Top"/>
@@ -144,7 +144,7 @@
             </ListView.Footer>
         </ListView>
 
-        <local:SocialLoadingIndicator x:Uid="SocialAnnouncementsLoading"
+        <local:SocialLoadingIndicator x:Uid="SocialAnnouncementsLoading" InPhoneStatusBar="True"
                                       x:Name="FirstLoadingRing"
                                       Grid.Row="2"
                                       HorizontalAlignment="Center"

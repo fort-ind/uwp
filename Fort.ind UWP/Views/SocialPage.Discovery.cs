@@ -117,7 +117,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                if (Frame != null) Frame.Navigate(typeof(SocialAnnouncementsPage));
+                if (Frame != null) Frame.NavigateDeeper(typeof(SocialAnnouncementsPage));
             }
             catch (Exception ex)
             {

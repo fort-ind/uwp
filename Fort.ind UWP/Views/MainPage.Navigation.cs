@@ -384,7 +384,7 @@ namespace Fort.ind_UWP
                 {
                     subpage.RevealSection(settingsSection);
                 }
-                else if (!ContentFrame.Navigate(settingsCategory.PageType, settingsSection))
+                else if (!ContentFrame.NavigateDeeper(settingsCategory.PageType, settingsSection))
                 {
                     AppLog.Warning($"MainPage: navigation to {settingsCategory.PageType.Name} returned false");
                 }
@@ -513,6 +513,7 @@ namespace Fort.ind_UWP
                     PruneContentBackStack(e.SourcePageType);
                 }
 
+                ClosePhoneSearch();
                 UpdateBackButton();
                 TrackContentPage(e.Content as Page);
                 TrackUserPage(e.Content as Page);
@@ -748,6 +749,8 @@ namespace Fort.ind_UWP
                 if (SocialMediaLightbox.CloseCurrent()) return true;
 
                 if (SocialChatView.CloseOverlayInCurrentWindow()) return true;
+
+                if (ClosePhoneSearch()) return true;
 
                 if (ClosePaneUnlessExpanded()) return true;
 

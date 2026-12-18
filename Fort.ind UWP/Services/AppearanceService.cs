@@ -15,8 +15,8 @@ namespace Fort.ind_UWP
     {
         public static event EventHandler Changed;
 
-        private static readonly Color s_surfaceTintDark = Color.FromArgb(255, 0x2B, 0x2B, 0x2B);
-        private static readonly Color s_surfaceTintLight = Color.FromArgb(255, 0xF2, 0xF2, 0xF2);
+        private static readonly Color s_surfaceTintDark = DeviceKind.IsPhone ? Colors.Black : Color.FromArgb(255, 0x2B, 0x2B, 0x2B);
+        private static readonly Color s_surfaceTintLight = DeviceKind.IsPhone ? Colors.White : Color.FromArgb(255, 0xF2, 0xF2, 0xF2);
 
         private static readonly Color s_paneTintDark = Color.FromArgb(255, 0x1F, 0x1F, 0x1F);
         private static readonly Color s_paneTintLight = Color.FromArgb(255, 0xE6, 0xE6, 0xE6);

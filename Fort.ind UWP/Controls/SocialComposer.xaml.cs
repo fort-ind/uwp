@@ -47,8 +47,6 @@ namespace Fort.ind_UWP
     {
         private const int AvatarDecodeSize = 40;
 
-        private const double SingleRowToolbarWidth = 480;
-
         private const double ReplyCollapsedHeight = 36;
 
         private const double ReplyAvatarSize = 32;
@@ -173,16 +171,6 @@ namespace Fort.ind_UWP
             if (uri == null || AvatarPicture.ProfilePicture != null) return;
 
             AvatarPicture.ProfilePicture = RemoteImage.Load(uri, AvatarDecodeSize, AvatarDecodeSize);
-        }
-
-        private void Toolbar_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            if (!DeviceKind.IsPhone) return;
-
-            var stacked = e.NewSize.Width < SingleRowToolbarWidth;
-            Grid.SetColumnSpan(ToolButtons, stacked ? 3 : 1);
-            Grid.SetRow(Ring, stacked ? 1 : 0);
-            Grid.SetRow(PostButtons, stacked ? 1 : 0);
         }
 
         private void AddPostAccelerator(UIElement element)
@@ -411,6 +399,8 @@ namespace Fort.ind_UWP
                 Toolbar.Visibility = Visibility.Visible;
                 _expanded = true;
             }
+
+            ApplyPhoneTools(reply);
         }
 
         private void SetExpanded(bool expanded)
@@ -533,6 +523,7 @@ namespace Fort.ind_UWP
             UpdateScheduleAvailability();
             AttachmentList.Visibility = Shown(_attachments.Count > 0);
             AttachButton.IsEnabled = _attachments.Count < AppConstants.SocialAttachmentLimit && !_posting;
+            PhoneAttachButton.IsEnabled = AttachButton.IsEnabled;
             InkButton.IsEnabled = !_posting;
             UpdatePollWarning();
             UpdateMentionWarning();

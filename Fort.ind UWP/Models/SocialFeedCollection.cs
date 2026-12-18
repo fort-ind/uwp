@@ -139,7 +139,7 @@ namespace Fort.ind_UWP
             IsLoadingMore = false;
             PagingFailed = false;
 
-            ClearItems();
+            if (Count > 0) ClearItems();
             foreach (var item in items)
             {
                 Add(item);

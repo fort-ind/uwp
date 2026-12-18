@@ -245,7 +245,7 @@
             </contract5Present:NavigationView.HeaderTemplate>
 
             <contract5Present:NavigationView.AutoSuggestBox>
-                <AutoSuggestBox x:Uid="NavSearchBox" x:Name="NavSearchBox"
+                <AutoSuggestBox local:TouchKeyboard.IsSearch="True" x:Uid="NavSearchBox" x:Name="NavSearchBox"
                                 QueryIcon="Find"
                                 AutomationProperties.LandmarkType="Search"
                                 MaxSuggestionListHeight="400"

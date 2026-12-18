@@ -44,7 +44,6 @@ namespace Fort.ind_UWP
                 _menu = new PhoneShellMenu(PhoneNavView);
                 _profileItem = PhoneProfileNavItem;
                 _chatItem = PhoneChatNavItem;
-                WatchPhoneMenu();
             }
 
             Current = this;
@@ -174,6 +173,13 @@ namespace Fort.ind_UWP
         private void SetSitemapLoadingIndicator(bool active)
         {
             if (LoadingIndicator == null) return;
+
+            if (PhoneStatusBar.ShowsBusy)
+            {
+                PhoneStatusBar.SetBusy(LoadingIndicator, active);
+                return;
+            }
+
             LoadingIndicator.IsIndeterminate = active;
             LoadingIndicator.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         }

@@ -16,7 +16,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <AutoSuggestBox x:Uid="SocialListMembersSearch"
+        <AutoSuggestBox local:TouchKeyboard.IsSearch="True" x:Uid="SocialListMembersSearch"
                         x:Name="SearchBox"
                         QueryIcon="Find"
                         UpdateTextOnSelect="False"

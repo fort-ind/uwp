@@ -110,7 +110,7 @@
                   IsItemClickEnabled="False">
             <ListView.Footer>
                 <Grid x:Name="FooterHost" MinHeight="160" Padding="12,24,12,24">
-                    <local:SocialLoadingIndicator x:Uid="SocialScheduledLoading"
+                    <local:SocialLoadingIndicator x:Uid="SocialScheduledLoading" InPhoneStatusBar="True"
                                   x:Name="LoadingRing"
                                   HorizontalAlignment="Center"
                                   VerticalAlignment="Top"/>

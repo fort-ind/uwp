@@ -21,7 +21,11 @@ namespace Fort.ind_UWP
 
         public override object Header
         {
-            set { _view.Header = value; }
+            set
+            {
+                var category = value as SettingsCategory;
+                _view.Header = category == null ? value : category.Title;
+            }
         }
 
         public override bool IsPaneOpen

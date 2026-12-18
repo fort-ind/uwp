@@ -15,6 +15,10 @@ namespace Fort.ind_UWP
             DependencyProperty.Register(nameof(RingSize), typeof(double), typeof(SocialLoadingIndicator),
                                         new PropertyMetadata(32.0, OnRingSizeChanged));
 
+        public static readonly DependencyProperty InPhoneStatusBarProperty =
+            DependencyProperty.Register(nameof(InPhoneStatusBar), typeof(bool), typeof(SocialLoadingIndicator),
+                                        new PropertyMetadata(false, OnInPhoneStatusBarChanged));
+
         private readonly DispatcherTimer _slowTimer;
 
         private bool _loaded;
@@ -40,6 +44,23 @@ namespace Fort.ind_UWP
             set { SetValue(RingSizeProperty, value); }
         }
 
+        public bool InPhoneStatusBar
+        {
+            get { return (bool)GetValue(InPhoneStatusBarProperty); }
+            set { SetValue(InPhoneStatusBarProperty, value); }
+        }
+
+        private bool UsesStatusBar
+        {
+            get { return InPhoneStatusBar && PhoneStatusBar.ShowsBusy; }
+        }
+
+        private static void OnInPhoneStatusBarChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        {
+            var indicator = (SocialLoadingIndicator)sender;
+            indicator.Ring.Visibility = indicator.UsesStatusBar ? Visibility.Collapsed : Visibility.Visible;
+        }
+
         private static void OnIsActiveChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
         {
             ((SocialLoadingIndicator)sender).Apply();
@@ -62,13 +83,15 @@ namespace Fort.ind_UWP
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
             _loaded = false;
+            PhoneStatusBar.SetBusy(this, false);
             _slowTimer.Stop();
             SlowText.Visibility = Visibility.Collapsed;
         }
 
         private void Apply()
         {
-            Ring.IsActive = IsActive;
+            Ring.IsActive = IsActive && !UsesStatusBar;
+            PhoneStatusBar.SetBusy(this, IsActive && _loaded && UsesStatusBar);
             AutomationProperties.SetName(Ring, AutomationProperties.GetName(this) ?? "");
 
             if (!IsActive || !_loaded)

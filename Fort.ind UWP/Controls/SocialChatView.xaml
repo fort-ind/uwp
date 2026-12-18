@@ -178,7 +178,7 @@
                 </ListView.Header>
             </ListView>
 
-            <local:SocialLoadingIndicator x:Uid="SocialChatLoading" x:Name="LoadingRing"
+            <local:SocialLoadingIndicator x:Uid="SocialChatLoading" InPhoneStatusBar="True" x:Name="LoadingRing"
                                           Grid.Row="1"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                           IsActive="False"
@@ -290,6 +290,7 @@
                 </Grid>
 
                 <TextBox x:Uid="SocialChatMessageBox" x:Name="ChatInput"
+                         InputScope="Chat"
                          Grid.Row="1"
                          AcceptsReturn="True"
                          TextWrapping="Wrap"

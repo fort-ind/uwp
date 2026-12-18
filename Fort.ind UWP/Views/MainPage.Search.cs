@@ -235,6 +235,8 @@ namespace Fort.ind_UWP
         {
             CoreWindow window = null;
             CoreCursor previous = null;
+            var busy = new object();
+            PhoneStatusBar.SetBusy(busy, true);
             try
             {
                 window = CoreWindow.GetForCurrentThread();
@@ -255,6 +257,7 @@ namespace Fort.ind_UWP
             }
             finally
             {
+                PhoneStatusBar.SetBusy(busy, false);
                 try
                 {
                     if (window != null) window.PointerCursor = previous ?? new CoreCursor(CoreCursorType.Arrow, 0);
@@ -296,8 +299,8 @@ namespace Fort.ind_UWP
                     var item = args.ChosenSuggestion as SearchItem;
                     if (item != null)
                     {
+                        ClosePhoneSearch();
                         await NavigateToSearchItemAsync(item);
-                        ClosePhoneMenuAfterSearch();
                     }
                 }
                 else
@@ -305,8 +308,8 @@ namespace Fort.ind_UWP
                     var query = (args.QueryText ?? "").Trim();
                     if (!string.IsNullOrEmpty(query))
                     {
+                        ClosePhoneSearch();
                         await SubmitFreeTextQueryAsync(query);
-                        ClosePhoneMenuAfterSearch();
                     }
                 }
             }
@@ -420,7 +423,7 @@ namespace Fort.ind_UWP
                 SelectNavItemForTag(AppConstants.NavigationSocial);
                 ClosePaneUnlessExpanded();
 
-                if (!ContentFrame.Navigate(typeof(SocialTagPage), new SocialTagArgs(SocialContentService.CurrentAccountId(), tag)))
+                if (!ContentFrame.NavigateDeeper(typeof(SocialTagPage), new SocialTagArgs(SocialContentService.CurrentAccountId(), tag)))
                 {
                     AppLog.Warning("MainPage: navigation to the hashtag page returned false");
                 }
@@ -452,7 +455,7 @@ namespace Fort.ind_UWP
                 ClosePaneUnlessExpanded();
 
                 var args = people ? SocialTagArgs.ForPeopleSearch(account, query) : SocialTagArgs.ForSearch(account, query);
-                if (!ContentFrame.Navigate(typeof(SocialTagPage), args))
+                if (!ContentFrame.NavigateDeeper(typeof(SocialTagPage), args))
                 {
                     AppLog.Warning("MainPage: navigation to the note search returned false");
                 }

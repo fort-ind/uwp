@@ -98,7 +98,7 @@ namespace Fort.ind_UWP
 
             if (ContentFrame.Content is ProfilePage)
             {
-                ContentFrame.Navigate(typeof(LoginPage));
+                ContentFrame.NavigateDeeper(typeof(LoginPage));
             }
         }
     }

@@ -6878,4 +6878,55 @@ Open your profile and try again.</value>
   <data name="SearchItemPhoneSignIn" xml:space="preserve">
     <value>Sign in a phone</value>
   </data>
+  <data name="PhoneSearchButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="PhoneSearchButton.[using:Windows.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="PhoneSearchCloseButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Close search</value>
+  </data>
+  <data name="PhoneSearchCloseButton.[using:Windows.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Close search</value>
+  </data>
+  <data name="PhoneNewNoteCommand.Label" xml:space="preserve">
+    <value>New note</value>
+  </data>
+  <data name="PhoneFilterCommand.Label" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="PhoneHashtagsCommand.Label" xml:space="preserve">
+    <value>Hashtags</value>
+  </data>
+  <data name="PhoneAnnouncementsCommand.Label" xml:space="preserve">
+    <value>Announce­ments</value>
+  </data>
+  <data name="PhoneAnnouncementsCommand.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Announcements</value>
+  </data>
+  <data name="PhoneRefreshCommand.Label" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="PhoneReplyCommand.Label" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="PhoneNewChatCommand.Label" xml:space="preserve">
+    <value>New chat</value>
+  </data>
+  <data name="PhoneComposeAttachButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Attach files</value>
+  </data>
+  <data name="PhoneComposeAttachButton.[using:Windows.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Attach files</value>
+  </data>
+  <data name="PhoneComposeAttachFromPhone.Text" xml:space="preserve">
+    <value>From this phone…</value>
+  </data>
+  <data name="PhoneComposePoll.Text" xml:space="preserve">
+    <value>Poll</value>
+  </data>
+  <data name="PhoneComposePreview.Text" xml:space="preserve">
+    <value>Preview</value>
+  </data>
 </root>

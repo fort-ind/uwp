@@ -119,6 +119,7 @@ namespace Fort.ind_UWP
                                           "SocialListEmpty", "SocialCollectionsFailed");
             _timelines = new[] { _forYou, _following, _local, _social, _global, _collections };
             InitializeRefreshes();
+            SetUpPhoneCommands();
             _signedInPivotItems = new[] { ForYouPivotItem, FollowingPivotItem, LocalPivotItem, HybridPivotItem, GlobalPivotItem, CollectionsPivotItem, NotificationsPivotItem };
 
             _notifications = new SocialFeedCollection<SocialFeedItem>(LoadMoreNotificationsAsync, SocialFeedPaging.FullPage, true);
@@ -184,6 +185,8 @@ namespace Fort.ind_UWP
 
         private void PlaceHeaderActions(bool narrow)
         {
+            if (DeviceKind.IsPhone) return;
+
             try
             {
                 var inRow = ReferenceEquals(NarrowActionsHost.Child, RightHeaderPanel);
@@ -337,6 +340,7 @@ namespace Fort.ind_UWP
             SignedOutInfoBar.IsOpen = signedOut;
             SignedOutInfoBar.Visibility = signedOut ? Visibility.Visible : Visibility.Collapsed;
             NewNoteButton.Visibility = signedOut ? Visibility.Collapsed : Visibility.Visible;
+            ShowPhoneNewNote(!signedOut);
             ApplyPivotItems(signedOut);
             SocialPivot.Visibility = Visibility.Visible;
 
@@ -743,7 +747,7 @@ namespace Fort.ind_UWP
             {
                 if (Frame != null)
                 {
-                    Frame.Navigate(typeof(LoginPage));
+                    Frame.NavigateDeeper(typeof(LoginPage));
                 }
             }
             catch (Exception ex)

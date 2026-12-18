@@ -295,7 +295,6 @@ namespace Fort.ind_UWP
         public const string SettingAvatarLegacySweepDone = "AvatarLegacySweepDone";
 
         public const int SearchDebounceMilliseconds = 300;
-        public const int PhoneMenuOpenMilliseconds = 350;
         public const int SearchSuggestionLimit = 15;
         public const int SearchTagSuggestionLimit = 5;
         public const int SearchPeopleSuggestionLimit = 4;

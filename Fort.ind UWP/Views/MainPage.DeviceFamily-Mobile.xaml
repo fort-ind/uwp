@@ -30,96 +30,11 @@
             </StackPanel>
         </DataTemplate>
 
-        <Style x:Key="SettingsBreadcrumbButtonStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0,4,0,4"/>
-            <Setter Property="MinWidth" Value="0"/>
-            <Setter Property="MinHeight" Value="0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="VerticalContentAlignment" Value="Top"/>
-            <Setter Property="UseSystemFocusVisuals" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <ContentPresenter x:Name="ContentPresenter"
-                                          Background="{TemplateBinding Background}"
-                                          Foreground="{TemplateBinding Foreground}"
-                                          Padding="{TemplateBinding Padding}"
-                                          Content="{TemplateBinding Content}"
-                                          ContentTemplate="{TemplateBinding ContentTemplate}"
-                                          ContentTransitions="{TemplateBinding ContentTransitions}"
-                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          AutomationProperties.AccessibilityView="Raw">
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroup x:Name="CommonStates">
-                                    <VisualState x:Name="Normal"/>
-                                    <VisualState x:Name="PointerOver">
-                                        <VisualState.Setters>
-                                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SystemControlForegroundBaseHighBrush}"/>
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Pressed">
-                                        <VisualState.Setters>
-                                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SystemControlForegroundBaseMediumLowBrush}"/>
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Disabled">
-                                        <VisualState.Setters>
-                                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SystemControlDisabledBaseMediumLowBrush}"/>
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                </VisualStateGroup>
-                            </VisualStateManager.VisualStateGroups>
-                        </ContentPresenter>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="PhoneBarButtonStyle" TargetType="Button" BasedOn="{StaticResource SocialToolButtonStyle}">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
         </Style>
-
-        <DataTemplate x:Key="ShellTitleHeaderTemplate">
-            <TextBlock Text="{Binding}"
-                       Style="{StaticResource TitleTextBlockStyle}"
-                       contract6Present:AutomationProperties.HeadingLevel="Level1"
-                       VerticalAlignment="Top"
-                       TextTrimming="CharacterEllipsis"
-                       Margin="12,0,12,0"/>
-        </DataTemplate>
-
-        <DataTemplate x:Key="SettingsBreadcrumbHeaderTemplate" x:DataType="local:SettingsCategory">
-            <Grid Margin="12,0,12,0" VerticalAlignment="Top">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Button x:Uid="SettingsBreadcrumbHome"
-                        Style="{StaticResource SettingsBreadcrumbButtonStyle}"
-                        Margin="0,-4,0,-4"
-                        VerticalAlignment="Top"
-                        Click="SettingsBreadcrumb_Click">
-                    <TextBlock x:Uid="SettingsBreadcrumbHomeText"
-                               Style="{StaticResource TitleTextBlockStyle}"
-                               TextWrapping="NoWrap"/>
-                </Button>
-                <FontIcon Grid.Column="1" Glyph="&#xE76C;" FontSize="16"
-                          Margin="12,0,12,0" VerticalAlignment="Center"
-                          Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                          AutomationProperties.AccessibilityView="Raw"/>
-                <TextBlock Grid.Column="2" Text="{x:Bind Title}"
-                           Style="{StaticResource TitleTextBlockStyle}"
-                           contract6Present:AutomationProperties.HeadingLevel="Level1"
-                           VerticalAlignment="Top"
-                           TextWrapping="NoWrap"
-                           TextTrimming="CharacterEllipsis"/>
-            </Grid>
-        </DataTemplate>
-
-        <local:ShellHeaderTemplateSelector x:Key="ShellHeaderTemplateSelector"
-                                           TitleTemplate="{StaticResource ShellTitleHeaderTemplate}"
-                                           SettingsBreadcrumbTemplate="{StaticResource SettingsBreadcrumbHeaderTemplate}"/>
     </Page.Resources>
 
     <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
@@ -152,53 +67,28 @@
 
             <muxc:NavigationView.HeaderTemplate>
                 <DataTemplate>
-                    <ContentControl Content="{Binding}"
-                                    ContentTemplateSelector="{StaticResource ShellHeaderTemplateSelector}"
-                                    HorizontalContentAlignment="Stretch"
-                                    HorizontalAlignment="Stretch"
-                                    IsTabStop="False"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding}"
+                                   Style="{StaticResource TitleTextBlockStyle}"
+                                   contract6Present:AutomationProperties.HeadingLevel="Level1"
+                                   VerticalAlignment="Top"
+                                   TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="12,0,4,0"/>
+                        <Button x:Uid="PhoneSearchButton"
+                                Grid.Column="1"
+                                Style="{StaticResource PhoneBarButtonStyle}"
+                                Margin="0,-5,0,0"
+                                Click="PhoneSearchButton_Click">
+                            <FontIcon Glyph="&#xE721;" FontSize="16" IsTextScaleFactorEnabled="False"/>
+                        </Button>
+                    </Grid>
                 </DataTemplate>
             </muxc:NavigationView.HeaderTemplate>
-
-            <muxc:NavigationView.AutoSuggestBox>
-                <AutoSuggestBox x:Uid="NavSearchBox" x:Name="NavSearchBox"
-                                QueryIcon="Find"
-                                AutomationProperties.LandmarkType="Search"
-                                MaxSuggestionListHeight="400"
-                                GettingFocus="NavSearchBox_GettingFocus"
-                                TextChanged="NavSearchBox_TextChanged"
-                                QuerySubmitted="NavSearchBox_QuerySubmitted"
-                                SuggestionChosen="NavSearchBox_SuggestionChosen">
-                    <i:Interaction.Behaviors>
-                        <local:PenHandwritingBehavior x:Name="NavSearchInk" WriteOnBox="True"/>
-                    </i:Interaction.Behaviors>
-                    <AutoSuggestBox.ItemTemplate>
-                        <DataTemplate x:DataType="local:SearchItem">
-                            <StackPanel Orientation="Horizontal" local:PanelGap.Items="12" Padding="0,4">
-                                <Grid Width="20" VerticalAlignment="Center">
-                                    <FontIcon Glyph="{x:Bind Icon}"
-                                              FontSize="16"
-                                              HorizontalAlignment="Center"
-                                              Opacity="0.8"
-                                              Visibility="{x:Bind IconVisibility}"
-                                              AutomationProperties.AccessibilityView="Raw"/>
-                                    <local:PersonAvatar Width="20" Height="20"
-                                                   ProfilePicture="{x:Bind Avatar}"
-                                                   DisplayName="{x:Bind Title}"
-                                                   Visibility="{x:Bind AvatarVisibility}"
-                                                   AutomationProperties.AccessibilityView="Raw"/>
-                                </Grid>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind Title}"/>
-                                    <TextBlock Text="{x:Bind Category}"
-                                               Style="{ThemeResource CaptionTextBlockStyle}"
-                                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </DataTemplate>
-                    </AutoSuggestBox.ItemTemplate>
-                </AutoSuggestBox>
-            </muxc:NavigationView.AutoSuggestBox>
 
             <muxc:NavigationView.MenuItems>
                 <muxc:NavigationViewItem x:Uid="MainHome" Tag="LatestNews">
@@ -323,5 +213,64 @@
 
         </muxc:NavigationView>
 
+        <Grid x:Name="PhoneSearchBar"
+              Height="48"
+              VerticalAlignment="Top"
+              Visibility="Collapsed"
+              LostFocus="PhoneSearchBar_LostFocus">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.ColumnSpan="2" Background="{ThemeResource HighContrastWindowSurfaceBrush}"/>
+
+            <AutoSuggestBox x:Uid="NavSearchBox" x:Name="NavSearchBox"
+                            VerticalAlignment="Center"
+                            QueryIcon="Find"
+                            Margin="12,0,0,0"
+                            local:TouchKeyboard.IsSearch="True"
+                            AutomationProperties.LandmarkType="Search"
+                            MaxSuggestionListHeight="400"
+                            TextChanged="NavSearchBox_TextChanged"
+                            QuerySubmitted="NavSearchBox_QuerySubmitted"
+                            SuggestionChosen="NavSearchBox_SuggestionChosen">
+                <i:Interaction.Behaviors>
+                    <local:PenHandwritingBehavior x:Name="NavSearchInk" WriteOnBox="True"/>
+                </i:Interaction.Behaviors>
+                <AutoSuggestBox.ItemTemplate>
+                    <DataTemplate x:DataType="local:SearchItem">
+                        <StackPanel Orientation="Horizontal" local:PanelGap.Items="12" Padding="0,4">
+                            <Grid Width="20" VerticalAlignment="Center">
+                                <FontIcon Glyph="{x:Bind Icon}"
+                                          FontSize="16"
+                                          HorizontalAlignment="Center"
+                                          Opacity="0.8"
+                                          Visibility="{x:Bind IconVisibility}"
+                                          AutomationProperties.AccessibilityView="Raw"/>
+                                <local:PersonAvatar Width="20" Height="20"
+                                               ProfilePicture="{x:Bind Avatar}"
+                                               DisplayName="{x:Bind Title}"
+                                               Visibility="{x:Bind AvatarVisibility}"
+                                               AutomationProperties.AccessibilityView="Raw"/>
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Title}"/>
+                                <TextBlock Text="{x:Bind Category}"
+                                           Style="{ThemeResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </AutoSuggestBox.ItemTemplate>
+            </AutoSuggestBox>
+
+            <Button x:Uid="PhoneSearchCloseButton"
+                    Grid.Column="1"
+                    Style="{StaticResource PhoneBarButtonStyle}"
+                    Click="PhoneSearchCloseButton_Click">
+                <FontIcon Glyph="&#xE711;" FontSize="16" IsTextScaleFactorEnabled="False"/>
+            </Button>
+        </Grid>
     </Grid>
 </Page>

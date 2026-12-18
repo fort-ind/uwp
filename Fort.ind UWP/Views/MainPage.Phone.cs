@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Threading.Tasks;
 using Windows.UI.Core;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
@@ -18,10 +17,6 @@ namespace Fort.ind_UWP
 
         private SocialUserPage _userPage;
 
-        private int _menuChanges;
-
-        private bool _searchTakesFocus;
-
         private void PhoneNavView_ItemInvoked(WinUI.NavigationView sender, WinUI.NavigationViewItemInvokedEventArgs args)
         {
             ShowInvokedItem(args.IsSettingsInvoked, args.InvokedItemContainer);
@@ -38,43 +33,9 @@ namespace Fort.ind_UWP
             ShowInvokedItem(args.IsSettingsSelected, args.SelectedItemContainer);
         }
 
-        private void WatchPhoneMenu()
-        {
-            PhoneNavView.RegisterPropertyChangedCallback(WinUI.NavigationView.IsPaneOpenProperty, OnPhoneMenuOpenChanged);
-        }
-
-        private async void OnPhoneMenuOpenChanged(DependencyObject sender, DependencyProperty property)
-        {
-            try
-            {
-                var change = ++_menuChanges;
-                _searchTakesFocus = false;
-                if (!PhoneNavView.IsPaneOpen) return;
-
-                await Dispatcher.RunAsync(CoreDispatcherPriority.Low, () => { });
-                await Task.Delay(AppConstants.PhoneMenuOpenMilliseconds);
-
-                if (change == _menuChanges) _searchTakesFocus = true;
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("MainPage: could not follow the phone menu", ex);
-                _searchTakesFocus = true;
-            }
-        }
-
-        private void NavSearchBox_GettingFocus(UIElement sender, GettingFocusEventArgs args)
-        {
-            if (!_searchTakesFocus) args.Cancel = true;
-        }
-
-        private void ClosePhoneMenuAfterSearch()
-        {
-            if (DeviceKind.IsPhone) ClosePaneUnlessExpanded();
-        }
-
         private void SetupPhoneScreen()
         {
+            if (PhoneSearchBar != null) PhoneSearchBar.Background = AppearanceService.SurfaceBrush;
             UpdateStatusBarColors();
         }
 
@@ -120,7 +81,12 @@ namespace Fort.ind_UWP
                 await Dispatcher.RunAsync(CoreDispatcherPriority.Low, () =>
                 {
                     var focused = FocusManager.GetFocusedElement() as FrameworkElement;
-                    if (focused != null) focused.StartBringIntoView();
+                    if (focused == null) return;
+
+                    focused.StartBringIntoView();
+
+                    var composer = VisualTreeSearch.FindAncestor<SocialComposer>(focused);
+                    if (composer != null && composer.ActualHeight <= ContentFrame.ActualHeight) composer.StartBringIntoView();
                 });
             }
             catch (Exception ex)
@@ -162,7 +128,7 @@ namespace Fort.ind_UWP
                 var chat = request.Parameter as SocialChatArgs;
                 if (conversation != null && chat != null && conversation.Shows(chat.Key)) return true;
 
-                return ContentFrame.Navigate(request.PageType, request.Parameter);
+                return ContentFrame.NavigateDeeper(request.PageType, request.Parameter);
             }
             catch (Exception ex)
             {

@@ -870,7 +870,7 @@ namespace Fort.ind_UWP
                 if (account == null || Frame == null || string.IsNullOrEmpty(_feeds.UserId)) return;
 
                 var user = _detail == null ? null : _detail.User;
-                Frame.Navigate(typeof(SocialUserListPage),
+                Frame.NavigateDeeper(typeof(SocialUserListPage),
                                new SocialUserListArgs(account, _feeds.UserId, user == null ? null : user.Handle, user, list));
             }
             catch (Exception ex)
@@ -885,7 +885,7 @@ namespace Fort.ind_UWP
 
             try
             {
-                Frame.Navigate(typeof(LoginPage));
+                Frame.NavigateDeeper(typeof(LoginPage));
             }
             catch (Exception ex)
             {

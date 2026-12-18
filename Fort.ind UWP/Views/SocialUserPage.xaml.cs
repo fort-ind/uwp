@@ -121,7 +121,7 @@ namespace Fort.ind_UWP
             {
                 if (_args == null || Frame == null) return;
 
-                Frame.Navigate(typeof(SocialUserListPage),
+                Frame.NavigateDeeper(typeof(SocialUserListPage),
                                new SocialUserListArgs(_args.AccountId, _args.UserId, ProfileView.Handle, ProfileView.User, list));
             }
             catch (Exception ex)

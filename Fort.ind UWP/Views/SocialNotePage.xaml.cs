@@ -71,6 +71,7 @@ namespace Fort.ind_UWP
         {
             this.InitializeComponent();
             ShortcutHints.Hide(this);
+            SetUpPhoneCommands();
 
             _replies = new SocialFeedCollection<SocialNoteItem>(LoadMoreRepliesAsync, SocialFeedPaging.NonEmpty);
             _renotes = new SocialFeedCollection<SocialNotePersonItem>(LoadMoreRenotesAsync, SocialFeedPaging.NonEmpty);
@@ -101,7 +102,7 @@ namespace Fort.ind_UWP
             if (_focused == null || _args == null) return;
 
             var canReply = SocialNoteActionService.CanAct(_focused);
-            ReplyBoxSlot.Visibility = canReply ? Visibility.Visible : Visibility.Collapsed;
+            ShowReplyBox(canReply);
             if (!canReply || _replyBoxReady) return;
 
             _replyBoxReady = true;
@@ -148,6 +149,7 @@ namespace Fort.ind_UWP
             if (!ReplyBoxSlot.IsShown()) return;
 
             ReplyComposer.FocusEditor();
+            ReplyBoxSlot.UpdateLayout();
             ReplyBoxSlot.StartBringIntoView();
         }
 
@@ -1122,7 +1124,7 @@ namespace Fort.ind_UWP
             switch (change.Kind)
             {
                 case SocialNoteChangeKind.Deleted:
-                    ReplyBoxSlot.Visibility = Visibility.Collapsed;
+                    ShowReplyBox(false);
                     if (change.IsMine && Frame != null && Frame.CanGoBack) Frame.GoBack();
                     break;
                 case SocialNoteChangeKind.Renoted:

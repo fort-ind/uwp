@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:contract5Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,5)"
     xmlns:local="using:Fort.ind_UWP"
+    xmlns:i="using:Microsoft.Xaml.Interactivity"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:contract7Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,7)"
@@ -289,6 +290,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <Grid Padding="12,4,8,8" local:PanelGap.Columns="8" local:PanelGap.Rows="8">
@@ -301,7 +303,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <AutoSuggestBox x:Uid="SocialChatMessageSearch" x:Name="MessageSearchBox"
+                    <AutoSuggestBox local:TouchKeyboard.IsSearch="True" x:Uid="SocialChatMessageSearch" x:Name="MessageSearchBox"
                                     Grid.Row="1"
                                     Grid.ColumnSpan="2"
                                     QueryIcon="Find"
@@ -322,7 +324,7 @@
                             <Flyout x:Name="NewChatFlyout" Placement="Bottom" Opened="NewChatFlyout_Opened">
                                 <StackPanel Width="300" local:PanelGap.Items="8">
                                     <TextBlock x:Uid="SocialChatNewChatHeader" Style="{StaticResource BaseTextBlockStyle}"/>
-                                    <AutoSuggestBox x:Uid="SocialChatPersonSearch" x:Name="PersonSearch"
+                                    <AutoSuggestBox local:TouchKeyboard.IsSearch="True" x:Uid="SocialChatPersonSearch" x:Name="PersonSearch"
                                                     QueryIcon="Find"
                                                     ItemTemplate="{StaticResource SocialChatPersonSuggestionTemplate}"
                                                     TextChanged="PersonSearch_TextChanged"
@@ -409,7 +411,7 @@
                               ItemClick="ConversationList_ItemClick"
                               ContextRequested="ConversationList_ContextRequested"/>
 
-                    <local:SocialLoadingIndicator x:Uid="SocialChatListLoading" x:Name="ListLoading"
+                    <local:SocialLoadingIndicator x:Uid="SocialChatListLoading" InPhoneStatusBar="True" x:Name="ListLoading"
                                                   Grid.Row="2"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   IsActive="False"
@@ -457,7 +459,7 @@
                               ItemContainerStyle="{StaticResource SocialChatRowContainerStyle}"
                               ItemClick="SearchResultList_ItemClick"/>
 
-                    <local:SocialLoadingIndicator x:Uid="SocialChatSearchLoading" x:Name="SearchLoading"
+                    <local:SocialLoadingIndicator x:Uid="SocialChatSearchLoading" InPhoneStatusBar="True" x:Name="SearchLoading"
                                                   Grid.Row="1"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   IsActive="False"
@@ -482,6 +484,19 @@
                                 Click="SearchStateButton_Click"/>
                     </StackPanel>
                 </Grid>
+
+                <CommandBar x:Name="PhoneCommandBar"
+                            x:Load="False"
+                            Grid.Row="2">
+                    <i:Interaction.Behaviors>
+                        <local:HideWithKeyboardBehavior/>
+                    </i:Interaction.Behaviors>
+                    <CommandBar.PrimaryCommands>
+                        <AppBarButton x:Uid="PhoneNewChatCommand" x:Name="PhoneNewChatCommand" Click="PhoneNewChatCommand_Click">
+                            <AppBarButton.Icon><FontIcon Glyph="&#xE710;"/></AppBarButton.Icon>
+                        </AppBarButton>
+                    </CommandBar.PrimaryCommands>
+                </CommandBar>
             </Grid>
 
             <Rectangle x:Name="PaneDivider"

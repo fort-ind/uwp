@@ -150,7 +150,7 @@
                 <ColumnDefinition Width="*" MaxWidth="480"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <AutoSuggestBox x:Uid="FilterBox" x:Name="FilterBox"
+            <AutoSuggestBox local:TouchKeyboard.IsSearch="True" x:Uid="FilterBox" x:Name="FilterBox"
                             Grid.Column="0"
                             HorizontalAlignment="Stretch"
                             QueryIcon="Find"

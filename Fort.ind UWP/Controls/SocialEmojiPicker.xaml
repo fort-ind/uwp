@@ -198,6 +198,7 @@
             </Grid.ColumnDefinitions>
 
             <TextBox x:Uid="SocialEmojiPickerSearch"
+                     InputScope="Search"
                      x:Name="SearchBox"
                      IsSpellCheckEnabled="False"
                      TextChanged="SearchBox_TextChanged"

@@ -25,7 +25,7 @@ namespace Fort.ind_UWP
                 var category = (sender as FrameworkElement)?.DataContext as SettingsCategory;
                 if (category == null || Frame == null) return;
 
-                Frame.Navigate(category.PageType);
+                Frame.NavigateDeeper(category.PageType);
             }
             catch (Exception ex)
             {

@@ -66,7 +66,7 @@ namespace Fort.ind_UWP
                 var account = SocialContentService.CurrentAccountId();
                 if (account == null || Frame == null) return;
 
-                Frame.Navigate(typeof(SocialScheduledPage), new SocialScheduledArgs(account));
+                Frame.NavigateDeeper(typeof(SocialScheduledPage), new SocialScheduledArgs(account));
             }
             catch (Exception ex)
             {

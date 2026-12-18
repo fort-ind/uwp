@@ -45,6 +45,7 @@ namespace Fort.ind_UWP
         {
             this.InitializeComponent();
             ShortcutHints.Hide(this);
+            SetUpPhoneCommands();
 
             ChatView.PersonResolved += ChatView_PersonResolved;
             ChatView.Left += ChatView_Left;
@@ -104,7 +105,7 @@ namespace Fort.ind_UWP
                 }
 
                 ConversationList.SelectedItem = null;
-                if (Frame != null) Frame.Navigate(typeof(SocialChatConversationPage), args);
+                if (Frame != null) Frame.NavigateDeeper(typeof(SocialChatConversationPage), args);
             }
             catch (Exception ex)
             {

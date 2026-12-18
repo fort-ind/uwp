@@ -164,7 +164,7 @@
                            contract6Present:AutomationProperties.HeadingLevel="Level3"/>
 
                 <StackPanel x:Name="InvitePanel" Margin="16,0,16,8" Visibility="Collapsed">
-                    <AutoSuggestBox x:Uid="SocialChatRoomInviteSearch" x:Name="InviteSearch"
+                    <AutoSuggestBox local:TouchKeyboard.IsSearch="True" x:Uid="SocialChatRoomInviteSearch" x:Name="InviteSearch"
                                     QueryIcon="Find"
                                     UpdateTextOnSelect="False"
                                     ItemTemplate="{StaticResource SocialChatInviteSuggestionTemplate}"

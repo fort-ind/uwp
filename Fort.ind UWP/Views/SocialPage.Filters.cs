@@ -18,6 +18,7 @@ namespace Fort.ind_UWP
             if (feed == null)
             {
                 TimelineFilterButton.Visibility = Visibility.Collapsed;
+                ShowPhoneFilter(false, false, false, null);
                 return;
             }
 
@@ -31,6 +32,7 @@ namespace Fort.ind_UWP
             TimelineFilterActiveGlyph.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetName(TimelineFilterButton, name);
             ToolTipService.SetToolTip(TimelineFilterButton, name);
+            ShowPhoneFilter(true, options.Count > 0, active, name);
         }
 
         private void TimelineFilterFlyout_Opening(object sender, object e)

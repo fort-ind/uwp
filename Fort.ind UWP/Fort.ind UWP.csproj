@@ -144,6 +144,7 @@
     <Compile Include="Behaviors\SocialSuggestionsBehavior.cs" />
     <Compile Include="Behaviors\PenHandwritingBehavior.cs" />
     <Compile Include="Behaviors\WindowActivationStateBehavior.cs" />
+    <Compile Include="Behaviors\HideWithKeyboardBehavior.cs" />
     <Compile Include="Controls\ExpanderHeaderButton.cs" />
     <Compile Include="Controls\InlineInkLayer.cs" />
     <Compile Include="Controls\ColorChooser.cs" />
@@ -185,6 +186,9 @@
       <DependentUpon>SocialSuggestionList.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\SocialComposer.Poll.cs">
+      <DependentUpon>SocialComposer.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\SocialComposer.Phone.cs">
       <DependentUpon>SocialComposer.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\SocialComposer.Schedule.cs">
@@ -297,6 +301,7 @@
     <Compile Include="Helpers\Debouncer.cs" />
     <Compile Include="Helpers\DesktopShellMenu.cs" />
     <Compile Include="Helpers\DeviceKind.cs" />
+    <Compile Include="Helpers\DeeperNavigation.cs" />
     <Compile Include="Helpers\EventHookups.cs" />
     <Compile Include="Helpers\GuardedDispatch.cs" />
     <Compile Include="Helpers\RemoteImage.cs" />
@@ -313,6 +318,7 @@
     <Compile Include="Helpers\MiAuthLinks.cs" />
     <Compile Include="Helpers\PanelGap.cs" />
     <Compile Include="Helpers\KeyboardRoom.cs" />
+    <Compile Include="Helpers\TouchKeyboard.cs" />
     <Compile Include="Helpers\PhoneShellMenu.cs" />
     <Compile Include="Helpers\PhoneStatusBar.cs" />
     <Compile Include="Helpers\RelativeTime.cs" />
@@ -488,6 +494,9 @@
     <Compile Include="Views\MainPage.Phone.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\MainPage.PhoneSearch.cs">
+      <DependentUpon>MainPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\MainPage.Search.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
@@ -582,12 +591,18 @@
     <Compile Include="Views\SocialNotePage.xaml.cs">
       <DependentUpon>SocialNotePage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\SocialNotePage.Phone.cs">
+      <DependentUpon>SocialNotePage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\SocialTagPage.xaml.cs">
       <DependentUpon>SocialTagPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SocialThreads.cs" />
     <Compile Include="Views\SocialWindows.cs" />
     <Compile Include="Views\SocialPage.xaml.cs">
+      <DependentUpon>SocialPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SocialPage.Phone.cs">
       <DependentUpon>SocialPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SocialPage.Refresh.cs">
@@ -630,6 +645,9 @@
       <DependentUpon>SocialAnnouncementsPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SocialChatPage.xaml.cs">
+      <DependentUpon>SocialChatPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SocialChatPage.Phone.cs">
       <DependentUpon>SocialChatPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SocialChatPage.Rooms.cs">

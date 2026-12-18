@@ -166,6 +166,10 @@
             <Setter Property="FontSize" Value="16"/>
         </Style>
 
+        <Style x:Key="PhoneActiveCommandStyle" TargetType="AppBarButton" BasedOn="{StaticResource DefaultAppBarButtonStyle}">
+            <Setter Property="Foreground" Value="{ThemeResource SocialReactedForegroundBrush}"/>
+        </Style>
+
         <DataTemplate x:Key="SocialPivotHeaderTemplate">
             <TextBlock Text="{Binding}" Style="{StaticResource SubtitleTextBlockStyle}"/>
         </DataTemplate>
@@ -180,6 +184,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <VisualStateManager.VisualStateGroups>
@@ -409,7 +414,7 @@
                         </ListView>
                     </muxc:RefreshContainer>
 
-                    <local:SocialLoadingIndicator x:Uid="SocialForYouLoading" x:Name="ForYouLoadingRing"
+                    <local:SocialLoadingIndicator x:Uid="SocialForYouLoading" InPhoneStatusBar="True" x:Name="ForYouLoadingRing"
                                   Grid.Row="1"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
@@ -488,7 +493,7 @@
                         </ListView>
                     </muxc:RefreshContainer>
 
-                    <local:SocialLoadingIndicator x:Uid="SocialFollowingLoading" x:Name="FollowingLoadingRing"
+                    <local:SocialLoadingIndicator x:Uid="SocialFollowingLoading" InPhoneStatusBar="True" x:Name="FollowingLoadingRing"
                                   Grid.Row="1"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
@@ -567,7 +572,7 @@
                         </ListView>
                     </muxc:RefreshContainer>
 
-                    <local:SocialLoadingIndicator x:Uid="SocialLocalLoading" x:Name="LocalLoadingRing"
+                    <local:SocialLoadingIndicator x:Uid="SocialLocalLoading" InPhoneStatusBar="True" x:Name="LocalLoadingRing"
                                   Grid.Row="1"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
@@ -646,7 +651,7 @@
                         </ListView>
                     </muxc:RefreshContainer>
 
-                    <local:SocialLoadingIndicator x:Uid="SocialHybridLoading" x:Name="HybridLoadingRing"
+                    <local:SocialLoadingIndicator x:Uid="SocialHybridLoading" InPhoneStatusBar="True" x:Name="HybridLoadingRing"
                                   Grid.Row="1"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
@@ -739,7 +744,7 @@
                         </ListView>
                     </muxc:RefreshContainer>
 
-                    <local:SocialLoadingIndicator x:Uid="SocialGlobalLoading" x:Name="GlobalLoadingRing"
+                    <local:SocialLoadingIndicator x:Uid="SocialGlobalLoading" InPhoneStatusBar="True" x:Name="GlobalLoadingRing"
                                   Grid.Row="2"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
@@ -928,7 +933,7 @@
                             </ListView>
                         </muxc:RefreshContainer>
 
-                        <local:SocialLoadingIndicator x:Uid="SocialCollectionsLoading" x:Name="CollectionsLoadingRing"
+                        <local:SocialLoadingIndicator x:Uid="SocialCollectionsLoading" InPhoneStatusBar="True" x:Name="CollectionsLoadingRing"
                                       Grid.Row="1"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
@@ -1064,7 +1069,7 @@
                             </ListView>
                         </muxc:RefreshContainer>
 
-                        <local:SocialLoadingIndicator x:Uid="SocialNotificationsLoading" x:Name="NotificationsLoadingRing"
+                        <local:SocialLoadingIndicator x:Uid="SocialNotificationsLoading" InPhoneStatusBar="True" x:Name="NotificationsLoadingRing"
                                       Grid.Row="1"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
@@ -1140,7 +1145,7 @@
                             </ListView>
                         </muxc:RefreshContainer>
 
-                        <local:SocialLoadingIndicator x:Uid="SocialMentionsLoading" x:Name="MentionsLoadingRing"
+                        <local:SocialLoadingIndicator x:Uid="SocialMentionsLoading" InPhoneStatusBar="True" x:Name="MentionsLoadingRing"
                                       Grid.Row="1"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
@@ -1167,5 +1172,32 @@
                 </Grid>
             </PivotItem>
         </Pivot>
+
+        <CommandBar x:Name="PhoneCommandBar"
+                    x:Load="False"
+                    Grid.Row="3">
+            <i:Interaction.Behaviors>
+                <local:HideWithKeyboardBehavior/>
+            </i:Interaction.Behaviors>
+            <CommandBar.PrimaryCommands>
+                <AppBarButton x:Uid="PhoneNewNoteCommand" x:Name="PhoneNewNoteCommand" Click="NewNoteButton_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE70F;"/></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Uid="PhoneFilterCommand" x:Name="PhoneFilterCommand" Click="PhoneFilterCommand_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE71C;"/></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Uid="PhoneHashtagsCommand" x:Name="PhoneHashtagsCommand" Click="PhoneHashtagsCommand_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE1CB;"/></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Uid="PhoneAnnouncementsCommand" Click="AnnouncementsButton_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE789;"/></AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar.PrimaryCommands>
+            <CommandBar.SecondaryCommands>
+                <AppBarButton x:Uid="PhoneRefreshCommand" Click="SocialRefreshButton_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE72C;"/></AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar.SecondaryCommands>
+        </CommandBar>
     </Grid>
 </Page>

@@ -26,7 +26,7 @@ namespace Fort.ind_UWP
                     return true;
                 }
 
-                return page.Frame.Navigate(typeof(SocialNotePage), new SocialNoteArgs(account, noteId, note, focusReply, tab));
+                return page.Frame.NavigateDeeper(typeof(SocialNotePage), new SocialNoteArgs(account, noteId, note, focusReply, tab));
             }
             catch (Exception ex)
             {
@@ -48,7 +48,7 @@ namespace Fort.ind_UWP
                 var current = page as SocialTagPage;
                 if (current != null && current.Shows(name)) return true;
 
-                return page.Frame.Navigate(typeof(SocialTagPage), new SocialTagArgs(SocialContentService.CurrentAccountId(), name));
+                return page.Frame.NavigateDeeper(typeof(SocialTagPage), new SocialTagArgs(SocialContentService.CurrentAccountId(), name));
             }
             catch (Exception ex)
             {
@@ -71,7 +71,7 @@ namespace Fort.ind_UWP
                 var current = page as SocialTagPage;
                 if (current != null && current.ShowsSearch(text)) return true;
 
-                return page.Frame.Navigate(typeof(SocialTagPage), SocialTagArgs.ForSearch(account, text));
+                return page.Frame.NavigateDeeper(typeof(SocialTagPage), SocialTagArgs.ForSearch(account, text));
             }
             catch (Exception ex)
             {

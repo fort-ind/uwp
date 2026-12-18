@@ -86,6 +86,11 @@
     </Page.Resources>
 
     <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="WindowWidthStates">
                 <VisualState x:Name="NarrowState">
@@ -173,7 +178,7 @@
                                     Click="NoteStateButton_Click"/>
                         </StackPanel>
 
-                        <local:SocialLoadingIndicator x:Uid="SocialThreadLoading"
+                        <local:SocialLoadingIndicator x:Uid="SocialThreadLoading" InPhoneStatusBar="True"
                                       x:Name="NoteLoadingRing"
                                       Margin="0,24,0,24"
                                       HorizontalAlignment="Center"
@@ -273,7 +278,7 @@
                 <StackPanel>
                     <local:SocialPagingFooter x:Name="ListPagingFooter"/>
                     <Grid x:Name="FooterHost" MinHeight="160" Padding="12,24,12,24">
-                        <local:SocialLoadingIndicator x:Uid="SocialThreadTabLoading"
+                        <local:SocialLoadingIndicator x:Uid="SocialThreadTabLoading" InPhoneStatusBar="True"
                                       x:Name="TabLoadingRing"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Top"/>
@@ -303,5 +308,23 @@
                 </StackPanel>
             </ListView.Footer>
         </ListView>
+
+        <CommandBar x:Name="PhoneCommandBar"
+                    x:Load="False"
+                    Grid.Row="1">
+            <i:Interaction.Behaviors>
+                <local:HideWithKeyboardBehavior/>
+            </i:Interaction.Behaviors>
+            <CommandBar.PrimaryCommands>
+                <AppBarButton x:Uid="PhoneReplyCommand" x:Name="PhoneReplyCommand"
+                              Visibility="Collapsed"
+                              Click="PhoneReplyCommand_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE97A;"/></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Uid="PhoneRefreshCommand" Click="RefreshButton_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE72C;"/></AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar.PrimaryCommands>
+        </CommandBar>
     </Grid>
 </Page>
