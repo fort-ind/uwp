@@ -406,8 +406,11 @@ namespace Fort.ind_UWP
             if (index < 0 || index >= _slots.Count) return;
 
             _slots[index].Load();
-            if (index + 1 < _slots.Count) _slots[index + 1].Load();
-            if (index - 1 >= 0) _slots[index - 1].Load();
+            if (!DataSaverService.IsOn)
+            {
+                if (index + 1 < _slots.Count) _slots[index + 1].Load();
+                if (index - 1 >= 0) _slots[index - 1].Load();
+            }
 
             var comment = _slots[index].File.Comment;
             CaptionText.Text = comment ?? "";
@@ -501,6 +504,8 @@ namespace Fort.ind_UWP
             private double _naturalHeight;
 
             private bool _requested;
+
+            private bool _isSmall;
 
             private bool _usedFallback;
 
@@ -608,7 +613,12 @@ namespace Fort.ind_UWP
 
                 _ring.IsActive = true;
                 _ring.Visibility = Visibility.Visible;
-                _image.Source = CreateBitmap(uri, ScreenFitWidth());
+
+                var small = File.Kind == SocialDriveFileKind.Image && DataSaverService.IsOn
+                            ? WebLauncher.TryCreateFetchUri(SocialLinks.SmallPictureUrl(File.Url))
+                            : null;
+                _isSmall = small != null;
+                _image.Source = small == null ? CreateBitmap(uri, ScreenFitWidth()) : CreateBitmap(small, 0);
             }
 
             public void Leave()
@@ -703,7 +713,7 @@ namespace Fort.ind_UWP
 
             private void LoadDetail()
             {
-                if (_detail != null || _decodedWidth <= 0 || _usedFallback || _failure != null) return;
+                if (_detail != null || (_decodedWidth <= 0 && !_isSmall) || _usedFallback || _failure != null) return;
 
                 var uri = WebLauncher.TryCreateFetchUri(File.Url);
                 if (uri == null) return;
@@ -790,6 +800,13 @@ namespace Fort.ind_UWP
                 var bitmap = sender as BitmapImage;
                 if (_naturalWidth <= 0 && bitmap != null && bitmap.PixelWidth > 0 && bitmap.PixelHeight > 0)
                 {
+                    if (_isSmall)
+                    {
+                        _aspect = (double)bitmap.PixelHeight / bitmap.PixelWidth;
+                        Fit();
+                        return;
+                    }
+
                     _naturalWidth = bitmap.PixelWidth;
                     _naturalHeight = bitmap.PixelHeight;
                     _aspect = _naturalHeight / _naturalWidth;
@@ -800,6 +817,14 @@ namespace Fort.ind_UWP
             private void Bitmap_ImageFailed(object sender, ExceptionRoutedEventArgs e)
             {
                 AppLog.Warning($"SocialMediaLightbox: image failed - {e.ErrorMessage}");
+
+                if (_isSmall)
+                {
+                    _isSmall = false;
+                    DropDetail();
+                    _image.Source = CreateBitmap(WebLauncher.TryCreateFetchUri(File.Url), ScreenFitWidth());
+                    return;
+                }
 
                 var fallback = _usedFallback ? null : WebLauncher.TryCreateFetchUri(File.ThumbnailUrl);
                 if (fallback != null)

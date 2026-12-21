@@ -126,6 +126,11 @@ namespace Fort.ind_UWP
 
                 return true;
             }
+            catch (OperationCanceledException)
+            {
+                Dispose();
+                return false;
+            }
             catch (Exception ex)
             {
                 var status = WebSocketError.GetStatus(ex.HResult);

@@ -85,6 +85,21 @@ namespace Fort.ind_UWP
             return pageType == typeof(SocialNotePage) || pageType == typeof(SocialTagPage);
         }
 
+        public static bool OpensOverLists(Type pageType)
+        {
+            return IsInPlacePage(pageType)
+                   || IsWindowPage(pageType)
+                   || pageType == typeof(SocialUserListPage)
+                   || pageType == typeof(SocialScheduledPage)
+                   || pageType == typeof(SocialAnnouncementsPage)
+                   || pageType == typeof(SocialChatConversationPage);
+        }
+
+        public static bool IsWindowPage(Type pageType)
+        {
+            return pageType == typeof(SocialUserPage) || pageType == typeof(SocialComposePage);
+        }
+
         public static void ReturnToProfile(Page page, object parameter)
         {
             var args = parameter as SocialUserWindowArgs;

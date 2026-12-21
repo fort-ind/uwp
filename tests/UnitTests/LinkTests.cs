@@ -102,5 +102,37 @@ namespace Fort.ind_UWP.Tests
             Assert.AreEqual("@a@h.example", SocialLinks.FormatHandle("a", "h.example"));
             Assert.AreEqual("", SocialLinks.FormatHandle(null, "h.example"));
         }
+
+        [TestMethod]
+        public void SmallPicturesGoThroughTheInstanceProxy()
+        {
+            Assert.AreEqual(Instance + "/proxy/static.webp?url=https%3A%2F%2Fexample.com%2Fa%20b.png%3Fx%3D1&static=1".Replace("%20", "%2520"),
+                            SocialLinks.SmallPictureUrl("https://example.com/a%20b.png?x=1"));
+        }
+
+        [TestMethod]
+        public void SmallPicturesOfTheInstanceItselfAreProxiedToo()
+        {
+            Assert.AreEqual(Instance + "/proxy/static.webp?url=https%3A%2F%2Fsocial.fort1nd.com%2Ffiles%2Fwebpublic-1&static=1",
+                            SocialLinks.SmallPictureUrl(Instance + "/files/webpublic-1"));
+        }
+
+        [TestMethod]
+        public void AProxiedPictureIsNotProxiedTwice()
+        {
+            Assert.AreEqual(SocialLinks.SmallPictureUrl("https://example.com/a.png?x=1&y=2"),
+                            SocialLinks.SmallPictureUrl(Instance + "/proxy/image.webp?url=https%3A%2F%2Fexample.com%2Fa.png%3Fx%3D1%26y%3D2"));
+        }
+
+        [TestMethod]
+        [DataRow(null)]
+        [DataRow("")]
+        [DataRow("file:///C:/a.png")]
+        [DataRow("https://social.fort1nd.com/proxy/image.webp")]
+        [DataRow("https://social.fort1nd.com/proxy/image.webp?url=file%3A%2F%2F%2FC%3A%2Fa.png")]
+        public void PicturesWithoutAWebAddressHaveNoSmallCopy(string value)
+        {
+            Assert.IsNull(SocialLinks.SmallPictureUrl(value));
+        }
     }
 }

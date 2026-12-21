@@ -1,5 +1,6 @@
 using System;
 using Windows.UI.Xaml;
+using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
 
 namespace Fort.ind_UWP
@@ -13,7 +14,26 @@ namespace Fort.ind_UWP
                     .Add(() => SocialPermissions.Changed += OnNeedsSignInAgainChanged,
                          () => SocialPermissions.Changed -= OnNeedsSignInAgainChanged)
                     .Add(() => ProfileService.AuthStateChanged += OnSignInAgainAuthChanged,
-                         () => ProfileService.AuthStateChanged -= OnSignInAgainAuthChanged);
+                         () => ProfileService.AuthStateChanged -= OnSignInAgainAuthChanged)
+                    .Add(() => SocialNotificationService.UnreadChanged += OnNotificationsUnreadChanged,
+                         () => SocialNotificationService.UnreadChanged -= OnNotificationsUnreadChanged,
+                         UpdateSocialNavItem);
+        }
+
+        private void OnNotificationsUnreadChanged(object sender, EventArgs e)
+        {
+            Dispatcher.RunGuarded("MainPage: could not update the Social nav item", UpdateSocialNavItem);
+        }
+
+        private void UpdateSocialNavItem()
+        {
+            var count = SocialNotificationService.UnreadCount;
+            var name = LocalizedStrings.Get("MainSocial/Content");
+            var label = count > 0 ? LocalizedStrings.Format("UnreadLabelFormat", name, UnreadText.Short(count)) : name;
+
+            _socialItem.Content = label;
+            ToolTipService.SetToolTip(_socialItem, label);
+            AutomationProperties.SetName(_socialItem, count > 0 ? LocalizedStrings.Format("UnreadAutomationFormat", name, count) : name);
         }
 
         private void OnSignInAgainAuthChanged(object sender, bool isSignedIn)

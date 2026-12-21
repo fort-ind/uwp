@@ -7,6 +7,10 @@ namespace Fort.ind_UWP
 {
     public sealed class SocialNameLine : Panel
     {
+        private const double MinimumHandleWidth = 40;
+
+        private const double NameShare = 0.5;
+
         protected override Size MeasureOverride(Size availableSize)
         {
             var children = Children;
@@ -23,8 +27,11 @@ namespace Fort.ind_UWP
             var excess = total - availableSize.Width;
             if (count > 0 && excess > 0)
             {
-                excess = Shrink(children[count - 1], excess, availableSize.Height);
-                if (count > 1) Shrink(children[0], excess, availableSize.Height);
+                excess = ShrinkOrHide(children[count - 1], excess, availableSize.Height, count > 1 ? MinimumHandleWidth : 0);
+                for (var i = 0; i < count - 1; i++)
+                {
+                    excess = ShrinkTo(children[i], excess, availableSize.Height, i == 0 ? availableSize.Width * NameShare : 0);
+                }
             }
 
             double width = 0;
@@ -52,12 +59,22 @@ namespace Fort.ind_UWP
             return finalSize;
         }
 
-        private static double Shrink(UIElement child, double excess, double height)
+        private static double ShrinkTo(UIElement child, double excess, double height, double minimum)
+        {
+            var natural = child.DesiredSize.Width;
+            if (excess <= 0 || natural <= minimum) return excess;
+
+            child.Measure(new Size(Math.Max(minimum, natural - excess), height));
+            return excess - (natural - child.DesiredSize.Width);
+        }
+
+        private static double ShrinkOrHide(UIElement child, double excess, double height, double minimum)
         {
             var natural = child.DesiredSize.Width;
             if (excess <= 0 || natural <= 0) return excess;
 
-            child.Measure(new Size(Math.Max(0, natural - excess), height));
+            var room = natural - excess;
+            child.Measure(new Size(room < minimum ? 0 : Math.Max(0, room), height));
             return excess - (natural - child.DesiredSize.Width);
         }
     }

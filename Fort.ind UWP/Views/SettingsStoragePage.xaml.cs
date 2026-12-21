@@ -37,7 +37,9 @@ namespace Fort.ind_UWP
             LoadSettingsControls();
 
             _handlers.Add(() => ProfileService.AuthStateChanged += OnAuthStateChanged,
-                          () => ProfileService.AuthStateChanged -= OnAuthStateChanged);
+                          () => ProfileService.AuthStateChanged -= OnAuthStateChanged)
+                     .Add(() => DataSaverService.Changed += OnConnectionChanged,
+                          () => DataSaverService.Changed -= OnConnectionChanged);
 
             Loaded += SettingsStoragePage_Loaded;
             Unloaded += SettingsStoragePage_Unloaded;
@@ -86,6 +88,7 @@ namespace Fort.ind_UWP
             {
                 LoadMediaCacheControls();
                 LoadLowMemoryControls();
+                LoadDataSaverControls();
                 LiveTimelinesToggle.IsOn = SocialTimelineCapture.Enabled;
             }
             catch (Exception ex)
@@ -291,6 +294,38 @@ namespace Fort.ind_UWP
             UpdateLowMemoryStatus(true);
         }
 
+        private void LoadDataSaverControls()
+        {
+            var choice = DataSaverService.Choice.ToString();
+            DataSaverCombo.SelectedItem = DataSaverCombo.Items
+                .OfType<ComboBoxItem>()
+                .FirstOrDefault(item => string.Equals(item.Tag as string, choice, StringComparison.Ordinal));
+            UpdateDataSaverStatus(false);
+        }
+
+        private void DataSaverCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loadingSettings) return;
+
+            var item = DataSaverCombo.SelectedItem as ComboBoxItem;
+            DataSaverChoice choice;
+            if (item == null || !Enum.TryParse(item.Tag as string, out choice)) return;
+
+            DataSaverService.SetChoice(choice);
+            UpdateDataSaverStatus(true);
+        }
+
+        private void OnConnectionChanged(object sender, EventArgs e)
+        {
+            Dispatcher.RunGuarded("SettingsStoragePage: could not follow the connection", () => UpdateDataSaverStatus(false));
+        }
+
+        private void UpdateDataSaverStatus(bool announce)
+        {
+            DataSaverStatusText.Text = LocalizedStrings.Get(DataSaverService.IsOn ? "DataSaverStatusOn" : "DataSaverStatusOff");
+            if (announce) AutomationHelper.AnnounceLiveRegion(DataSaverStatusText);
+        }
+
         private void LiveTimelinesToggle_Toggled(object sender, RoutedEventArgs e)
         {
             try
@@ -448,6 +483,10 @@ namespace Fort.ind_UWP
             if (section == AppConstants.SettingsSectionStorage)
             {
                 SettingsSectionReveal.Reveal(PageScrollViewer, LocalCacheSection);
+            }
+            else if (section == AppConstants.SettingsSectionDataSaver)
+            {
+                SettingsSectionReveal.Reveal(PageScrollViewer, DataSaverSection);
             }
         }
     }

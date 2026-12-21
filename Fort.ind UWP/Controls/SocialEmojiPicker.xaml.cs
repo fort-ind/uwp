@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.System;
+using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
@@ -35,6 +36,14 @@ namespace Fort.ind_UWP
         private const string RecentGlyph = "";
 
         private const int SearchLimit = 200;
+
+        private const double PreferredWidth = 344;
+
+        private const double PreferredHeight = 432;
+
+        private const double FlyoutFrameWidth = 26;
+
+        private const double FlyoutFrameHeight = 41;
 
         private const double StripButtonSize = 36;
 
@@ -100,6 +109,53 @@ namespace Fort.ind_UWP
 
             Loaded += (sender, args) => _shown = true;
             Unloaded += (sender, args) => _shown = false;
+
+            if (DeviceKind.IsPhone) SetUpForPhone();
+        }
+
+        public static bool IsShownInCurrentView
+        {
+            get { return t_current != null && t_current._shown; }
+        }
+
+        private void SetUpForPhone()
+        {
+            IsTabStop = true;
+            UseSystemFocusVisuals = false;
+            AutomationProperties.SetName(this, AutomationProperties.GetName(EmojiGrid));
+
+            var keyboard = InputPane.GetForCurrentView();
+            Loaded += (sender, args) =>
+            {
+                keyboard.Showing += OnKeyboardMoved;
+                keyboard.Hiding += OnKeyboardMoved;
+            };
+            Unloaded += (sender, args) =>
+            {
+                keyboard.Showing -= OnKeyboardMoved;
+                keyboard.Hiding -= OnKeyboardMoved;
+            };
+        }
+
+        private void OnKeyboardMoved(InputPane sender, InputPaneVisibilityEventArgs args)
+        {
+            FitToWindow(args.OccludedRect.Height);
+        }
+
+        private void FitToWindow(double keyboardHeight)
+        {
+            try
+            {
+                Width = WindowFit.Width(PreferredWidth, FlyoutFrameWidth);
+                if (!DeviceKind.IsPhone) return;
+
+                var room = ApplicationView.GetForCurrentView().VisibleBounds.Height - keyboardHeight - FlyoutFrameHeight;
+                Height = Math.Max(0, Math.Min(PreferredHeight, room));
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialEmojiPicker: could not fit the window", ex);
+            }
         }
 
         public static SocialEmojiPicker ForCurrentView()
@@ -172,6 +228,7 @@ namespace Fort.ind_UWP
             _searchDebounce.Cancel();
             if (SearchBox.Text.Length > 0) SearchBox.Text = "";
 
+            FitToWindow(0);
             UpdateToneButton();
             ShowCatalog();
         }

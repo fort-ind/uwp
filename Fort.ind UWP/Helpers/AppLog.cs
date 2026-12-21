@@ -46,6 +46,12 @@ namespace Fort.ind_UWP
             Queue("WARN", message, null);
         }
 
+        public static void Info(string message)
+        {
+            Debug.WriteLine(message);
+            Queue("INFO", message, null);
+        }
+
         public static void Crash(string message, Exception ex)
         {
             Debug.WriteLine(ex == null ? message : message + " - " + Describe(ex));

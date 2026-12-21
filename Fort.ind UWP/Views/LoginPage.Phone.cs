@@ -1,4 +1,5 @@
 using System;
+using Windows.Globalization.DateTimeFormatting;
 using Windows.Graphics.Display;
 using Windows.System.Display;
 using Windows.UI.Xaml;
@@ -76,6 +77,7 @@ namespace Fort.ind_UWP
             PhoneNoticePanel.Visibility = Visibility.Collapsed;
             PhoneRetryPanel.Visibility = Visibility.Collapsed;
             PhoneCodePanel.Visibility = Visibility.Visible;
+            PhoneCheckedText.Text = LocalizedStrings.Get("PhoneLoginFirstCheck");
             PhoneProgressBar.IsIndeterminate = true;
             KeepDisplayOn(true);
         }
@@ -99,6 +101,17 @@ namespace Fort.ind_UWP
         private void OnReplyLost(object sender, EventArgs e)
         {
             Dispatcher.RunGuarded("LoginPage: could not show the lost-reply notice", ShowLostReplyNotice);
+        }
+
+        private void OnSignInChecked(object sender, SignInCheck e)
+        {
+            Dispatcher.RunGuarded("LoginPage: could not show the last check", () =>
+            {
+                if (_phoneSignIn == null || !string.Equals(_phoneSignIn.Session, e.Session, StringComparison.Ordinal)) return;
+
+                PhoneCheckedText.Text = LocalizedStrings.Format(e.IsAnswered ? "PhoneLoginCheckedFormat" : "PhoneLoginCheckFailedFormat",
+                                                                DateTimeFormatter.LongTime.Format(DateTimeOffset.Now));
+            });
         }
 
         private void PhoneNewCodeButton_Click(object sender, RoutedEventArgs e)

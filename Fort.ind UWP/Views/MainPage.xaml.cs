@@ -28,6 +28,8 @@ namespace Fort.ind_UWP
 
         private readonly ContentControl _chatItem;
 
+        private readonly ContentControl _socialItem;
+
         public MainPage()
         {
             this.InitializeComponent();
@@ -38,12 +40,14 @@ namespace Fort.ind_UWP
                 _menu = new DesktopShellMenu(NavView);
                 _profileItem = ProfileNavItem;
                 _chatItem = ChatNavItem;
+                _socialItem = SocialNavItem;
             }
             else
             {
                 _menu = new PhoneShellMenu(PhoneNavView);
                 _profileItem = PhoneProfileNavItem;
                 _chatItem = PhoneChatNavItem;
+                _socialItem = PhoneSocialNavItem;
             }
 
             Current = this;
@@ -55,6 +59,7 @@ namespace Fort.ind_UWP
             SetupTitleBar();
             UpdateProfileNavItem();
             UpdateChatNavItem();
+            UpdateSocialNavItem();
             AttachOpenInNewWindowMenus();
             NavSearchInk.TextWritten += NavSearchInk_TextWritten;
             AddHandlers();

@@ -329,6 +329,14 @@ namespace Fort.ind_UWP
             }
         }
 
+        public static bool HasLinkPreview(string url)
+        {
+            lock (s_lock)
+            {
+                return url != null && s_previews.ContainsKey(url);
+            }
+        }
+
         public static Task<SocialLinkPreview> GetLinkPreviewAsync(string url)
         {
             if (WebLauncher.TryCreateWebUri(url) == null) return Task.FromResult<SocialLinkPreview>(null);

@@ -1,3 +1,4 @@
+using System;
 using Windows.UI.Xaml.Automation.Peers;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
@@ -21,6 +22,15 @@ namespace Fort.ind_UWP
 
     public sealed class SocialTabButton : RadioButton
     {
+        public event EventHandler Reselected;
+
+        protected override void OnToggle()
+        {
+            var wasSelected = IsChecked.GetValueOrDefault();
+            base.OnToggle();
+            if (wasSelected) Reselected?.Invoke(this, EventArgs.Empty);
+        }
+
         protected override AutomationPeer OnCreateAutomationPeer()
         {
             return new SocialTabButtonAutomationPeer(this);

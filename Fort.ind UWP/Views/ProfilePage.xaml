@@ -226,37 +226,43 @@
                                     <local:SocialTabButton x:Name="NotesTab"
                                                            GroupName="ProfilePageTabs"
                                                            Style="{StaticResource SocialTabButtonStyle}"
-                                                           Checked="Tab_Checked">
+                                                           Checked="Tab_Checked"
+                                                           Reselected="Tab_Reselected">
                                         <TextBlock x:Uid="SocialProfileNotesTab" Style="{StaticResource SubtitleTextBlockStyle}"/>
                                     </local:SocialTabButton>
                                     <local:SocialTabButton x:Name="RepliesTab"
                                                            GroupName="ProfilePageTabs"
                                                            Style="{StaticResource SocialTabButtonStyle}"
-                                                           Checked="Tab_Checked">
+                                                           Checked="Tab_Checked"
+                                                           Reselected="Tab_Reselected">
                                         <TextBlock x:Uid="SocialProfileRepliesTab" Style="{StaticResource SubtitleTextBlockStyle}"/>
                                     </local:SocialTabButton>
                                     <local:SocialTabButton x:Name="MediaTab"
                                                            GroupName="ProfilePageTabs"
                                                            Style="{StaticResource SocialTabButtonStyle}"
-                                                           Checked="Tab_Checked">
+                                                           Checked="Tab_Checked"
+                                                           Reselected="Tab_Reselected">
                                         <TextBlock x:Uid="SocialProfileMediaTab" Style="{StaticResource SubtitleTextBlockStyle}"/>
                                     </local:SocialTabButton>
                                     <local:SocialTabButton x:Name="FavoritesTab"
                                                            GroupName="ProfilePageTabs"
                                                            Style="{StaticResource SocialTabButtonStyle}"
-                                                           Checked="Tab_Checked">
+                                                           Checked="Tab_Checked"
+                                                           Reselected="Tab_Reselected">
                                         <TextBlock x:Uid="SocialProfileFavoritesTab" Style="{StaticResource SubtitleTextBlockStyle}"/>
                                     </local:SocialTabButton>
                                     <local:SocialTabButton x:Name="FeaturedTab"
                                                            GroupName="ProfilePageTabs"
                                                            Style="{StaticResource SocialTabButtonStyle}"
-                                                           Checked="Tab_Checked">
+                                                           Checked="Tab_Checked"
+                                                           Reselected="Tab_Reselected">
                                         <TextBlock x:Uid="SocialProfileFeaturedTab" Style="{StaticResource SubtitleTextBlockStyle}"/>
                                     </local:SocialTabButton>
                                     <local:SocialTabButton x:Name="ReactionsTab"
                                                            GroupName="ProfilePageTabs"
                                                            Style="{StaticResource SocialTabButtonStyle}"
-                                                           Checked="Tab_Checked">
+                                                           Checked="Tab_Checked"
+                                                           Reselected="Tab_Reselected">
                                         <TextBlock x:Uid="SocialProfileReactionsTab" Style="{StaticResource SubtitleTextBlockStyle}"/>
                                     </local:SocialTabButton>
                                 </local:SocialTabStrip>

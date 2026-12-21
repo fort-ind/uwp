@@ -46,6 +46,7 @@
     <Compile Include="..\..\Fort.ind UWP\Helpers\SocialReactions.cs" Link="App\Helpers\SocialReactions.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\TextHelper.cs" Link="App\Helpers\TextHelper.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\UnixTimeText.cs" Link="App\Helpers\UnixTimeText.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Helpers\UnreadText.cs" Link="App\Helpers\UnreadText.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\UpdatePackage.cs" Link="App\Helpers\UpdatePackage.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\UpdateText.cs" Link="App\Helpers\UpdateText.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\WebLauncher.cs" Link="App\Helpers\WebLauncher.cs" />

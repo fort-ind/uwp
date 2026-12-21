@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Fort.ind_UWP
@@ -8,6 +9,8 @@ namespace Fort.ind_UWP
         public static UserProfile CurrentUser { get; set; }
 
         public static event EventHandler<bool> AuthStateChanged;
+
+        public static event EventHandler SignedIn;
 
         private static readonly object s_signInLock = new object();
 
@@ -99,11 +102,16 @@ namespace Fort.ind_UWP
 
             s_lastRefreshUtc = null;
             CurrentUser = result.Profile;
-            await LocalStorageService.SaveProfileAsync(result.Profile);
-            AuthStateChanged?.Invoke(null, true);
+            var saving = LocalStorageService.SaveProfileAsync(result.Profile);
+
+            RaiseSignedIn();
+            RaiseAuthStateChanged(true);
+            AppLog.Info("ProfileService: signed in");
 
             LiveTileService.SendToast(LocalizedStrings.Get("SignInToastTitle"),
-                                      LocalizedStrings.Format("SignInToastBodyFormat", DisplayNameOf(result.Profile)));
+                                      LocalizedStrings.Format(result.IsTokenStored ? "SignInToastBodyFormat" : "SignInToastNotKeptFormat",
+                                                              DisplayNameOf(result.Profile)));
+            await saving;
 
             if (!result.Profile.FollowersCount.HasValue || !result.Profile.FollowingCount.HasValue)
             {
@@ -111,6 +119,36 @@ namespace Fort.ind_UWP
             }
 
             return true;
+        }
+
+        private static void RaiseSignedIn()
+        {
+            try
+            {
+                SignedIn?.Invoke(null, EventArgs.Empty);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("ProfileService: a sign-in handler failed", ex);
+            }
+        }
+
+        private static void RaiseAuthStateChanged(bool isSignedIn)
+        {
+            var handlers = AuthStateChanged;
+            if (handlers == null) return;
+
+            foreach (var handler in handlers.GetInvocationList().Cast<EventHandler<bool>>())
+            {
+                try
+                {
+                    handler(null, isSignedIn);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("ProfileService: a sign-in state handler failed", ex);
+                }
+            }
         }
 
         public static Task LogoutAsync()
@@ -126,7 +164,7 @@ namespace Fort.ind_UWP
             s_lastRefreshUtc = null;
             MisskeyAuthService.ClearToken();
             await LocalStorageService.ClearProfileAsync();
-            AuthStateChanged?.Invoke(null, false);
+            RaiseAuthStateChanged(false);
 
             if (tokenRejected)
             {
@@ -180,7 +218,7 @@ namespace Fort.ind_UWP
             FavoritesService.ResetForAppDataWipe();
             SocialDraftService.ResetForAppDataWipe();
 
-            AuthStateChanged?.Invoke(null, false);
+            RaiseAuthStateChanged(false);
         }
 
         public static async Task<bool> TryRestoreSessionAsync()
@@ -209,12 +247,12 @@ namespace Fort.ind_UWP
                     s_lastRefreshUtc = DateTime.UtcNow;
                     CurrentUser = fetched.Profile;
                     await LocalStorageService.SaveProfileAsync(fetched.Profile);
-                    AuthStateChanged?.Invoke(null, true);
+                    RaiseAuthStateChanged(true);
                     return true;
                 }
 
                 CurrentUser = cached;
-                AuthStateChanged?.Invoke(null, true);
+                RaiseAuthStateChanged(true);
 
                 RefreshCurrentUserInBackground(token);
 
@@ -367,7 +405,7 @@ namespace Fort.ind_UWP
 
             if (!ReferenceEquals(CurrentUser, fetched)) return;
 
-            AuthStateChanged?.Invoke(null, true);
+            RaiseAuthStateChanged(true);
         }
 
         private static bool HasSameAccountDetails(UserProfile current, UserProfile fetched)

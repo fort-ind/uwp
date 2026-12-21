@@ -268,6 +268,7 @@ namespace Fort.ind_UWP
                 {
                     var profile = ContentFrame.Content as ProfilePage;
                     if (profile != null) profile.RefreshUI();
+                    if (moveFocus) ScrollContentToTop();
                 }
             }
             catch (Exception ex)
@@ -283,6 +284,19 @@ namespace Fort.ind_UWP
             {
                 FocusContentRegion();
             }
+        }
+
+        private void ScrollContentToTop()
+        {
+            var page = ContentFrame.Content as IScrollToTopPage;
+            if (page != null)
+            {
+                page.ScrollToTop();
+                return;
+            }
+
+            var content = ContentFrame.Content as IShellContentPage;
+            if (content != null) ScrollToStart.Of(content.ContentRegion);
         }
 
         private string TitleSection(string tag)
@@ -615,7 +629,7 @@ namespace Fort.ind_UWP
                         || type == typeof(SocialUserListPage)
                         || type == typeof(SocialScheduledPage)
                         || type == typeof(SocialAnnouncementsPage)
-                        || IsWindowPage(type)
+                        || SocialThreads.IsWindowPage(type)
                         || (!intoConversation && type == typeof(SocialChatConversationPage))
                         || (!intoThread && SocialThreads.IsInPlacePage(type)))
                     {

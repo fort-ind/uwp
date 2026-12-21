@@ -35,37 +35,39 @@
                       HorizontalScrollMode="Disabled"
                       Padding="0,0,4,0">
             <StackPanel x:Name="BodyPanel" Padding="0,4,0,0">
-                <muxc:DropDownButton x:Uid="SocialComposeVisibilityButton"
-                                     x:Name="VisibilityButton"
-                                     Margin="0,0,0,8"
-                                     Padding="12,4,12,4">
-                    <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
-                        <FontIcon x:Name="VisibilityGlyph" FontSize="14" IsTextScaleFactorEnabled="False"/>
-                        <TextBlock x:Name="VisibilityLabel"/>
-                    </StackPanel>
-                    <muxc:DropDownButton.Flyout>
-                        <MenuFlyout x:Name="VisibilityMenu"
-                                    contract7Present:Placement="BottomEdgeAlignedLeft"
-                                    contract7NotPresent:Placement="Bottom">
-                            <ToggleMenuFlyoutItem x:Uid="SocialComposeVisibilityPublic" x:Name="PublicItem" Tag="public" Click="VisibilityItem_Click">
-                                <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE774;"/></ToggleMenuFlyoutItem.Icon>
-                            </ToggleMenuFlyoutItem>
-                            <ToggleMenuFlyoutItem x:Uid="SocialComposeVisibilityHome" x:Name="HomeItem" Tag="home" Click="VisibilityItem_Click">
-                                <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE80F;"/></ToggleMenuFlyoutItem.Icon>
-                            </ToggleMenuFlyoutItem>
-                            <ToggleMenuFlyoutItem x:Uid="SocialComposeVisibilityFollowers" x:Name="FollowersItem" Tag="followers" Click="VisibilityItem_Click">
-                                <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE72E;"/></ToggleMenuFlyoutItem.Icon>
-                            </ToggleMenuFlyoutItem>
-                            <ToggleMenuFlyoutItem x:Uid="SocialComposeVisibilityDirect" x:Name="DirectItem" Tag="specified" Click="VisibilityItem_Click">
-                                <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE715;"/></ToggleMenuFlyoutItem.Icon>
-                            </ToggleMenuFlyoutItem>
-                            <MenuFlyoutSeparator/>
-                            <ToggleMenuFlyoutItem x:Uid="SocialComposeLocalOnly" x:Name="LocalOnlyItem" Click="LocalOnlyItem_Click">
-                                <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE909;"/></ToggleMenuFlyoutItem.Icon>
-                            </ToggleMenuFlyoutItem>
-                        </MenuFlyout>
-                    </muxc:DropDownButton.Flyout>
-                </muxc:DropDownButton>
+                <StackPanel x:Name="HeaderRow" Orientation="Horizontal">
+                    <muxc:DropDownButton x:Uid="SocialComposeVisibilityButton"
+                                         x:Name="VisibilityButton"
+                                         Margin="0,0,0,8"
+                                         Padding="12,4,12,4">
+                        <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
+                            <FontIcon x:Name="VisibilityGlyph" FontSize="14" IsTextScaleFactorEnabled="False"/>
+                            <TextBlock x:Name="VisibilityLabel"/>
+                        </StackPanel>
+                        <muxc:DropDownButton.Flyout>
+                            <MenuFlyout x:Name="VisibilityMenu"
+                                        contract7Present:Placement="BottomEdgeAlignedLeft"
+                                        contract7NotPresent:Placement="Bottom">
+                                <ToggleMenuFlyoutItem x:Uid="SocialComposeVisibilityPublic" x:Name="PublicItem" Tag="public" Click="VisibilityItem_Click">
+                                    <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE774;"/></ToggleMenuFlyoutItem.Icon>
+                                </ToggleMenuFlyoutItem>
+                                <ToggleMenuFlyoutItem x:Uid="SocialComposeVisibilityHome" x:Name="HomeItem" Tag="home" Click="VisibilityItem_Click">
+                                    <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE80F;"/></ToggleMenuFlyoutItem.Icon>
+                                </ToggleMenuFlyoutItem>
+                                <ToggleMenuFlyoutItem x:Uid="SocialComposeVisibilityFollowers" x:Name="FollowersItem" Tag="followers" Click="VisibilityItem_Click">
+                                    <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE72E;"/></ToggleMenuFlyoutItem.Icon>
+                                </ToggleMenuFlyoutItem>
+                                <ToggleMenuFlyoutItem x:Uid="SocialComposeVisibilityDirect" x:Name="DirectItem" Tag="specified" Click="VisibilityItem_Click">
+                                    <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE715;"/></ToggleMenuFlyoutItem.Icon>
+                                </ToggleMenuFlyoutItem>
+                                <MenuFlyoutSeparator/>
+                                <ToggleMenuFlyoutItem x:Uid="SocialComposeLocalOnly" x:Name="LocalOnlyItem" Click="LocalOnlyItem_Click">
+                                    <ToggleMenuFlyoutItem.Icon><FontIcon Glyph="&#xE909;"/></ToggleMenuFlyoutItem.Icon>
+                                </ToggleMenuFlyoutItem>
+                            </MenuFlyout>
+                        </muxc:DropDownButton.Flyout>
+                    </muxc:DropDownButton>
+                </StackPanel>
 
                 <local:SocialRecipientBox x:Name="RecipientBox"
                                           Margin="0,0,0,8"

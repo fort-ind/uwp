@@ -308,7 +308,7 @@
                         <SymbolIcon Symbol="Contact"/>
                     </contract5Present:NavigationViewItem.Icon>
                 </contract5Present:NavigationViewItem>
-                <contract5Present:NavigationViewItem x:Uid="MainSocial" Tag="Social"
+                <contract5Present:NavigationViewItem x:Uid="MainSocial" x:Name="SocialNavItem" Tag="Social"
                                      AccessKey="S">
                     <contract5Present:NavigationViewItem.Icon>
                         <SymbolIcon Symbol="People"/>

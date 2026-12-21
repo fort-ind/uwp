@@ -37,6 +37,8 @@ namespace Fort.ind_UWP
 
         private bool _linkPreviewRequested;
 
+        private SocialLinkPreviewHold _linkPreviewHold;
+
         private ImageSource _avatar;
 
         private bool _avatarCreated;
@@ -292,6 +294,12 @@ namespace Fort.ind_UWP
             private set { SetProperty(ref _linkPreview, value); }
         }
 
+        public SocialLinkPreviewHold LinkPreviewHold
+        {
+            get { return _linkPreviewHold; }
+            private set { SetProperty(ref _linkPreviewHold, value); }
+        }
+
         public ImageSource Avatar
         {
             get
@@ -395,16 +403,43 @@ namespace Fort.ind_UWP
             OnPropertyChanged("TimeText");
         }
 
-        public async void RequestLinkPreview()
+        public void RequestLinkPreview()
+        {
+            if (_linkPreviewRequested || IsMuted || string.IsNullOrEmpty(LinkPreviewUrl)) return;
+
+            if (DataSaverService.IsOn && !SocialContentService.HasLinkPreview(LinkPreviewUrl))
+            {
+                LinkPreviewHold = SocialLinkPreviewHold.Offered;
+                return;
+            }
+
+            LinkPreviewHold = SocialLinkPreviewHold.None;
+            FetchLinkPreview();
+        }
+
+        public void ReleaseLinkPreview()
+        {
+            if (LinkPreviewHold != SocialLinkPreviewHold.Offered) return;
+
+            LinkPreviewHold = SocialLinkPreviewHold.Loading;
+            FetchLinkPreview();
+        }
+
+        private async void FetchLinkPreview()
         {
             try
             {
-                if (_linkPreviewRequested || IsMuted || string.IsNullOrEmpty(LinkPreviewUrl)) return;
                 _linkPreviewRequested = true;
 
                 var url = LinkPreviewUrl;
                 var preview = await SocialContentService.GetLinkPreviewAsync(url);
-                if (preview != null && string.Equals(url, LinkPreviewUrl, StringComparison.Ordinal)) LinkPreview = preview;
+                if (!string.Equals(url, LinkPreviewUrl, StringComparison.Ordinal)) return;
+
+                if (preview != null) LinkPreview = preview;
+                if (LinkPreviewHold == SocialLinkPreviewHold.Loading)
+                {
+                    LinkPreviewHold = preview == null ? SocialLinkPreviewHold.Missing : SocialLinkPreviewHold.None;
+                }
             }
             catch (Exception ex)
             {
@@ -546,6 +581,7 @@ namespace Fort.ind_UWP
             if (!string.Equals(previewUrl, LinkPreviewUrl, StringComparison.Ordinal))
             {
                 _linkPreview = null;
+                _linkPreviewHold = SocialLinkPreviewHold.None;
                 _linkPreviewRequested = false;
             }
 

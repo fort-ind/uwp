@@ -73,7 +73,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                if (DialogService.IsDialogOpen) return;
+                if (DialogService.IsDialogOpen || SocialEmojiPicker.IsShownInCurrentView) return;
 
                 KeyboardRoom.Make(ContentHost, args.OccludedRect.Height);
                 args.EnsuredFocusedElementInView = true;
@@ -145,7 +145,7 @@ namespace Fort.ind_UWP
             Dispatcher.RunGuarded("MainPage: could not close a page", () =>
             {
                 _closingInPlacePage = false;
-                if (!IsInPlacePage(ContentFrame.CurrentSourcePageType)) return;
+                if (!SocialThreads.OpensOverLists(ContentFrame.CurrentSourcePageType)) return;
 
                 if (ContentFrame.CanGoBack) ContentFrame.GoBack();
                 else FallBackToHome(ContentFrame.CurrentSourcePageType);
@@ -157,10 +157,10 @@ namespace Fort.ind_UWP
             var stack = ContentFrame.BackStack;
             for (var i = stack.Count - 1; i >= 0; i--)
             {
-                if (IsWindowPage(stack[i].SourcePageType)) stack.RemoveAt(i);
+                if (SocialThreads.IsWindowPage(stack[i].SourcePageType)) stack.RemoveAt(i);
             }
 
-            if (IsWindowPage(ContentFrame.CurrentSourcePageType)) CloseInPlacePage();
+            if (SocialThreads.IsWindowPage(ContentFrame.CurrentSourcePageType)) CloseInPlacePage();
         }
 
         private void TrackUserPage(Page current)
@@ -191,7 +191,7 @@ namespace Fort.ind_UWP
 
         internal void RetitleInPlacePage(string title)
         {
-            if (!string.IsNullOrEmpty(title) && IsWindowPage(ContentFrame.CurrentSourcePageType)) TitleSubPage(title);
+            if (!string.IsNullOrEmpty(title) && SocialThreads.IsWindowPage(ContentFrame.CurrentSourcePageType)) TitleSubPage(title);
         }
 
         private static string InPlaceTitle(Page page, object parameter)
@@ -218,7 +218,7 @@ namespace Fort.ind_UWP
 
         private bool PruneInPlaceBackStack(Type currentPageType)
         {
-            if (!DeviceKind.IsPhone || !IsInPlacePage(currentPageType)) return false;
+            if (!DeviceKind.IsPhone || !SocialThreads.OpensOverLists(currentPageType)) return false;
 
             var stack = ContentFrame.BackStack;
             for (var i = stack.Count - 1; i >= 0; i--)
@@ -232,21 +232,6 @@ namespace Fort.ind_UWP
             }
 
             return true;
-        }
-
-        private static bool IsInPlacePage(Type type)
-        {
-            return IsWindowPage(type)
-                   || SocialThreads.IsInPlacePage(type)
-                   || type == typeof(SocialUserListPage)
-                   || type == typeof(SocialScheduledPage)
-                   || type == typeof(SocialAnnouncementsPage)
-                   || type == typeof(SocialChatConversationPage);
-        }
-
-        private static bool IsWindowPage(Type type)
-        {
-            return type == typeof(SocialUserPage) || type == typeof(SocialComposePage);
         }
     }
 }

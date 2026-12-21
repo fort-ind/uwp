@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -38,6 +39,10 @@ namespace Fort.ind_UWP
         private const int MaximumFailedChecks = 5;
         private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
 
+        private static readonly TimeSpan CheckPatience = TimeSpan.FromSeconds(12);
+
+        private const int ChecksPerLogLine = 30;
+
         private const int NoViewId = -1;
 
         private static readonly object s_lock = new object();
@@ -49,7 +54,11 @@ namespace Fort.ind_UWP
 
         private static string s_lostReplySession = null;
 
+        private static string s_issuedSession = null;
+
         public static event EventHandler ReplyLost;
+
+        public static event EventHandler<SignInCheck> Checked;
 
         private static readonly Lazy<HttpClient> s_client = new Lazy<HttpClient>(() => new HttpClient());
 
@@ -70,6 +79,7 @@ namespace Fort.ind_UWP
         {
             var pending = ReadPendingSignIn();
             return pending != null
+                   && string.Equals(pending.Session, s_issuedSession, StringComparison.Ordinal)
                    && PhoneSignInCode.FromSession(pending.Session) != null
                    && pending.ExpiresAt - DateTimeOffset.UtcNow > MinimumCodeLifetime
                    ? pending
@@ -120,29 +130,59 @@ namespace Fort.ind_UWP
                 return MisskeyAuthResult.Failed("SignInErrorBrowserLaunch");
             }
 
+            AppLog.Info("MisskeyAuthService: waiting for the sign-in to be approved");
+
+            var unanswered = new List<SignInAsk>();
+            var checks = 0;
             var failedChecks = 0;
             while (true)
             {
-                var result = await CompleteSessionAsync(signIn.Session);
-                var isUnreachable = string.Equals(result.ErrorKey, ErrorUnreachable, StringComparison.Ordinal);
-                var isWaiting = isUnreachable || string.Equals(result.ErrorKey, ErrorNotApproved, StringComparison.Ordinal);
-                if (!isWaiting)
+                checks++;
+                var check = new SignInAsk();
+                unanswered.Add(check);
+                using (var patienceCts = new CancellationTokenSource())
                 {
+                    await Task.WhenAny(FillAsync(check, signIn.Session), Task.Delay(CheckPatience, patienceCts.Token));
+                    patienceCts.Cancel();
+                }
+
+                var completed = unanswered.Where(ask => ask.IsDone).ToList();
+                foreach (var ask in completed) unanswered.Remove(ask);
+                var answers = completed.Select(ask => ask.Answer).ToList();
+
+                var approval = answers.FirstOrDefault(IsApproved);
+                if (approval != null)
+                {
+                    AppLog.Info($"MisskeyAuthService: approved, on check {checks}");
+                    var result = KeepApproval(approval);
                     ClearPending(signIn.Session);
                     return result;
                 }
 
-                failedChecks = isUnreachable ? failedChecks + 1 : 0;
-                if (isUnreachable) NoteLostReply(signIn.Session);
+                var isAnswered = answers.Any(answer => answer != null);
+                if (isAnswered && checks % ChecksPerLogLine == 1)
+                {
+                    AppLog.Info($"MisskeyAuthService: check {checks} says not approved yet");
+                }
+                else if (!isAnswered)
+                {
+                    AppLog.Warning($"MisskeyAuthService: check {checks} got no answer ({(check.IsDone ? "failed" : "still waiting")})");
+                }
+
+                failedChecks = isAnswered ? 0 : failedChecks + 1;
+                if (!isAnswered) NoteLostReply(signIn.Session);
+                Checked?.Invoke(null, new SignInCheck(signIn.Session, isAnswered));
 
                 if (failedChecks >= MaximumFailedChecks)
                 {
+                    AppLog.Warning($"MisskeyAuthService: gave up after {failedChecks} checks without an answer");
                     StopWaiting(completion);
-                    return result;
+                    return MisskeyAuthResult.Failed(ErrorUnreachable);
                 }
 
                 if (DateTimeOffset.UtcNow >= signIn.ExpiresAt)
                 {
+                    AppLog.Warning($"MisskeyAuthService: not approved in time, after {checks} checks");
                     ClearPending(signIn.Session);
                     return MisskeyAuthResult.Failed("SignInErrorTimedOut");
                 }
@@ -161,10 +201,31 @@ namespace Fort.ind_UWP
 
                 if (completion.Task.IsCompleted)
                 {
-                    return await completion.Task
+                    var isCalledBack = await completion.Task;
+                    AppLog.Info($"MisskeyAuthService: stopped waiting after {checks} checks ({(isCalledBack ? "called back" : "cancelled or replaced")})");
+                    return isCalledBack
                            ? await CompleteSessionAsync(signIn.Session)
                            : MisskeyAuthResult.Failed("SignInErrorCancelled");
                 }
+            }
+        }
+
+        private static async Task FillAsync(SignInAsk ask, string session)
+        {
+            ask.Answer = await AskAsync(session);
+            ask.IsDone = true;
+        }
+
+        private sealed class SignInAsk
+        {
+            private volatile bool _isDone;
+
+            public JObject Answer { get; set; }
+
+            public bool IsDone
+            {
+                get { return _isDone; }
+                set { _isDone = value; }
             }
         }
 
@@ -291,6 +352,7 @@ namespace Fort.ind_UWP
         private static MisskeySignIn Begin(string session)
         {
             var issuedAt = DateTimeOffset.UtcNow;
+            s_issuedSession = session;
             PersistPendingSession(session, issuedAt);
             return new MisskeySignIn(session, issuedAt + PendingSessionExpiry);
         }
@@ -400,7 +462,19 @@ namespace Fort.ind_UWP
 
         private static async Task<MisskeyAuthResult> CompleteSessionAsync(string session)
         {
-            JObject json;
+            var answer = await AskAsync(session);
+            if (answer == null) return MisskeyAuthResult.Failed(ErrorUnreachable);
+
+            return IsApproved(answer) ? KeepApproval(answer) : MisskeyAuthResult.Failed(ErrorNotApproved);
+        }
+
+        private static bool IsApproved(JObject answer)
+        {
+            return answer != null && SocialJson.Bool(answer, "ok").GetValueOrDefault();
+        }
+
+        private static async Task<JObject> AskAsync(string session)
+        {
             try
             {
                 Uri checkUri = MiAuthLinks.Check(session);
@@ -412,19 +486,15 @@ namespace Fort.ind_UWP
                         response.EnsureSuccessStatusCode();
 
                         var body = await response.Content.ReadAsStringAsync().AsTask(cts.Token);
-                        json = JsonText.ParseObject(body);
+                        return JsonText.ParseObject(body);
                     }
                 }
             }
             catch (Exception ex)
             {
                 AppLog.Error("MisskeyAuthService: check failed", ex);
-                return MisskeyAuthResult.Failed(ErrorUnreachable);
+                return null;
             }
-
-            return SocialJson.Bool(json, "ok").GetValueOrDefault()
-                   ? KeepApproval(json)
-                   : MisskeyAuthResult.Failed(ErrorNotApproved);
         }
 
         private static MisskeyAuthResult KeepApproval(JObject json)
@@ -445,8 +515,9 @@ namespace Fort.ind_UWP
                     return MisskeyAuthResult.Spent("SignInErrorNoAccount");
                 }
 
-                SaveToken(token);
-                return MisskeyAuthResult.Succeeded(token, profile);
+                var isTokenStored = SaveToken(token);
+                AppLog.Info(isTokenStored ? "MisskeyAuthService: token stored" : "MisskeyAuthService: signed in for this run only");
+                return MisskeyAuthResult.Succeeded(token, profile, isTokenStored);
             }
             catch (Exception ex)
             {
@@ -565,17 +636,32 @@ namespace Fort.ind_UWP
 
         private static int s_tokenVersion;
 
-        private static void SaveToken(string token)
+        private static bool SaveToken(string token)
         {
             ClearToken();
-            PasswordVault vault = new PasswordVault();
-            vault.Add(new PasswordCredential(VaultResource, VaultUsernameKey, token));
+            var isStored = TryStoreToken(token);
             lock (s_tokenLock)
             {
                 s_tokenVersion++;
                 s_token = token;
             }
             WriteGrantedPermissions(RequestedPermissions);
+            return isStored;
+        }
+
+        private static bool TryStoreToken(string token)
+        {
+            try
+            {
+                PasswordVault vault = new PasswordVault();
+                vault.Add(new PasswordCredential(VaultResource, VaultUsernameKey, token));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("MisskeyAuthService: could not store the token", ex);
+                return false;
+            }
         }
 
         public static bool HasGrantedPermission(string permission)
@@ -719,6 +805,19 @@ namespace Fort.ind_UWP
         public DateTimeOffset ExpiresAt { get; }
     }
 
+    public sealed class SignInCheck : EventArgs
+    {
+        public SignInCheck(string session, bool isAnswered)
+        {
+            Session = session;
+            IsAnswered = isAnswered;
+        }
+
+        public string Session { get; }
+
+        public bool IsAnswered { get; }
+    }
+
     public class MisskeyAuthResult
     {
         public bool Success { get; set; }
@@ -735,6 +834,8 @@ namespace Fort.ind_UWP
 
         public bool CodeSpent { get; set; }
 
+        public bool IsTokenStored { get; set; }
+
         private MisskeyAuthResult()
         {
         }
@@ -749,9 +850,9 @@ namespace Fort.ind_UWP
             return new MisskeyAuthResult { Success = false, ErrorKey = errorKey, CodeSpent = true };
         }
 
-        public static MisskeyAuthResult Succeeded(string token, UserProfile profile)
+        public static MisskeyAuthResult Succeeded(string token, UserProfile profile, bool isTokenStored)
         {
-            return new MisskeyAuthResult { Success = true, Token = token, Profile = profile };
+            return new MisskeyAuthResult { Success = true, Token = token, Profile = profile, IsTokenStored = isTokenStored };
         }
     }
 

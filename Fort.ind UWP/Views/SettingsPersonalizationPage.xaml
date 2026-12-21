@@ -493,7 +493,7 @@
                                    contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
                         <ToggleSwitch x:Uid="InkMouseToggle" x:Name="InkMouseToggle"
                                       Toggled="InkMouseToggle_Toggled"/>
-                        <TextBlock x:Uid="InkMouseDescription"
+                        <TextBlock x:Uid="InkMouseDescription" x:Name="InkMouseDescriptionText"
                                    Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         <ToggleSwitch x:Uid="InkTouchPanToggle" x:Name="InkTouchPanToggle"

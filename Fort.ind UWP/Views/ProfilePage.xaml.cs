@@ -13,7 +13,7 @@ using Windows.UI.Xaml.Navigation;
 
 namespace Fort.ind_UWP
 {
-    public sealed partial class ProfilePage : Page, IReleasablePage, ITrimmablePage
+    public sealed partial class ProfilePage : Page, IReleasablePage, ITrimmablePage, IScrollToTopPage
     {
         private const double TwoColumnMinWidth = 840;
 
@@ -113,7 +113,7 @@ namespace Fort.ind_UWP
         {
             base.OnNavigatedFrom(e);
 
-            _keepListsOnUnload = SocialThreads.IsInPlacePage(e.SourcePageType);
+            _keepListsOnUnload = SocialThreads.OpensOverLists(e.SourcePageType);
         }
 
         private void ProfilePage_Unloaded(object sender, RoutedEventArgs e)
@@ -431,7 +431,7 @@ namespace Fort.ind_UWP
         {
             BannerPlaceholder.Fill = BlurhashImage.CreateBrush(blurhash, BlurhashPixelWidth, BlurhashPixelHeight, Stretch.Fill);
 
-            var bannerUri = WebLauncher.TryCreateFetchUri(bannerUrl);
+            var bannerUri = WebLauncher.TryCreateFetchUri(DataSaverService.PictureUrl(bannerUrl));
             if (bannerUri == null)
             {
                 _bannerBitmap = null;
@@ -659,6 +659,16 @@ namespace Fort.ind_UWP
             {
                 AppLog.Error("ProfilePage: could not scroll back to the top", ex);
             }
+        }
+
+        void IScrollToTopPage.ScrollToTop()
+        {
+            ScrollToStart.Of(NotesList);
+        }
+
+        private void Tab_Reselected(object sender, EventArgs e)
+        {
+            ScrollToStart.Of(NotesList);
         }
 
         private void Tab_Checked(object sender, RoutedEventArgs e)

@@ -351,7 +351,7 @@ namespace Fort.ind_UWP
             BannerPlaceholder.Fill = BlurhashImage.CreateBrush(_bannerPixels, BlurhashPixelWidth, BlurhashPixelHeight, Stretch.Fill);
             UpdateBannerThemes();
 
-            var bannerUri = WebLauncher.TryCreateFetchUri(bannerUrl);
+            var bannerUri = WebLauncher.TryCreateFetchUri(DataSaverService.PictureUrl(bannerUrl));
             if (bannerUri == null)
             {
                 _bannerBitmap = null;
@@ -392,6 +392,11 @@ namespace Fort.ind_UWP
         private void UpdateDetailsVisibility()
         {
             DetailsPanel.Visibility = Details.HasContent ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void Tab_Reselected(object sender, EventArgs e)
+        {
+            ScrollToStart.Of(NotesList);
         }
 
         private void Tab_Checked(object sender, RoutedEventArgs e)

@@ -38,6 +38,7 @@ namespace Fort.ind_UWP
                 SettingsItem("SearchItemDataStorage", AppConstants.SettingsSectionStorage),
                 SettingsItem("SearchItemLocalJsonStorage", AppConstants.SettingsSectionStorage),
                 SettingsItem("SearchItemClearMediaCache", AppConstants.SettingsSectionStorage),
+                SettingsItem("SearchItemDataSaver", AppConstants.SettingsSectionDataSaver),
                 SettingsItem("SearchItemLiveTile", AppConstants.SettingsSectionTile),
                 SettingsItem("SearchItemRefreshLiveTile", AppConstants.SettingsSectionTile),
                 SettingsItem("SearchItemClearLiveTile", AppConstants.SettingsSectionTile),
@@ -56,7 +57,7 @@ namespace Fort.ind_UWP
                 SettingsItem("SearchItemCheckForUpdates", AppConstants.SettingsSectionAbout),
                 SettingsItem("SearchItemPenInk", AppConstants.SettingsSectionInk),
                 SettingsItem("SearchItemHandwriting", AppConstants.SettingsSectionInk),
-                SettingsItem("SearchItemInkWithMouse", AppConstants.SettingsSectionInk),
+                DeviceKind.IsPhone ? null : SettingsItem("SearchItemInkWithMouse", AppConstants.SettingsSectionInk),
                 SettingsItem("SearchItemProfileSettings", AppConstants.SettingsSectionProfile),
                 SettingsItem("SearchItemFollowerCountRefresh", AppConstants.SettingsSectionProfile),
                 SettingsItem("SearchItemProfileFields", AppConstants.SettingsSectionProfile),
@@ -82,7 +83,7 @@ namespace Fort.ind_UWP
                 new SearchItem(LocalizedStrings.Get("SearchItemSignIn"), AppConstants.CategoryProfile, AppConstants.NavigationProfile)
             };
 
-            return items.Where(item => IsAvailable(item.SettingsSection)).ToArray();
+            return items.Where(item => item != null && IsAvailable(item.SettingsSection)).ToArray();
         }
 
         private static bool IsAvailable(string section)

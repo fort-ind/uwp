@@ -1,10 +1,18 @@
+using System;
 using Windows.UI.Xaml;
+using Windows.UI.Xaml.Controls;
 
 namespace Fort.ind_UWP
 {
     public sealed partial class SocialComposer
     {
         private const double PhonePostButtonWidth = 72;
+
+        private const double PhoneEditorHeight = 96;
+
+        private const double PhoneTouchTarget = 40;
+
+        private bool _fillsPage;
 
         private void ApplyPhoneTools(bool reply)
         {
@@ -24,6 +32,42 @@ namespace Fort.ind_UWP
             PhoneDrawItem.Visibility = Shown(InkToolsAllowed);
             PhoneScheduleItem.Visibility = Shown(SchedulingOffered);
             PhoneToolsSeparator.Visibility = Shown(!reply);
+
+            if (!reply) FillPage();
+        }
+
+        private void FillPage()
+        {
+            if (_fillsPage) return;
+            _fillsPage = true;
+
+            PanelGap.SetColumns(RootGrid, 0);
+            RootGrid.Children.Remove(AvatarPicture);
+            AvatarPicture.Margin = new Thickness(0, 0, 12, 0);
+            HeaderRow.Children.Insert(0, AvatarPicture);
+            HeaderRow.Margin = new Thickness(0, 0, 0, 8);
+            VisibilityButton.Margin = new Thickness(0);
+            VisibilityButton.VerticalAlignment = VerticalAlignment.Center;
+            VisibilityButton.MinHeight = PhoneTouchTarget;
+
+            Grid.SetColumn(BodyScroller, 0);
+            Grid.SetColumnSpan(BodyScroller, 2);
+            BodyScroller.Padding = new Thickness(0);
+            BodyPanel.Padding = new Thickness(0);
+            BodyPanel.VerticalAlignment = VerticalAlignment.Top;
+
+            Editor.MinHeight = PhoneEditorHeight;
+            BodyScroller.SizeChanged += (sender, e) => StretchEditor();
+            BodyPanel.SizeChanged += (sender, e) => StretchEditor();
+        }
+
+        private void StretchEditor()
+        {
+            if (BodyScroller.ActualHeight <= 0) return;
+
+            var others = BodyPanel.ActualHeight - Editor.ActualHeight;
+            var height = Math.Max(PhoneEditorHeight, Math.Floor(BodyScroller.ActualHeight - others));
+            if (Math.Abs(height - Editor.MinHeight) >= 1) Editor.MinHeight = height;
         }
 
         private void MoreMenu_Opening(object sender, object e)

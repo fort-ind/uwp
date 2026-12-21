@@ -126,6 +126,7 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="RootGrid.Padding" Value="12"/>
+                        <Setter Target="FilterSpacer.Width" Value="0"/>
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="WideState">
@@ -148,7 +149,7 @@
         <Grid Grid.Row="0" Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MaxWidth="480"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition x:Name="FilterSpacer" Width="*"/>
             </Grid.ColumnDefinitions>
             <AutoSuggestBox local:TouchKeyboard.IsSearch="True" x:Uid="FilterBox" x:Name="FilterBox"
                             Grid.Column="0"

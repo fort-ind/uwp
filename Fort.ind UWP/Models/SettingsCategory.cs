@@ -59,7 +59,7 @@ namespace Fort.ind_UWP
                                              AppConstants.SettingsSectionTile),
                         new SettingsCategory(typeof(SettingsStoragePage),
                                              "SettingsCategoryStorage", "SettingsCategoryStorageCaption", "",
-                                             AppConstants.SettingsSectionStorage),
+                                             AppConstants.SettingsSectionStorage, AppConstants.SettingsSectionDataSaver),
                         new SettingsCategory(typeof(SettingsAboutPage),
                                              "SettingsCategoryAbout", "SettingsCategoryAboutCaption", "",
                                              AppConstants.SettingsSectionAbout, AppConstants.SettingsSectionWelcome)

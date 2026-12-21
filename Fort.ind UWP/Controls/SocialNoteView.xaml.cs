@@ -44,7 +44,7 @@ namespace Fort.ind_UWP
         [ThreadStatic]
         private static AccessibilitySettings t_accessibility;
 
-        private StackPanel _tickerChip;
+        private Grid _tickerChip;
 
         private Border _tickerBar;
 
@@ -79,6 +79,8 @@ namespace Fort.ind_UWP
         private int _drawnContentVersion;
 
         private SocialLinkPreview _drawnPreview;
+
+        private SocialLinkPreviewHold _drawnPreviewHold;
 
         private int _mediaShown;
 
@@ -184,7 +186,11 @@ namespace Fort.ind_UWP
             RenderPoll(item);
             ApplyContentWarning(item);
             ApplyMuted(item);
-            if (!ReferenceEquals(item.IsHidden || item.IsMuted ? null : item.LinkPreview, _drawnPreview)) RenderLinkCard(item);
+            if (item.LinkPreviewHold != _drawnPreviewHold
+                || !ReferenceEquals(item.IsHidden || item.IsMuted ? null : item.LinkPreview, _drawnPreview))
+            {
+                RenderLinkCard(item);
+            }
         }
 
         private void MarkDrawn(SocialNoteItem item)
@@ -243,6 +249,7 @@ namespace Fort.ind_UWP
                         item.RequestLinkPreview();
                         break;
                     case "LinkPreview":
+                    case "LinkPreviewHold":
                         RenderLinkCard(item);
                         break;
                     case "Reactions":
@@ -380,13 +387,17 @@ namespace Fort.ind_UWP
             BindingOperations.SetBinding(_tickerText, TextBlock.ForegroundProperty,
                                          new Binding { Source = TimeTextBlock, Path = new PropertyPath("Foreground") });
 
-            _tickerChip = new StackPanel
+            _tickerChip = new Grid
             {
-                Orientation = Orientation.Horizontal,
                 Background = new SolidColorBrush(Colors.Transparent),
                 Margin = new Thickness(TickerGap, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center
             };
+            _tickerChip.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _tickerChip.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _tickerChip.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Grid.SetColumn(_tickerIcon, 1);
+            Grid.SetColumn(_tickerText, 2);
             _tickerChip.Children.Add(_tickerBar);
             _tickerChip.Children.Add(_tickerIcon);
             _tickerChip.Children.Add(_tickerText);
@@ -915,6 +926,8 @@ namespace Fort.ind_UWP
         {
             var preview = item.IsHidden || item.IsMuted ? null : item.LinkPreview;
             _drawnPreview = preview;
+            _drawnPreviewHold = item.LinkPreviewHold;
+            RenderLinkOffer(item, preview == null);
             if (preview == null)
             {
                 if (LinkCardButton != null) LinkCardButton.Visibility = Visibility.Collapsed;
@@ -930,7 +943,7 @@ namespace Fort.ind_UWP
             LinkDescriptionText.Visibility = string.IsNullOrWhiteSpace(preview.Description) ? Visibility.Collapsed : Visibility.Visible;
             LinkSiteText.Text = site ?? "";
 
-            var thumbnail = preview.IsSensitive ? null : WebLauncher.TryCreateFetchUri(preview.ThumbnailUrl);
+            var thumbnail = preview.IsSensitive ? null : WebLauncher.TryCreateFetchUri(DataSaverService.PictureUrl(preview.ThumbnailUrl));
             if (thumbnail != null)
             {
                 LinkThumbImage.Source = RemoteImage.Load(thumbnail, width: LinkThumbnailSize);
@@ -945,6 +958,33 @@ namespace Fort.ind_UWP
             AutomationProperties.SetName(LinkCardButton, LocalizedStrings.Format("SocialLinkCardAutomationFormat", preview.Title, site ?? ""));
             ToolTipService.SetToolTip(LinkCardButton, preview.Url);
             LinkCardButton.Visibility = Visibility.Visible;
+        }
+
+        private void RenderLinkOffer(SocialNoteItem item, bool isPreviewMissing)
+        {
+            var hold = item.LinkPreviewHold;
+            if (!isPreviewMissing || hold == SocialLinkPreviewHold.None || item.IsHidden || item.IsMuted)
+            {
+                if (LinkOfferButton != null) LinkOfferButton.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            if (LinkOfferButton == null) FindName("LinkOfferButton");
+
+            var text = LocalizedStrings.Get(hold == SocialLinkPreviewHold.Offered ? "SocialLinkPreviewOffer"
+                                            : hold == SocialLinkPreviewHold.Loading ? "SocialLinkPreviewLoading"
+                                            : "SocialLinkPreviewMissing");
+            LinkOfferText.Text = text;
+            AutomationProperties.SetName(LinkOfferButton,
+                                         LocalizedStrings.Format("SocialLinkPreviewOfferAutomationFormat", text, HostOf(item.LinkPreviewUrl) ?? ""));
+            ToolTipService.SetToolTip(LinkOfferButton, item.LinkPreviewUrl);
+            LinkOfferButton.Visibility = Visibility.Visible;
+        }
+
+        private void LinkOfferButton_Click(object sender, RoutedEventArgs e)
+        {
+            var item = Item;
+            if (item != null) item.ReleaseLinkPreview();
         }
 
         private static string HostOf(string url)

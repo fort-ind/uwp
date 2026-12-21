@@ -128,6 +128,12 @@
                                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                                TextWrapping="Wrap"
                                                TextAlignment="Center"/>
+                                    <TextBlock x:Name="PhoneCheckedText"
+                                               Margin="0,4,0,0"
+                                               Style="{StaticResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel x:Name="PhoneRetryPanel" Visibility="Collapsed">
                                     <TextBlock x:Name="PhoneErrorText"

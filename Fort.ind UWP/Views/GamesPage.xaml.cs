@@ -13,7 +13,7 @@ using Windows.UI.Xaml.Input;
 
 namespace Fort.ind_UWP
 {
-    public sealed partial class GamesPage : Page, IReleasablePage
+    public sealed partial class GamesPage : Page, IReleasablePage, IScrollToTopPage
     {
         private const string DigitGroupKey = "#";
 
@@ -60,6 +60,11 @@ namespace Fort.ind_UWP
         {
             this.InitializeComponent();
             ShortcutHints.Hide(this);
+            if (DeviceKind.IsPhone)
+            {
+                GamesList.Padding = new Thickness(0);
+                GamesJumpGrid.Padding = new Thickness(0);
+            }
 
             this.NavigationCacheMode = Windows.UI.Xaml.Navigation.NavigationCacheMode.Required;
 
@@ -71,6 +76,11 @@ namespace Fort.ind_UWP
 
             Loaded += GamesPage_Loaded;
             Unloaded += GamesPage_Unloaded;
+        }
+
+        public void ScrollToTop()
+        {
+            ScrollToStart.Of(GamesList);
         }
 
         private void AddSemanticZoomAccelerators()

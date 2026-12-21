@@ -13,8 +13,13 @@ using Windows.UI.Xaml.Navigation;
 
 namespace Fort.ind_UWP
 {
-    public sealed partial class SocialChatPage : Page, IReleasablePage, ITrimmablePage
+    public sealed partial class SocialChatPage : Page, IReleasablePage, ITrimmablePage, IScrollToTopPage
     {
+        public void ScrollToTop()
+        {
+            ScrollToStart.Of(ConversationList);
+        }
+
         private const int SuggestionLimit = 8;
 
         private const double TwoPaneMinimumWidth = 760;

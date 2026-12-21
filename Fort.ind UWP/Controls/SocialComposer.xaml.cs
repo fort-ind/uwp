@@ -395,7 +395,7 @@ namespace Fort.ind_UWP
             else
             {
                 Editor.PlaceholderText = LocalizedStrings.Get(_context.Quote != null ? "SocialComposeQuotePlaceholder" : "SocialComposePlaceholder");
-                Editor.MinHeight = WindowEditorHeight;
+                if (!_fillsPage) Editor.MinHeight = WindowEditorHeight;
                 Toolbar.Visibility = Visibility.Visible;
                 _expanded = true;
             }

@@ -105,6 +105,7 @@ namespace Fort.ind_UWP
         public const string SettingsSectionNotificationFilters = "NotificationFilters";
         public const string SettingsSectionNotifications = "Notifications";
         public const string SettingsSectionStorage = "Storage";
+        public const string SettingsSectionDataSaver = "DataSaver";
         public const string SettingsSectionTile = "Tile";
         public const string SettingsSectionWelcome = "Welcome";
         public const string SettingsSectionAbout = "About";
@@ -157,6 +158,7 @@ namespace Fort.ind_UWP
         public const int HiddenWindowTrimSeconds = 60;
 
         public const string SettingLowMemoryMode = "LowMemoryMode";
+        public const string SettingDataSaver = "DataSaver";
         public const ulong LowMemoryDeviceBytes = 4608UL * 1024 * 1024;
         public const int SocialFeedCap = 100;
         public const int LowMemorySocialFeedCap = 60;

@@ -322,7 +322,9 @@
     <Compile Include="Helpers\PhoneShellMenu.cs" />
     <Compile Include="Helpers\PhoneStatusBar.cs" />
     <Compile Include="Helpers\RelativeTime.cs" />
+    <Compile Include="Helpers\ScrollToStart.cs" />
     <Compile Include="Helpers\SocialLinks.cs" />
+    <Compile Include="Helpers\UnreadText.cs" />
     <Compile Include="Helpers\SocialMenus.cs" />
     <Compile Include="Helpers\SocialMenuSink.cs" />
     <Compile Include="Helpers\SettingsComboTags.cs" />
@@ -381,6 +383,7 @@
     <Compile Include="Models\SocialCollection.cs" />
     <Compile Include="Models\SocialHashtag.cs" />
     <Compile Include="Models\SocialLinkPreview.cs" />
+    <Compile Include="Models\SocialLinkPreviewHold.cs" />
     <Compile Include="Models\SocialNoteItem.cs" />
     <Compile Include="Models\SocialNoteParts.cs" />
     <Compile Include="Models\SocialNoteVersion.cs" />
@@ -409,6 +412,7 @@
     <Compile Include="Services\AppearanceService.cs" />
     <Compile Include="Services\AudioPlayerService.cs" />
     <Compile Include="Services\AvatarIconService.cs" />
+    <Compile Include="Services\DataSaverService.cs" />
     <Compile Include="Services\DialogService.cs" />
     <Compile Include="Services\FavoritesService.cs" />
     <Compile Include="Services\GameTileService.cs" />
@@ -517,6 +521,7 @@
     <Compile Include="Views\IReopenablePage.cs" />
     <Compile Include="Views\ISettingsSubpage.cs" />
     <Compile Include="Views\IUnsavedChangesPage.cs" />
+    <Compile Include="Views\IScrollToTopPage.cs" />
     <Compile Include="Views\IShellContentPage.cs" />
     <Compile Include="Views\ITrimmablePage.cs" />
     <Compile Include="Views\BetasPage.xaml.cs">
@@ -608,6 +613,9 @@
     <Compile Include="Views\SocialPage.Refresh.cs">
       <DependentUpon>SocialPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\SocialPage.Tabs.cs">
+      <DependentUpon>SocialPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\SocialPage.Collections.cs">
       <DependentUpon>SocialPage.xaml</DependentUpon>
     </Compile>
@@ -661,6 +669,9 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <PRIResource Include="Strings\en-US\Resources.DeviceFamily-Mobile.resw">
+      <SubType>Designer</SubType>
+    </PRIResource>
     <PRIResource Include="Strings\en-US\Resources.resw">
       <SubType>Designer</SubType>
     </PRIResource>

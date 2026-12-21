@@ -10,7 +10,7 @@ using Windows.UI.Xaml.Navigation;
 
 namespace Fort.ind_UWP
 {
-    public sealed partial class SocialPage : Page, IReleasablePage, ITrimmablePage
+    public sealed partial class SocialPage : Page, IReleasablePage, ITrimmablePage, IScrollToTopPage
     {
         private enum FeedState
         {
@@ -162,6 +162,7 @@ namespace Fort.ind_UWP
                           () => SocialNoteService.Changed -= OnNoteChanged);
 
             AddFollowRequestHandler(_handlers);
+            AddTabHandlers(_handlers);
             AddLiveHandlers(_handlers);
         }
 
@@ -241,7 +242,7 @@ namespace Fort.ind_UWP
         {
             base.OnNavigatedFrom(e);
 
-            _keepListsOnUnload = SocialThreads.IsInPlacePage(e.SourcePageType);
+            _keepListsOnUnload = SocialThreads.OpensOverLists(e.SourcePageType);
         }
 
         private void SocialPage_Unloaded(object sender, RoutedEventArgs e)

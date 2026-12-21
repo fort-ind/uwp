@@ -111,7 +111,7 @@
                         <SymbolIcon Symbol="Contact"/>
                     </muxc:NavigationViewItem.Icon>
                 </muxc:NavigationViewItem>
-                <muxc:NavigationViewItem x:Uid="MainSocial" Tag="Social">
+                <muxc:NavigationViewItem x:Uid="MainSocial" x:Name="PhoneSocialNavItem" Tag="Social">
                     <muxc:NavigationViewItem.Icon>
                         <SymbolIcon Symbol="People"/>
                     </muxc:NavigationViewItem.Icon>

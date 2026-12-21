@@ -18,6 +18,8 @@ namespace Fort.ind_UWP
 
         private const string ScheduledSlotPrefix = "scheduled:";
 
+        private const double PhoneGutter = 12;
+
         private readonly Debouncer _sizeDebounce = new Debouncer();
 
         private SocialComposeArgs _args;
@@ -33,6 +35,7 @@ namespace Fort.ind_UWP
         public SocialComposePage()
         {
             this.InitializeComponent();
+            if (DeviceKind.IsPhone) RootGrid.Padding = new Thickness(PhoneGutter);
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)

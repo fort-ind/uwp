@@ -9,6 +9,13 @@ namespace Fort.ind_UWP
     {
         private void LoadInkControls()
         {
+            if (DeviceKind.IsPhone)
+            {
+                InkMouseToggle.Visibility = Visibility.Collapsed;
+                InkMouseDescriptionText.Visibility = Visibility.Collapsed;
+                InkTouchPanToggle.Margin = new Thickness(0);
+            }
+
             InkMouseToggle.IsOn = InkSettingsService.InkWithMouse;
             InkTouchPanToggle.IsOn = InkSettingsService.TouchPansAfterPen;
             if (!ApiContracts.Has1803) InkPenTextModeCombo.Items.Remove(InkPenTextModeWindowsView);

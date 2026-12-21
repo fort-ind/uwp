@@ -504,6 +504,9 @@ Open your profile and try again.</value>
     <value>Signed in as {0}</value>
     <comment>{0} is the account's display name, or its username if it has none.</comment>
   </data>
+  <data name="SignInToastNotKeptFormat" xml:space="preserve">
+    <value>Signed in as {0}, but this device couldn't save it, so you'll have to sign in again next time</value>
+  </data>
   <data name="SignOutToastTitle" xml:space="preserve">
     <value>Signed out</value>
   </data>
@@ -2355,6 +2358,51 @@ Open your profile and try again.</value>
   </data>
   <data name="LowMemoryModeDescription.Text" xml:space="preserve">
     <value>this setting is to help lower end PCs not choke and die by putting more extreme memory saving features that save more RAM compared to what fort.desktop does usally this will automatically enable itself if you have 4 GB or less ram :3</value>
+  </data>
+  <data name="DataSaverHeading.Text" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="DataSaverCombo.Header" xml:space="preserve">
+    <value>Use less data</value>
+  </data>
+  <data name="DataSaverAutomatic.Content" xml:space="preserve">
+    <value>On metered connections</value>
+  </data>
+  <data name="DataSaverOn.Content" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="DataSaverOff.Content" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="DataSaverStatusOn" xml:space="preserve">
+    <value>On right now.</value>
+  </data>
+  <data name="DataSaverStatusOff" xml:space="preserve">
+    <value>Off right now.</value>
+  </data>
+  <data name="DataSaverDescription.Text" xml:space="preserve">
+    <value>Opened photos and profile banners load as smaller pictures, and link previews load only when you tap them. Zoom in on a photo to load it in full size.</value>
+  </data>
+  <data name="SearchItemDataSaver" xml:space="preserve">
+    <value>Use less data</value>
+  </data>
+  <data name="SocialLinkPreviewOffer" xml:space="preserve">
+    <value>Show link preview</value>
+  </data>
+  <data name="SocialLinkPreviewLoading" xml:space="preserve">
+    <value>Loading link preview…</value>
+  </data>
+  <data name="SocialLinkPreviewMissing" xml:space="preserve">
+    <value>No preview for this link</value>
+  </data>
+  <data name="SocialLinkPreviewOfferAutomationFormat" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="UnreadLabelFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="UnreadAutomationFormat" xml:space="preserve">
+    <value>{0}, {1} unread</value>
   </data>
   <data name="SocialNoteDeleted" xml:space="preserve">
     <value>This note was deleted.</value>
@@ -6847,6 +6895,15 @@ Open your profile and try again.</value>
   </data>
   <data name="PhoneLoginWaiting.Text" xml:space="preserve">
     <value>Waiting for you to approve it… keep this open, you'll be signed in</value>
+  </data>
+  <data name="PhoneLoginFirstCheck" xml:space="preserve">
+    <value>Asking fort.social…</value>
+  </data>
+  <data name="PhoneLoginCheckedFormat" xml:space="preserve">
+    <value>Asked fort.social at {0}: not approved yet</value>
+  </data>
+  <data name="PhoneLoginCheckFailedFormat" xml:space="preserve">
+    <value>Asked fort.social at {0}: no answer</value>
   </data>
   <data name="PhoneLoginRetryButton.Content" xml:space="preserve">
     <value>Try again</value>

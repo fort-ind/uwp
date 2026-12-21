@@ -48,6 +48,13 @@ namespace Fort.ind_UWP
 
         public static event EventHandler NeedsSignInAgainChanged;
 
+        public static event EventHandler UnreadChanged;
+
+        public static int UnreadCount
+        {
+            get { return Math.Max(0, s_unreadCount); }
+        }
+
         public static event EventHandler Flushed;
 
         public static event EventHandler GroupingChanged;
@@ -766,9 +773,25 @@ namespace Fort.ind_UWP
             }
         }
 
+        private static void SetUnreadCount(int count)
+        {
+            var previous = UnreadCount;
+            s_unreadCount = count;
+            if (previous == UnreadCount) return;
+
+            try
+            {
+                UnreadChanged?.Invoke(null, EventArgs.Empty);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialNotificationService: an unread count handler failed", ex);
+            }
+        }
+
         private static void ApplyUnreadCount(int count)
         {
-            s_unreadCount = count;
+            SetUnreadCount(count);
 
             if (OwnsBadge)
             {
@@ -784,7 +807,7 @@ namespace Fort.ind_UWP
 
         private static void ClearState()
         {
-            s_unreadCount = -1;
+            SetUnreadCount(-1);
 
             lock (s_lock)
             {

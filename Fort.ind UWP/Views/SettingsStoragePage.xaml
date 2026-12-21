@@ -127,6 +127,27 @@
                         </StackPanel>
                     </StackPanel>
 
+                    <StackPanel x:Name="DataSaverSection" Margin="0,0,0,40">
+                        <TextBlock x:Uid="DataSaverHeading" Style="{StaticResource SubtitleTextBlockStyle}"
+                                   contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>
+                        <StackPanel local:PanelGap.Items="8">
+                            <ComboBox x:Uid="DataSaverCombo" x:Name="DataSaverCombo"
+                                      MinWidth="200"
+                                      SelectionChanged="DataSaverCombo_SelectionChanged">
+                                <ComboBoxItem x:Uid="DataSaverAutomatic" Tag="Automatic"/>
+                                <ComboBoxItem x:Uid="DataSaverOn" Tag="On"/>
+                                <ComboBoxItem x:Uid="DataSaverOff" Tag="Off"/>
+                            </ComboBox>
+                            <TextBlock x:Name="DataSaverStatusText"
+                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock x:Uid="DataSaverDescription"
+                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
                     <StackPanel x:Name="LiveTimelinesSection">
                         <TextBlock x:Uid="LiveTimelinesHeading" Style="{StaticResource SubtitleTextBlockStyle}"
                                    contract6Present:AutomationProperties.HeadingLevel="Level2" Margin="0,0,0,16"/>

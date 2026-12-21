@@ -12,15 +12,19 @@ namespace Fort.ind_UWP
         {
             this.InitializeComponent();
             _handlers.Add(() => MisskeyAuthService.ReplyLost += OnReplyLost,
-                          () => MisskeyAuthService.ReplyLost -= OnReplyLost);
+                          () => MisskeyAuthService.ReplyLost -= OnReplyLost)
+                     .Add(() => MisskeyAuthService.Checked += OnSignInChecked,
+                          () => MisskeyAuthService.Checked -= OnSignInChecked)
+                     .Add(() => ProfileService.SignedIn += OnSignedIn,
+                          () => ProfileService.SignedIn -= OnSignedIn);
             if (DeviceKind.IsPhone) ShowPhoneLayout();
         }
 
         private void LoginPage_Loaded(object sender, RoutedEventArgs e)
         {
+            _handlers.Attach();
             if (DeviceKind.IsPhone)
             {
-                _handlers.Attach();
                 StartPhoneSignIn();
                 return;
             }
@@ -85,6 +89,14 @@ namespace Fort.ind_UWP
         {
             GoBackToProfile();
             if (DeviceKind.IsPhone) MisskeyAuthService.CancelPendingSignIn();
+        }
+
+        private void OnSignedIn(object sender, EventArgs e)
+        {
+            Dispatcher.RunGuarded("LoginPage: could not leave after signing in", () =>
+            {
+                if (Frame != null && Frame.Content == this) GoBackToProfile();
+            });
         }
 
         private void GoBackToProfile()
