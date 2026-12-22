@@ -73,9 +73,9 @@ namespace Fort.ind_UWP.Tests
         [TestMethod]
         public void TheApprovalLinkHasNoCallback()
         {
-            var link = MiAuthLinks.Approve(PhoneSignInCode.ToSession(Code), "Fort.ind phone", "read:account,write:notes");
+            var link = MiAuthLinks.Approve(PhoneSignInCode.ToSession(Code), "fort.uwp phone", "read:account,write:notes");
 
-            Assert.AreEqual("https://social.fort1nd.com/miauth/phone-K7QF2MXP9RTD?name=Fort.ind%20phone&permission=read:account,write:notes",
+            Assert.AreEqual("https://social.fort1nd.com/miauth/phone-K7QF2MXP9RTD?name=fort.uwp%20phone&permission=read:account,write:notes",
                             link.AbsoluteUri);
             Assert.DoesNotContain("callback", link.AbsoluteUri);
         }

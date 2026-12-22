@@ -52,7 +52,7 @@ namespace Fort.ind_UWP.UiTests
             _outputFolder = Environment.GetEnvironmentVariable("FORT_UI_OUT")
                             ?? Path.Join(repoRoot, "tests", "UiTests", "TestResults", "smoke", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
 
-            if (IsAlreadyRunning(installLocation)) Assert.Inconclusive("fort.desktop is already running from " + installLocation + ". Close it first; the smoke test needs a fresh launch and only closes the copy it started.");
+            if (IsAlreadyRunning(installLocation)) Assert.Inconclusive("fort.uwp is already running from " + installLocation + ". Close it first; the smoke test needs a fresh launch and only closes the copy it started.");
 
             var logPath = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages", family, "LocalState", "logs", "app.log");
             var logStart = File.Exists(logPath) ? new FileInfo(logPath).Length : 0L;

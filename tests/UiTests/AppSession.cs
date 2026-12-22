@@ -91,7 +91,7 @@ namespace Fort.ind_UWP.UiTests
                 return null;
             }, LaunchTimeout, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
 
-            if (found == null) throw new TimeoutException("fort.desktop's window did not appear within " + LaunchTimeout.TotalSeconds + " s");
+            if (found == null) throw new TimeoutException("fort.uwp's window did not appear within " + LaunchTimeout.TotalSeconds + " s");
 
             Frame = found.Item1;
             Core = found.Item2;

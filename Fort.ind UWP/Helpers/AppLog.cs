@@ -208,7 +208,7 @@ namespace Fort.ind_UWP
         private static string Header()
         {
             var text = new StringBuilder();
-            text.Append("fort.desktop ").Append(AppConstants.AppVersionDisplay).Append("\r\n");
+            text.Append("fort.uwp ").Append(AppConstants.AppVersionDisplay).Append("\r\n");
 
             try
             {

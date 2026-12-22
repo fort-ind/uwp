@@ -124,7 +124,7 @@
     <value>The small counter on the app's tile. It shows your unread fort.social notifications while those are on and you're signed in, and otherwise marks new Live Tile content.</value>
   </data>
   <data name="SocialNotificationsDescription.Text" xml:space="preserve">
-    <value>While you're signed in, fort.desktop shows your fort.social notifications as Windows notifications and puts your unread count on its tile and lock screen, so you can quickly see them</value>
+    <value>While you're signed in, fort.uwp shows your fort.social notifications as Windows notifications and puts your unread count on its tile and lock screen, so you can quickly see them</value>
   </data>
   <data name="LowMemoryStatusOn" xml:space="preserve">
     <value>On for this phone.</value>
@@ -133,7 +133,7 @@
     <value>Off for this phone.</value>
   </data>
   <data name="LowMemoryModeDescription.Text" xml:space="preserve">
-    <value>this setting is to help lower end phones not choke and die by putting more extreme memory saving features that save more RAM compared to what fort.desktop does usally this will automatically enable itself if you have 4 GB or less ram :3</value>
+    <value>this setting is to help lower end phones not choke and die by putting more extreme memory saving features that save more RAM compared to what fort.uwp does usally this will automatically enable itself if you have 4 GB or less ram :3</value>
   </data>
   <data name="SocialComposeAttachFromPc.Text" xml:space="preserve">
     <value>From this phone…</value>

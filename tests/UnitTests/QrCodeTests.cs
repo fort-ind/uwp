@@ -62,7 +62,7 @@ namespace Fort.ind_UWP.Tests
         [TestMethod]
         public void PhoneSignInLinkCanBeRead()
         {
-            var link = MiAuthLinks.Approve(PhoneSignInCode.ToSession(PhoneSignInCode.Create()), "Fort.ind phone", AppSource.RequestedPermissions()).AbsoluteUri;
+            var link = MiAuthLinks.Approve(PhoneSignInCode.ToSession(PhoneSignInCode.Create()), "fort.uwp phone", AppSource.RequestedPermissions()).AbsoluteUri;
             var code = QrCode.Encode(link);
 
             Assert.AreEqual(link, Decode(code));

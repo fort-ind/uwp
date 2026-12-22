@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: help us make fort.desktop better!
+about: help us make fort.uwp better!
 title: ''
 labels: ''
 assignees: ''

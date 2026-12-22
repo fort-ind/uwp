@@ -352,7 +352,7 @@ namespace Fort.ind_UWP
                 version = version.Substring(0, space);
             }
 
-            return "Fort.ind/" + version;
+            return "fort.uwp/" + version;
         }
 
         private static string ResolveAppVersionDisplay()

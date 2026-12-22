@@ -196,7 +196,7 @@
     <value>remove your account</value>
   </data>
   <data name="ClearLoginDialogBody" xml:space="preserve">
-    <value>this will remove the login data for your fort.social account, beware! this does not deauthorize your account from fort.social go to your profile &gt; service integration and unlink your account from there if you dont want to use this account in fort.desktop</value>
+    <value>this will remove the login data for your fort.social account, beware! this does not deauthorize your account from fort.social go to your profile &gt; service integration and unlink your account from there if you dont want to use this account in fort.uwp</value>
   </data>
   <data name="ClearLoginDialogConfirm" xml:space="preserve">
     <value>Clear</value>
@@ -214,7 +214,7 @@
     <value>Are you absolutely sure?</value>
   </data>
   <data name="ResetConfirmDialogBody" xml:space="preserve">
-    <value>This is permanent - everything fort.desktop has saved will be deleted and cannot be recovered.</value>
+    <value>This is permanent - everything fort.uwp has saved will be deleted and cannot be recovered.</value>
   </data>
   <data name="ResetConfirmDialogConfirm" xml:space="preserve">
     <value>yup, im sure :(</value>
@@ -457,10 +457,10 @@
     <value>couldn't finish signing you in</value>
   </data>
   <data name="SignInFailedDialogBody" xml:space="preserve">
-    <value>fort.desktop couldn't finish signing you in. Open your profile and try again.</value>
+    <value>fort.uwp couldn't finish signing you in. Open your profile and try again.</value>
   </data>
   <data name="SignInFailedDialogBodyFormat" xml:space="preserve">
-    <value>fort.desktop couldn't finish signing you in: {0}
+    <value>fort.uwp couldn't finish signing you in: {0}
 
 Open your profile and try again.</value>
   </data>
@@ -521,10 +521,10 @@ Open your profile and try again.</value>
     <value>seems like your session expired.. log back in so we can get you going</value>
   </data>
   <data name="TileDisplayName" xml:space="preserve">
-    <value>Fort.ind</value>
+    <value>fort.uwp</value>
   </data>
   <data name="TileLargeBranding" xml:space="preserve">
-    <value>fort.desktop</value>
+    <value>fort.uwp</value>
   </data>
   <data name="TileNewsWhatsNewTitle" xml:space="preserve">
     <value>What's new?</value>
@@ -585,10 +585,10 @@ Open your profile and try again.</value>
     <value>Open app settings</value>
   </data>
   <data name="AppDisplayName" xml:space="preserve">
-    <value>fort.desktop</value>
+    <value>fort.uwp</value>
   </data>
   <data name="AppDescription" xml:space="preserve">
-    <value>a version of fort.desktop on uwp!</value>
+    <value>a version of fort.uwp on uwp!</value>
   </data>
   <data name="ProtocolDisplayName" xml:space="preserve">
     <value>fort.ind protocol uri</value>
@@ -597,7 +597,7 @@ Open your profile and try again.</value>
     <value>Version</value>
   </data>
   <data name="AppTitleText.Text" xml:space="preserve">
-    <value>Fort.ind</value>
+    <value>fort.uwp</value>
   </data>
   <data name="TitleBarBackButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Back</value>
@@ -657,7 +657,7 @@ Open your profile and try again.</value>
     <value>Games list</value>
   </data>
   <data name="LoginFortDesktop.Text" xml:space="preserve">
-    <value>fort.desktop</value>
+    <value>fort.uwp</value>
   </data>
   <data name="LoginSignInWithFort.Text" xml:space="preserve">
     <value>Sign in with fort.social</value>
@@ -720,7 +720,7 @@ Open your profile and try again.</value>
     <value>Storage</value>
   </data>
   <data name="AboutAppName.Text" xml:space="preserve">
-    <value>fort.desktop</value>
+    <value>fort.uwp</value>
   </data>
   <data name="MainGames.Content" xml:space="preserve">
     <value>Games</value>
@@ -762,7 +762,7 @@ Open your profile and try again.</value>
     <value>made with love by fort.ind</value>
   </data>
   <data name="MainMakeFortDesktopWork.Text" xml:space="preserve">
-    <value>make fort.desktop work for you :3 change it to how you like</value>
+    <value>make fort.uwp work for you :3 change it to how you like</value>
   </data>
   <data name="MainRefreshLiveTile.Text" xml:space="preserve">
     <value>Refresh Live Tile</value>
@@ -816,7 +816,7 @@ Open your profile and try again.</value>
     <value>Welcome Dialog</value>
   </data>
   <data name="MainWelcomeToTheBeta.Text" xml:space="preserve">
-    <value>Welcome to fort.desktop! the one stop shop for all of- well everything you do on fort.ind on windows :P cutely packaged in this tiny app have fun and enjoy!</value>
+    <value>Welcome to fort.uwp! the one stop shop for all of- well everything you do on fort.ind on windows :P cutely packaged in this tiny app have fun and enjoy!</value>
   </data>
   <data name="MainWelcomeToVersion2.Text" xml:space="preserve">
     <value>welcome to 4.0!</value>
@@ -998,7 +998,7 @@ Open your profile and try again.</value>
     <value>Every 2 hours</value>
   </data>
   <data name="TileFeedIntervalDescription.Text" xml:space="preserve">
-    <value>Windows checks this often, even while fort.desktop is closed here you can choose the interval of how much windows ping pongs fort.social :p</value>
+    <value>Windows checks this often, even while fort.uwp is closed here you can choose the interval of how much windows ping pongs fort.social :p</value>
   </data>
   <data name="LockScreenSendersToggle.Header" xml:space="preserve">
     <value>Show who they're from on the lock screen</value>
@@ -1229,14 +1229,14 @@ Open your profile and try again.</value>
     <value>Update ready!</value>
   </data>
   <data name="UpdateReadyMessageFormat" xml:space="preserve">
-    <value>version {0} is downloaded. fort.desktop will close, update and open again by itself</value>
+    <value>version {0} is downloaded. fort.uwp will close, update and open again by itself</value>
     <comment>{0} is the downloaded version, for example 4.2.0.</comment>
   </data>
   <data name="UpdateInstallingTitle" xml:space="preserve">
     <value>Updating</value>
   </data>
   <data name="UpdateInstallingMessage" xml:space="preserve">
-    <value>hang on, fort.desktop is about to close and come back :)</value>
+    <value>hang on, fort.uwp is about to close and come back :)</value>
   </data>
   <data name="UpdateFailedTitle" xml:space="preserve">
     <value>The update didn't work</value>
@@ -1251,7 +1251,7 @@ Open your profile and try again.</value>
     <value>this release doesn't have a download for your kind of pc, have a look on github</value>
   </data>
   <data name="UpdateFailedWrongBuildMessage" xml:space="preserve">
-    <value>this copy of fort.desktop didn't come from a release, so it can't update itself</value>
+    <value>this copy of fort.uwp didn't come from a release, so it can't update itself</value>
   </data>
   <data name="UpdateFailedCertificateMessage" xml:space="preserve">
     <value>windows doesn't trust this update's certificate. get it from github and install the certificate that comes with it</value>
@@ -1293,7 +1293,7 @@ Open your profile and try again.</value>
     <comment>{0} is the date and time of the last check</comment>
   </data>
   <data name="UpdateSummaryDefault" xml:space="preserve">
-    <value>update fort.desktop or turn off updates (i dont really mind) </value>
+    <value>update fort.uwp or turn off updates (i dont really mind) </value>
   </data>
   <data name="UpdateSummaryUpToDate" xml:space="preserve">
     <value>Up to date</value>
@@ -1324,7 +1324,7 @@ Open your profile and try again.</value>
     <value>Major update available!</value>
   </data>
   <data name="UpdateMajorMessageFormat" xml:space="preserve">
-    <value>the latest update for fort.desktop version {0}, is here! filled with a bunch of new goodies :3 </value>
+    <value>the latest update for fort.uwp version {0}, is here! filled with a bunch of new goodies :3 </value>
     <comment>{0} is the new version number, for example 3.0.0.</comment>
   </data>
   <data name="ProfileFollowingCountFormat" xml:space="preserve">
@@ -1367,7 +1367,7 @@ Open your profile and try again.</value>
     <value>At most once an hour</value>
   </data>
   <data name="ProfileAutoRefreshDescription.Text" xml:space="preserve">
-    <value>Your profile is refreshed from fort.social when you open it, and whenever fort.desktop checks for new notifications. While it's closed, it checks for new notifications at this interval. When this is off your profile only refreshes when the app starts</value>
+    <value>Your profile is refreshed from fort.social when you open it, and whenever fort.uwp checks for new notifications. While it's closed, it checks for new notifications at this interval. When this is off your profile only refreshes when the app starts</value>
   </data>
   <data name="SearchItemProfileSettings" xml:space="preserve">
     <value>Profile settings</value>
@@ -1523,7 +1523,7 @@ Open your profile and try again.</value>
     <value>Try again</value>
   </data>
   <data name="SocialNeedsPermission" xml:space="preserve">
-    <value>fort.desktop needs your permission to read notifications. please log back in so we can get you up and running</value>
+    <value>fort.uwp needs your permission to read notifications. please log back in so we can get you up and running</value>
   </data>
   <data name="SocialSignInAgainButton" xml:space="preserve">
     <value>Sign in again</value>
@@ -1653,10 +1653,10 @@ Open your profile and try again.</value>
     <value>Off</value>
   </data>
   <data name="SocialNotificationsDescription.Text" xml:space="preserve">
-    <value>While you're signed in, fort.desktop shows your fort.social notifications as Windows notifications and puts your unread count on its tile, taskbar button and lock screen, so you can quickly see them</value>
+    <value>While you're signed in, fort.uwp shows your fort.social notifications as Windows notifications and puts your unread count on its tile, taskbar button and lock screen, so you can quickly see them</value>
   </data>
   <data name="SocialBackgroundCheckToggle.Header" xml:space="preserve">
-    <value>Check while fort.desktop is closed</value>
+    <value>Check while fort.uwp is closed</value>
   </data>
   <data name="SocialBackgroundCheckToggle.OnContent" xml:space="preserve">
     <value>On</value>
@@ -1668,10 +1668,10 @@ Open your profile and try again.</value>
     <value>Checks fort.social in the background around the same time you set for profile to reset</value>
   </data>
   <data name="SocialNotificationsBackgroundDenied.Text" xml:space="preserve">
-    <value>Windows isn't letting fort.desktop run in the background, so notifications only arrive while it's open. You can allow it in Windows Settings, under background apps.</value>
+    <value>Windows isn't letting fort.uwp run in the background, so notifications only arrive while it's open. You can allow it in Windows Settings, under background apps.</value>
   </data>
   <data name="SocialNotificationsLockScreenHint.Text" xml:space="preserve">
-    <value>To see your unread count on the lock screen, choose fort.desktop in your lock screen settings. Choose it for detailed status too and the lock screen will also say how many you have, or who they're from (Settings ▸ Live Tile).</value>
+    <value>To see your unread count on the lock screen, choose fort.uwp in your lock screen settings. Choose it for detailed status too and the lock screen will also say how many you have, or who they're from (Settings ▸ Live Tile).</value>
   </data>
   <data name="SocialNotificationsLockScreenLink.Content" xml:space="preserve">
     <value>Open lock screen settings</value>
@@ -1680,7 +1680,7 @@ Open your profile and try again.</value>
     <value>Sign in again to get notifications</value>
   </data>
   <data name="SocialPermissionInfoBar.Message" xml:space="preserve">
-    <value>fort.social notifications are turned on, but fort.desktop doesn't have permission to read them yet. Sign in again and approve it on fort.social.</value>
+    <value>fort.social notifications are turned on, but fort.uwp doesn't have permission to read them yet. Sign in again and approve it on fort.social.</value>
   </data>
   <data name="SocialPermissionSignInButton.Content" xml:space="preserve">
     <value>Sign in again</value>
@@ -2333,7 +2333,7 @@ Open your profile and try again.</value>
     <value>1 GB</value>
   </data>
   <data name="MediaCacheLimitDescription.Text" xml:space="preserve">
-    <value>Checked a few seconds after fort.desktop starts.</value>
+    <value>Checked a few seconds after fort.uwp starts.</value>
   </data>
   <data name="LowMemoryHeading.Text" xml:space="preserve">
     <value>Memory</value>
@@ -2357,7 +2357,7 @@ Open your profile and try again.</value>
     <value>Off for this PC.</value>
   </data>
   <data name="LowMemoryModeDescription.Text" xml:space="preserve">
-    <value>this setting is to help lower end PCs not choke and die by putting more extreme memory saving features that save more RAM compared to what fort.desktop does usally this will automatically enable itself if you have 4 GB or less ram :3</value>
+    <value>this setting is to help lower end PCs not choke and die by putting more extreme memory saving features that save more RAM compared to what fort.uwp does usally this will automatically enable itself if you have 4 GB or less ram :3</value>
   </data>
   <data name="DataSaverHeading.Text" xml:space="preserve">
     <value>Data</value>
@@ -2621,7 +2621,7 @@ Open your profile and try again.</value>
     <value>Sign in again to report</value>
   </data>
   <data name="SocialSignInPromptBody" xml:space="preserve">
-    <value>fort.desktop needs a permission your current sign-in doesn't have. Sign in again and fort.social will ask you to allow it. You only need to do this once.</value>
+    <value>fort.uwp needs a permission your current sign-in doesn't have. Sign in again and fort.social will ask you to allow it. You only need to do this once.</value>
   </data>
   <data name="SocialSignInPromptConfirm" xml:space="preserve">
     <value>Sign in</value>
@@ -2630,7 +2630,7 @@ Open your profile and try again.</value>
     <value>Sign in again to react, renote and vote</value>
   </data>
   <data name="SocialWritePermissionInfoBar.Message" xml:space="preserve">
-    <value>fort.desktop can now like, react, renote, vote and more without leaving the app! Sign in again once so fort.social can allow it.</value>
+    <value>fort.uwp can now like, react, renote, vote and more without leaving the app! Sign in again once so fort.social can allow it.</value>
   </data>
   <data name="SocialWritePermissionSignInButton.Content" xml:space="preserve">
     <value>Sign in again</value>
@@ -3401,7 +3401,7 @@ Open your profile and try again.</value>
     <value>Your reply wasn't sent</value>
   </data>
   <data name="SocialToastReplyFailedBodyFormat" xml:space="preserve">
-    <value>{0} Select this to finish it in fort.desktop.</value>
+    <value>{0} Select this to finish it in fort.uwp.</value>
   </data>
   <data name="SocialToastLikeFailedTitle" xml:space="preserve">
     <value>Couldn't like that note</value>
@@ -3416,7 +3416,7 @@ Open your profile and try again.</value>
     <value>You're signed out of fort.social.</value>
   </data>
   <data name="SocialToastFailedPermission" xml:space="preserve">
-    <value>Sign in again in fort.desktop to do this from a notification.</value>
+    <value>Sign in again in fort.uwp to do this from a notification.</value>
   </data>
   <data name="SocialShareLoading.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Loading</value>
@@ -3428,13 +3428,13 @@ Open your profile and try again.</value>
     <value>Sign in to share</value>
   </data>
   <data name="SocialShareSignedOutBody" xml:space="preserve">
-    <value>Open fort.desktop, sign in to fort.social from Profile, then share again.</value>
+    <value>Open fort.uwp, sign in to fort.social from Profile, then share again.</value>
   </data>
   <data name="SocialShareSignInAgainTitle" xml:space="preserve">
     <value>Sign in again to share</value>
   </data>
   <data name="SocialShareSignInAgainBody" xml:space="preserve">
-    <value>fort.desktop needs your permission to post. Open fort.desktop, sign in, then share again.</value>
+    <value>fort.uwp needs your permission to post. Open fort.uwp, sign in, then share again.</value>
   </data>
   <data name="SocialShareFailedTitle" xml:space="preserve">
     <value>Couldn't open what you shared</value>
@@ -3715,7 +3715,7 @@ Open your profile and try again.</value>
     <value>Off</value>
   </data>
   <data name="InkTouchPanDescription.Text" xml:space="preserve">
-    <value>After fort.desktop sees your pen, fingers scroll and move the canvas instead of drawing</value>
+    <value>After fort.uwp sees your pen, fingers scroll and move the canvas instead of drawing</value>
   </data>
   <data name="InkPenTextBoxDescription.Text" xml:space="preserve">
     <value>here you can choose the behavior thats used when writing in notes, search and replies </value>
@@ -3904,19 +3904,19 @@ Open your profile and try again.</value>
     <value>Mark up</value>
   </data>
   <data name="SocialErrorUnreachable" xml:space="preserve">
-    <value>fort.desktop couldn't reach fort.social. Check your connection and try again.</value>
+    <value>fort.uwp couldn't reach fort.social. Check your connection and try again.</value>
   </data>
   <data name="SocialErrorRateLimited" xml:space="preserve">
     <value>woah there!!! slow down </value>
   </data>
   <data name="SocialPostErrorUnreachable" xml:space="preserve">
-    <value>fort.desktop couldn't reach fort.social. Check your connection and try again; your draft is saved.</value>
+    <value>fort.uwp couldn't reach fort.social. Check your connection and try again; your draft is saved.</value>
   </data>
   <data name="SocialPostErrorRateLimited" xml:space="preserve">
     <value>woah there! your going a little too fast.. slow down</value>
   </data>
   <data name="SocialProfileErrorUnreachable" xml:space="preserve">
-    <value>fort.desktop couldn't reach fort.social. Check your connection and try again; your edits are kept.</value>
+    <value>fort.uwp couldn't reach fort.social. Check your connection and try again; your edits are kept.</value>
   </data>
   <data name="DiagnosticsTitle.Text" xml:space="preserve">
     <value>Diagnostics</value>
@@ -4174,7 +4174,7 @@ Open your profile and try again.</value>
     <value>Sign in again for follow requests</value>
   </data>
   <data name="SocialAccountPermissionInfoBar.Message" xml:space="preserve">
-    <value>fort.desktop can now accept and reject follow requests, and show who you've muted or blocked. Sign in again once so fort.social can allow it.</value>
+    <value>fort.uwp can now accept and reject follow requests, and show who you've muted or blocked. Sign in again once so fort.social can allow it.</value>
   </data>
   <data name="SocialAccountPermissionSignInButton.Content" xml:space="preserve">
     <value>Sign in again</value>
@@ -4219,7 +4219,7 @@ Open your profile and try again.</value>
     <value>No one is waiting for your approval.</value>
   </data>
   <data name="SocialFollowRequestsNeedPermission" xml:space="preserve">
-    <value>fort.desktop needs one more permission to show your follow requests. Sign in again once so fort.social can allow it.</value>
+    <value>fort.uwp needs one more permission to show your follow requests. Sign in again once so fort.social can allow it.</value>
   </data>
   <data name="SocialFollowRequestsSignInButton" xml:space="preserve">
     <value>Sign in again</value>
@@ -4291,7 +4291,7 @@ Open your profile and try again.</value>
     <value>Couldn't load this list.</value>
   </data>
   <data name="SocialModerationNeedsPermission" xml:space="preserve">
-    <value>fort.desktop needs one more permission to show who you've muted or blocked. Sign in again once so fort.social can allow it.</value>
+    <value>fort.uwp needs one more permission to show who you've muted or blocked. Sign in again once so fort.social can allow it.</value>
   </data>
   <data name="SocialSignInPromptMutedBlockedTitle" xml:space="preserve">
     <value>Sign in again to see who you've muted or blocked</value>
@@ -6375,7 +6375,7 @@ Open your profile and try again.</value>
     <value>Open {0}</value>
   </data>
   <data name="SearchLookupLink" xml:space="preserve">
-    <value>Open this link in fort.desktop</value>
+    <value>Open this link in fort.uwp</value>
   </data>
   <data name="SearchLookupCategory" xml:space="preserve">
     <value>Profile on the fediverse</value>
@@ -6888,7 +6888,7 @@ Open your profile and try again.</value>
     <value>QR code for signing in with another device</value>
   </data>
   <data name="PhoneLoginOrType.Text" xml:space="preserve">
-    <value>or on a PC with fort.desktop, go to Settings &gt; fort.social account &gt; Sign in a phone, and type this code:</value>
+    <value>or on a PC with fort.uwp, go to Settings &gt; fort.social account &gt; Sign in a phone, and type this code:</value>
   </data>
   <data name="PhoneLoginProgress.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Waiting for approval</value>
@@ -6921,7 +6921,7 @@ Open your profile and try again.</value>
     <value>Sign in a phone</value>
   </data>
   <data name="PhoneSignInDescription.Text" xml:space="preserve">
-    <value>Using fort.desktop on a Windows phone? Choose sign in there, then type the code it shows you here. Your browser will open so you can approve it :p</value>
+    <value>Using fort.uwp on a Windows phone? Choose sign in there, then type the code it shows you here. Your browser will open so you can approve it :p</value>
   </data>
   <data name="PhoneSignInCodeBox.Header" xml:space="preserve">
     <value>Code from your phone</value>

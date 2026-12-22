@@ -14,8 +14,8 @@ namespace Fort.ind_UWP
     public class MisskeyAuthService
     {
         public const string InstanceHost = "social.fort1nd.com";
-        private const string AppName = "Fort.ind";
-        private const string PhoneAppName = "Fort.ind phone";
+        private const string AppName = "fort.uwp";
+        private const string PhoneAppName = "fort.uwp phone";
         private const string RequestedPermissions = SocialPermissions.Requested;
 
         private const string GrantedPermissionsSettingKey = "MisskeyAuth.GrantedPermissions";
