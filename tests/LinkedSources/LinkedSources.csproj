@@ -50,6 +50,7 @@
     <Compile Include="..\..\Fort.ind UWP\Helpers\UpdatePackage.cs" Link="App\Helpers\UpdatePackage.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\UpdateText.cs" Link="App\Helpers\UpdateText.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\WebLauncher.cs" Link="App\Helpers\WebLauncher.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Helpers\WebpFirstFrame.cs" Link="App\Helpers\WebpFirstFrame.cs" />
     <Compile Include="..\..\Fort.ind UWP\Models\AudioPlaybackSnapshot.cs" Link="App\Models\AudioPlaybackSnapshot.cs" />
     <Compile Include="..\..\Fort.ind UWP\Models\SocialAccountSettings.cs" Link="App\Models\SocialAccountSettings.cs" />
     <Compile Include="..\..\Fort.ind UWP\Models\SocialAnnouncement.cs" Link="App\Models\SocialAnnouncement.cs" />

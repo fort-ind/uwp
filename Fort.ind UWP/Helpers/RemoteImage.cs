@@ -244,7 +244,7 @@ namespace Fort.ind_UWP
             var configuration = s_webpConfiguration.Value;
             var decoder = new WebpDecoder { IgnoreMetadata = true };
 
-            using (var input = new MemoryStream(bytes, false))
+            using (var input = new MemoryStream(WebpFirstFrame.Extract(bytes), false))
             {
                 var info = decoder.Identify(configuration, input, CancellationToken.None);
                 if (info == null || info.Width <= 0 || info.Height <= 0

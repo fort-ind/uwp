@@ -11,6 +11,12 @@ namespace Fort.ind_UWP
 {
     public sealed partial class MainPage : Page
     {
+        private const double NavViewHeaderMinHeight = 40;
+
+        private static readonly Thickness s_navViewHeaderPadding = new Thickness(12, 5, 0, 11);
+
+        private static readonly Thickness s_navViewMinimalHeaderPadding = new Thickness(0, 5, 0, 0);
+
         private List<FrameworkElement> _navViewTitleBarPads;
 
         private bool _titleBarHidden;
@@ -68,7 +74,7 @@ namespace Fort.ind_UWP
         {
             var pads = new List<FrameworkElement>();
 
-            if (!ApiContracts.Has1809)
+            if (ApiContracts.Has1803 && !ApiContracts.Has1809)
             {
                 AddNavViewPart(pads, FindNavViewPart("TogglePaneTopPadding"), "TogglePaneTopPadding");
                 AddNavViewPart(pads, FindNavViewPart("ContentPaneTopPadding"), "ContentPaneTopPadding");
@@ -77,6 +83,56 @@ namespace Fort.ind_UWP
             if (FindNavViewPart("ContentTopPadding") == null) AddNavViewPart(pads, FindNavViewPart("ContentGrid"), "ContentGrid");
 
             return pads;
+        }
+
+        private void FitNavViewTemplateBelow1803()
+        {
+            if (ApiContracts.Has1803) return;
+
+            try
+            {
+                var toggleButton = FindNavViewPart("TogglePaneButton");
+                if (toggleButton != null)
+                {
+                    toggleButton.HorizontalAlignment = HorizontalAlignment.Left;
+
+                    var slot = VisualTreeHelper.GetParent(toggleButton) as FrameworkElement;
+                    if (slot != null && slot.Width < NavView.CompactPaneLength) slot.Width = NavView.CompactPaneLength;
+                }
+
+                var searchButton = FindNavViewPart("PaneAutoSuggestButton");
+                if (searchButton != null)
+                {
+                    object style;
+                    if (Application.Current.Resources.TryGetValue("NavigationViewPaneSearchButtonStyle", out style)) searchButton.Style = style as Style;
+                    searchButton.HorizontalAlignment = HorizontalAlignment.Left;
+                }
+
+                var header = FindNavViewPart("HeaderContent") as Control;
+                UpdateNavViewHeaderPadding();
+
+                if (toggleButton == null || searchButton == null || header == null)
+                {
+                    AppLog.Warning("MainPage: the NavigationView template lacks a part the 1709 layout fixes need");
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("MainPage: Failed to fit the 1709 NavigationView template", ex);
+            }
+        }
+
+        private void UpdateNavViewHeaderPadding()
+        {
+            if (ApiContracts.Has1803) return;
+
+            var header = FindNavViewPart("HeaderContent") as Control;
+            if (header == null) return;
+
+            var padding = NavView.DisplayMode == NavigationViewDisplayMode.Minimal ? s_navViewMinimalHeaderPadding : s_navViewHeaderPadding;
+            header.Padding = padding;
+            header.MinHeight = NavViewHeaderMinHeight + padding.Top + padding.Bottom;
+            header.MaxHeight = header.MinHeight;
         }
 
         private FrameworkElement FindNavViewPart(string name)

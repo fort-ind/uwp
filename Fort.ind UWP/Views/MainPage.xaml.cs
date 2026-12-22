@@ -38,6 +38,7 @@ namespace Fort.ind_UWP
             if (NavView != null)
             {
                 _menu = new DesktopShellMenu(NavView);
+                NavView.RegisterPropertyChangedCallback(NavigationView.IsPaneOpenProperty, NavView_IsPaneOpenChanged);
                 _profileItem = ProfileNavItem;
                 _chatItem = ChatNavItem;
                 _socialItem = SocialNavItem;

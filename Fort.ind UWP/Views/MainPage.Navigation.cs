@@ -111,6 +111,7 @@ namespace Fort.ind_UWP
                     UpdateAppTitleVisibility(NavView.IsPaneOpen);
 
                     AlignPaneToggleButton();
+                    FitNavViewTemplateBelow1803();
                     ApplyNavViewTitleBarPadding(CoreApplication.GetCurrentView().TitleBar);
                 }
                 MarkNavigationPaneLandmark();
@@ -219,17 +220,13 @@ namespace Fort.ind_UWP
 
         private void NavView_DisplayModeChanged(NavigationView sender, NavigationViewDisplayModeChangedEventArgs args)
         {
+            UpdateNavViewHeaderPadding();
             UpdateAppTitleVisibility(sender.IsPaneOpen);
         }
 
-        private void NavView_PaneOpening(NavigationView sender, object args)
+        private void NavView_IsPaneOpenChanged(DependencyObject sender, DependencyProperty property)
         {
-            UpdateAppTitleVisibility(true);
-        }
-
-        private void NavView_PaneClosing(NavigationView sender, NavigationViewPaneClosingEventArgs args)
-        {
-            UpdateAppTitleVisibility(false);
+            UpdateAppTitleVisibility(NavView.IsPaneOpen);
         }
 
         private void UpdateAppTitleVisibility(bool isPaneOpen)

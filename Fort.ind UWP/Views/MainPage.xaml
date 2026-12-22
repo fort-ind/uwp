@@ -207,6 +207,8 @@
 
         <Button x:Uid="TitleBarBackButton" x:Name="TitleBarBackButton"
                 Style="{StaticResource NavigationBackButtonNormalStyle}"
+                Content="&#xE72B;"
+                FontSize="16"
                 Width="48"
                 Height="32"
                 HorizontalAlignment="Left"
@@ -224,8 +226,6 @@
                          ItemInvoked="NavView_ItemInvoked"
                          Loaded="NavView_Loaded"
                          DisplayModeChanged="NavView_DisplayModeChanged"
-                         PaneOpening="NavView_PaneOpening"
-                         PaneClosing="NavView_PaneClosing"
                          Background="Transparent">
 
             <contract5Present:NavigationView.Resources>
