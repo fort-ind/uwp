@@ -7,7 +7,13 @@ namespace Fort.ind_UWP
 {
     public sealed partial class ProfilePage
     {
+        private const double ScheduledLabelMinWidth = 350;
+
         private int _scheduledCountVersion;
+
+        private int? _scheduledCount;
+
+        private bool _scheduledIsCompact;
 
         private void AddScheduledHandler(EventHookups handlers)
         {
@@ -43,8 +49,19 @@ namespace Fort.ind_UWP
             }
         }
 
+        private void FitScheduledButton(double width)
+        {
+            var compact = width < ScheduledLabelMinWidth;
+            if (compact == _scheduledIsCompact) return;
+
+            _scheduledIsCompact = compact;
+            ShowScheduledCount(_scheduledCount);
+        }
+
         private void ShowScheduledCount(int? count)
         {
+            _scheduledCount = count;
+
             var label = count.HasValue && count.Value > 0
                         ? LocalizedStrings.Format("SocialProfileScheduledCountFormat", count.Value)
                         : LocalizedStrings.Get("SocialProfileScheduledButtonContent");
@@ -54,9 +71,18 @@ namespace Fort.ind_UWP
                          ? LocalizedStrings.Format("SocialProfileScheduledCountOfFormat", count.Value, limit.Value)
                          : null;
 
-            ScheduledButton.Content = label;
-            ToolTipService.SetToolTip(ScheduledButton, detail);
+            ScheduledButton.Content = _scheduledIsCompact ? CompactScheduledContent(count) : label;
+            ToolTipService.SetToolTip(ScheduledButton, detail ?? (_scheduledIsCompact ? label : null));
             Windows.UI.Xaml.Automation.AutomationProperties.SetName(ScheduledButton, detail ?? label);
+        }
+
+        private static object CompactScheduledContent(int? count)
+        {
+            var content = new StackPanel { Orientation = Orientation.Horizontal };
+            PanelGap.SetItems(content, 8);
+            content.Children.Add(new FontIcon { Glyph = "\uE787", FontSize = 16, IsTextScaleFactorEnabled = false });
+            if (count.HasValue && count.Value > 0) content.Children.Add(new TextBlock { Text = CountText.Format(count.Value) });
+            return content;
         }
 
         private void ScheduledButton_Click(object sender, RoutedEventArgs e)

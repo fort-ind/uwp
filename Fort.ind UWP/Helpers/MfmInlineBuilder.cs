@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using Windows.Foundation;
 using Windows.UI;
 using Windows.UI.Core;
 using Windows.UI.Text;
@@ -27,6 +28,8 @@ namespace Fort.ind_UWP
         private const double SmallScale = 0.8;
 
         private const double RubyFallbackScale = 0.6;
+
+        private const double LineStartWidth = 1.5;
 
         private static readonly ConditionalWeakTable<RichTextBlock, FillState> s_states =
             new ConditionalWeakTable<RichTextBlock, FillState>();
@@ -73,6 +76,7 @@ namespace Fort.ind_UWP
             var writer = new Writer(target, state);
             writer.Append(state.Segments, state.Context.Root);
             writer.Finish();
+            state.WatchTrimmedImages();
         }
 
         private static void MarkLinkInvoked()
@@ -725,6 +729,8 @@ namespace Fort.ind_UWP
 
             private readonly HashSet<int> _revealed = new HashSet<int>();
 
+            private readonly List<Image> _trimmableImages = new List<Image>();
+
             public FillState(RichTextBlock target)
             {
                 _target = target;
@@ -765,6 +771,58 @@ namespace Fort.ind_UWP
                 _subtle.Clear();
                 _spoilerElements.Clear();
                 _spoilerHighlighters.Clear();
+
+                foreach (var image in _trimmableImages)
+                {
+                    image.SizeChanged -= OnTrimmableImageSizeChanged;
+                }
+                _trimmableImages.Clear();
+            }
+
+            public void WatchTrimmedImages()
+            {
+                if (_target.TextTrimming == TextTrimming.None || _target.Blocks.Count != 1) return;
+
+                var paragraph = _target.Blocks[0] as Paragraph;
+                if (paragraph == null) return;
+
+                var isFirst = true;
+                foreach (var inline in paragraph.Inlines)
+                {
+                    var run = inline as Run;
+                    if (run != null && MfmText.HasRightToLeft(run.Text)) return;
+
+                    var container = inline as InlineUIContainer;
+                    var image = container == null ? null : container.Child as Image;
+                    if (image != null && !isFirst) _trimmableImages.Add(image);
+                    isFirst = false;
+                }
+
+                foreach (var image in _trimmableImages)
+                {
+                    image.SizeChanged += OnTrimmableImageSizeChanged;
+                }
+            }
+
+            private void OnTrimmableImageSizeChanged(object sender, SizeChangedEventArgs e)
+            {
+                HideTrimmedImages();
+            }
+
+            private void HideTrimmedImages()
+            {
+                try
+                {
+                    foreach (var image in _trimmableImages)
+                    {
+                        var start = image.TransformToVisual(_target).TransformPoint(new Point(0, 0)).X - _target.Padding.Left;
+                        image.Opacity = start > LineStartWidth ? 1 : 0;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("MfmInlineBuilder: could not hide the emoji past the end of a name", ex);
+                }
             }
 
             public bool IsRevealed(int index)
@@ -825,6 +883,8 @@ namespace Fort.ind_UWP
 
             private void OnSizeChanged(object sender, SizeChangedEventArgs e)
             {
+                HideTrimmedImages();
+
                 try
                 {
                     var width = ContentWidth;

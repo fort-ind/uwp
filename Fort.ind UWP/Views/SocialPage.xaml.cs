@@ -144,6 +144,8 @@ namespace Fort.ind_UWP
                           () => SocialNotificationService.NotificationArrived -= OnNotificationArrived)
                      .Add(() => SocialNotificationService.Flushed += OnNotificationsFlushed,
                           () => SocialNotificationService.Flushed -= OnNotificationsFlushed)
+                     .Add(() => SocialNotificationService.Reconnected += OnNotificationsReconnected,
+                          () => SocialNotificationService.Reconnected -= OnNotificationsReconnected)
                      .Add(() => SocialNotificationService.GroupingChanged += OnNotificationGroupingChanged,
                           () => SocialNotificationService.GroupingChanged -= OnNotificationGroupingChanged)
                      .Add(() => Window.Current.Activated += OnWindowActivated,
@@ -880,6 +882,7 @@ namespace Fort.ind_UWP
             if (IsViewingNotifications())
             {
                 MarkLiveNotificationsSeen();
+                if (_notificationsStale) ReloadMissedNotifications();
             }
         }
 

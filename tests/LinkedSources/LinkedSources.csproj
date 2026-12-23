@@ -32,6 +32,7 @@
     <Compile Include="..\..\Fort.ind UWP\Helpers\Blurhash.cs" Link="App\Helpers\Blurhash.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\CodeHighlighter.cs" Link="App\Helpers\CodeHighlighter.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\Debouncer.cs" Link="App\Helpers\Debouncer.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Helpers\DecodeSize.cs" Link="App\Helpers\DecodeSize.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\EventHookups.cs" Link="App\Helpers\EventHookups.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\JsonText.cs" Link="App\Helpers\JsonText.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\LocalizedStrings.cs" Link="App\Helpers\LocalizedStrings.cs" />

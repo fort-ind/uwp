@@ -39,7 +39,7 @@ namespace Fort.ind_UWP
             {
                 Attach = stream => stream.MessageReceived += OnStreamMessage,
                 Detach = stream => stream.MessageReceived -= OnStreamMessage,
-                Connected = (stream, reconnected) => CatchUpAfterConnect
+                Connected = (stream, reconnected) => () => CatchUpAfterConnect(reconnected)
             };
 
         private static volatile bool s_needsSignInAgain;
@@ -56,6 +56,8 @@ namespace Fort.ind_UWP
         }
 
         public static event EventHandler Flushed;
+
+        public static event EventHandler Reconnected;
 
         public static event EventHandler GroupingChanged;
 
@@ -1053,7 +1055,7 @@ namespace Fort.ind_UWP
 
         #region Live stream
 
-        private static async void CatchUpAfterConnect()
+        private static async void CatchUpAfterConnect(bool reconnected)
         {
             try
             {
@@ -1063,6 +1065,8 @@ namespace Fort.ind_UWP
             {
                 AppLog.Error("SocialNotificationService: stream connect failed", ex);
             }
+
+            if (reconnected) Raise(Reconnected, "reconnect");
         }
 
         private static void OnStreamMessage(object sender, SocialStreamEventArgs e)

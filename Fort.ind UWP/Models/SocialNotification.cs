@@ -36,7 +36,7 @@ namespace Fort.ind_UWP
 
         public string DisplayName
         {
-            get { return string.IsNullOrWhiteSpace(Name) ? Username : Name; }
+            get { return MfmText.IsBlankName(Name) ? Username : MfmText.CleanName(Name); }
         }
 
         public string Handle

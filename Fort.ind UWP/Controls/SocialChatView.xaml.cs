@@ -1208,7 +1208,9 @@ namespace Fort.ind_UWP
         private void SocialChatView_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             UpdatePanelMode(e.NewSize.Width);
-            if (e.NewSize.Height > e.PreviousSize.Height) LoadOlderIfRoomSoon();
+
+            var gained = e.NewSize.Height - e.PreviousSize.Height;
+            if (gained > 0) LoadOlderIfRoomSoon();
         }
 
         private bool IsOverlay

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Fort.ind_UWP.Tests
@@ -71,10 +72,8 @@ namespace Fort.ind_UWP.Tests
         [TestMethod]
         public void EveryFailureSaysWhyAndOffersAWayOut()
         {
-            foreach (var failure in Enum.GetValues<UpdateInstallFailure>())
+            foreach (var failure in Enum.GetValues<UpdateInstallFailure>().Where(value => value != UpdateInstallFailure.None))
             {
-                if (failure == UpdateInstallFailure.None) continue;
-
                 var state = UpdateInstallState.Failed(s_version, failure);
                 var retries = failure == UpdateInstallFailure.Download || failure == UpdateInstallFailure.Damaged;
 

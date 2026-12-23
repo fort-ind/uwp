@@ -749,9 +749,6 @@ Open your profile and try again.</value>
   <data name="MainInTheFutureMaybe.Text" xml:space="preserve">
     <value>check back for more tips :3</value>
   </data>
-  <data name="MainJustNow.Text" xml:space="preserve">
-    <value></value>
-  </data>
   <data name="MainLiveTile2.Text" xml:space="preserve">
     <value>Live Tile</value>
   </data>
@@ -792,7 +789,7 @@ Open your profile and try again.</value>
     <value>did you know..?</value>
   </data>
   <data name="MainSoonYouWillBe.Text" xml:space="preserve">
-    <value>you can pin all your favorite games to the start menu! its easy :) right click any game hit pin to start and your done!</value>
+    <value>you can pin all your favorite games to the start menu! its easy :) right click (or hold down on) any game, hit pin to start and your done!</value>
   </data>
   <data name="MainSourceCode.Text" xml:space="preserve">
     <value>Source Code</value>
@@ -804,7 +801,7 @@ Open your profile and try again.</value>
     <value>The welcome dialog appears the first time you open the app.</value>
   </data>
   <data name="MainThisUpdateFixesMany.Text" xml:space="preserve">
-    <value>our biggest update is out! :D you can now fully use fort.social on desktop, view profiles edit yours too! and so much more, OH you can use windows ink now :3 </value>
+    <value>our biggest update is out! :D you can now fully use fort.social on desktop and windows phone, we also support the entire sharkey api :) and webhooks plus a million other small updates!</value>
   </data>
   <data name="MainWebsite.Text" xml:space="preserve">
     <value>Website</value>
@@ -816,10 +813,10 @@ Open your profile and try again.</value>
     <value>Welcome Dialog</value>
   </data>
   <data name="MainWelcomeToTheBeta.Text" xml:space="preserve">
-    <value>Welcome to fort.uwp! the one stop shop for all of- well everything you do on fort.ind on windows :P cutely packaged in this tiny app have fun and enjoy!</value>
+    <value>Welcome to fort.uwp! the one stop shop for all of- well everything you do on fort.ind on windows :P cutely packaged in this tiny app made for desktop and mobile! have fun and enjoy!</value>
   </data>
   <data name="MainWelcomeToVersion2.Text" xml:space="preserve">
-    <value>welcome to 4.0!</value>
+    <value>welcome to 5.0! (shortcake!!!)</value>
   </data>
   <data name="NavSearchBox.PlaceholderText" xml:space="preserve">
     <value>Search for games, pages, and more…</value>

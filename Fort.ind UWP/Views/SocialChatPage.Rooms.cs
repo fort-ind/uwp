@@ -94,8 +94,7 @@ namespace Fort.ind_UWP
             _selectingTab = true;
             try
             {
-                if (rooms) RoomsTab.IsChecked = true;
-                else PeopleTab.IsChecked = true;
+                (rooms ? RoomsTab : PeopleTab).IsChecked = true;
             }
             finally
             {
@@ -201,10 +200,7 @@ namespace Fort.ind_UWP
                 return;
             }
 
-            row = SocialChatConversation.ForRoom(_account, room, null, SocialChatService.IsUnread(key));
-            if (row == null) return;
-
-            _rooms.Insert(0, row);
+            _rooms.Insert(0, SocialChatConversation.ForRoom(_account, room, null, SocialChatService.IsUnread(key)));
             UpdateListState();
         }
 

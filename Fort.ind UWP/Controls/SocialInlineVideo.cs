@@ -66,6 +66,12 @@ namespace Fort.ind_UWP
             if (playing != null) playing.Stop();
         }
 
+        public static bool ExitFullWindowInCurrentView()
+        {
+            var playing = PlayingInWindow;
+            return playing != null && playing.ExitFullWindow();
+        }
+
         public void Play(SocialDriveFile file, ImageSource poster, FocusState focusState)
         {
             if (file == null) return;

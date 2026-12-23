@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Windows.Networking.Connectivity;
 
 namespace Fort.ind_UWP
 {
@@ -29,6 +30,10 @@ namespace Fort.ind_UWP
         private bool _suspended;
 
         private bool _following;
+
+        private bool _waiting;
+
+        private bool _watchingNetwork;
 
         private string _accountId;
 
@@ -138,6 +143,7 @@ namespace Fort.ind_UWP
             lock (_lock)
             {
                 if (_stream != null || _suspended || !_wanted()) return;
+                _waiting = false;
                 generation = ++_generation;
             }
 
@@ -152,6 +158,7 @@ namespace Fort.ind_UWP
                 stream = _stream;
                 _stream = null;
                 _connected = false;
+                _waiting = false;
                 _generation++;
                 _reconnectDelay = MinimumReconnectDelay;
                 Dropped?.Invoke();
@@ -246,7 +253,58 @@ namespace Fort.ind_UWP
                 return;
             }
 
+            lock (_lock)
+            {
+                if (generation != _generation || _stream != null) return;
+                _waiting = true;
+            }
+
+            WatchNetwork();
             ReconnectAfter(delay, generation);
+        }
+
+        private void WatchNetwork()
+        {
+            lock (_lock)
+            {
+                if (_watchingNetwork) return;
+                _watchingNetwork = true;
+            }
+
+            try
+            {
+                NetworkInformation.NetworkStatusChanged += OnNetworkStatusChanged;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error($"{_source}: could not watch the connection", ex);
+            }
+        }
+
+        private void OnNetworkStatusChanged(object sender)
+        {
+            try
+            {
+                lock (_lock)
+                {
+                    if (!_waiting) return;
+                }
+
+                var connection = NetworkInformation.GetInternetConnectionProfile();
+                if (connection == null || connection.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.InternetAccess) return;
+
+                lock (_lock)
+                {
+                    if (!_waiting) return;
+                    _reconnectDelay = MinimumReconnectDelay;
+                }
+
+                Start();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error($"{_source}: could not reconnect when the connection came back", ex);
+            }
         }
 
         private async void ReconnectAfter(TimeSpan delay, int generation)

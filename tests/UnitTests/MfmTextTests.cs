@@ -340,6 +340,52 @@ namespace Fort.ind_UWP.Tests
         }
 
         [TestMethod]
+        [DataRow("\u202E")]
+        [DataRow("\u200B\u200D \u2066")]
+        [DataRow("\u3164")]
+        [DataRow("\u2800\uFE0F")]
+        [DataRow("")]
+        public void NamesThatDrawNothingAreBlank(string name)
+        {
+            Assert.IsTrue(MfmText.IsBlankName(name));
+            Assert.AreEqual("", MfmText.PlainName(name));
+        }
+
+        [TestMethod]
+        [DataRow("Alice")]
+        [DataRow("\U0001F468\u200D\U0001F469")]
+        [DataRow("\u0639\u0644\u06CC\u200C\u0631\u0636\u0627")]
+        public void NamesThatDrawSomethingAreKeptWhole(string name)
+        {
+            Assert.IsFalse(MfmText.IsBlankName(name));
+            Assert.AreEqual(name, MfmText.CleanName(name));
+            Assert.AreEqual(name, MfmText.PlainName(name));
+        }
+
+        [TestMethod]
+        [DataRow("Alice", false)]
+        [DataRow("", false)]
+        [DataRow("Alice \u05D0", true)]
+        [DataRow("\u0639\u0644\u06CC", true)]
+        public void RightToLeftLettersAreFound(string name, bool expected)
+        {
+            Assert.AreEqual(expected, MfmText.HasRightToLeft(name));
+        }
+
+        [TestMethod]
+        public void AMissingNameIsBlank()
+        {
+            Assert.IsTrue(MfmText.IsBlankName(null));
+            Assert.AreEqual("", MfmText.PlainName(null));
+        }
+
+        [TestMethod]
+        public void NamesLoseTheMarksThatTurnTheTextAroundThem()
+        {
+            Assert.AreEqual("Alice", MfmText.CleanName("\u202EAli\u200Bce\u2069"));
+        }
+
+        [TestMethod]
         public void ParseNameResolvesOnlyEmoji()
         {
             var emojis = new Dictionary<string, string> { { "blob", "https://cdn.example/blob.png" } };

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Fort.ind_UWP
 {
@@ -12,15 +13,7 @@ namespace Fort.ind_UWP
 
         public static string Newest(string known, IEnumerable<string> ids)
         {
-            var newest = known;
-            if (ids == null) return newest;
-
-            foreach (var id in ids)
-            {
-                if (IsNewer(id, newest)) newest = id;
-            }
-
-            return newest;
+            return ids == null ? known : ids.Aggregate(known, (newest, id) => IsNewer(id, newest) ? id : newest);
         }
     }
 }

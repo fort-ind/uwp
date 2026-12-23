@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -156,9 +157,8 @@ namespace Fort.ind_UWP
             if (string.IsNullOrEmpty(text)) return "";
 
             var builder = new StringBuilder(text.Length);
-            foreach (var character in text)
+            foreach (var character in text.Where(ch => !char.IsLowSurrogate(ch)))
             {
-                if (char.IsLowSurrogate(character)) continue;
                 builder.Append(char.IsWhiteSpace(character) ? ' ' : '\u2588');
             }
             return builder.ToString();
@@ -187,6 +187,43 @@ namespace Fort.ind_UWP
 
         public static string PlainName(string name)
         {
+            var plain = WithoutEmojiCodes(CleanName(name));
+            return IsBlankName(plain) ? "" : plain;
+        }
+
+        public static string CleanName(string name)
+        {
+            if (string.IsNullOrEmpty(name) || !name.Any(IsNameNoise)) return name ?? "";
+
+            return new string(name.Where(ch => !IsNameNoise(ch)).ToArray());
+        }
+
+        public static bool IsBlankName(string name)
+        {
+            return string.IsNullOrEmpty(name) || name.All(DrawsNothing);
+        }
+
+        public static bool HasRightToLeft(string text)
+        {
+            return !string.IsNullOrEmpty(text) && text.Any(ch => (ch >= '\u0590' && ch <= '\u08FF') || (ch >= '\uFB1D' && ch <= '\uFDFF') || (ch >= '\uFE70' && ch <= '\uFEFC'));
+        }
+
+        private static bool IsNameNoise(char ch)
+        {
+            return (ch >= '\u202A' && ch <= '\u202E') || (ch >= '\u2066' && ch <= '\u2069')
+                   || ch == '\u200B' || ch == '\u2060' || ch == '\uFEFF';
+        }
+
+        private static bool DrawsNothing(char ch)
+        {
+            return char.IsWhiteSpace(ch) || char.IsControl(ch)
+                   || CharUnicodeInfo.GetUnicodeCategory(ch) == UnicodeCategory.Format
+                   || (ch >= '\uFE00' && ch <= '\uFE0F')
+                   || ch == '\u034F' || ch == '\u115F' || ch == '\u1160' || ch == '\u2800' || ch == '\u3164' || ch == '\uFFA0';
+        }
+
+        private static string WithoutEmojiCodes(string name)
+        {
             if (string.IsNullOrEmpty(name)) return "";
 
             var builder = new StringBuilder(name.Length);
@@ -214,7 +251,7 @@ namespace Fort.ind_UWP
 
             var builder = new StringBuilder();
             AppendPreview(builder, segments);
-            return PlainName(builder.ToString());
+            return WithoutEmojiCodes(builder.ToString());
         }
 
         private static void AppendPreview(StringBuilder builder, IReadOnlyList<MfmSegment> segments)
@@ -356,10 +393,8 @@ namespace Fort.ind_UWP
             if (string.IsNullOrEmpty(raw)) return s_noArguments;
 
             var arguments = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var part in raw.Split(','))
+            foreach (var part in raw.Split(',').Where(piece => piece.Length > 0))
             {
-                if (part.Length == 0) continue;
-
                 var split = part.IndexOf('=');
                 if (split < 0) arguments[part] = null;
                 else if (split > 0) arguments[part.Substring(0, split)] = part.Substring(split + 1);

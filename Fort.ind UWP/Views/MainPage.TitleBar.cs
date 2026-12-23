@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Windows.ApplicationModel.Core;
 using Windows.UI.Core;
 using Windows.UI.ViewManagement;
@@ -64,9 +65,9 @@ namespace Fort.ind_UWP
 
             var top = _titleBarHidden ? 0 : coreTitleBar.Height;
             var margin = new Thickness(0, top, 0, 0);
-            foreach (var pad in _navViewTitleBarPads)
+            foreach (var pad in _navViewTitleBarPads.Where(pad => !pad.Margin.Equals(margin)))
             {
-                if (!pad.Margin.Equals(margin)) pad.Margin = margin;
+                pad.Margin = margin;
             }
         }
 
@@ -129,10 +130,15 @@ namespace Fort.ind_UWP
             var header = FindNavViewPart("HeaderContent") as Control;
             if (header == null) return;
 
-            var padding = NavView.DisplayMode == NavigationViewDisplayMode.Minimal ? s_navViewMinimalHeaderPadding : s_navViewHeaderPadding;
+            var padding = HeaderPaddingFor(NavView);
             header.Padding = padding;
             header.MinHeight = NavViewHeaderMinHeight + padding.Top + padding.Bottom;
             header.MaxHeight = header.MinHeight;
+        }
+
+        private static Thickness HeaderPaddingFor(NavigationView view)
+        {
+            return view.DisplayMode == NavigationViewDisplayMode.Minimal ? s_navViewMinimalHeaderPadding : s_navViewHeaderPadding;
         }
 
         private FrameworkElement FindNavViewPart(string name)

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
@@ -22,6 +23,43 @@ namespace Fort.ind_UWP
             var merged = SocialFeedItem.MergeLive(existing, notification);
             if (merged != null) _notifications.RemoveWhere(row => ReferenceEquals(row, existing));
             return merged;
+        }
+
+        private void OnNotificationsReconnected(object sender, EventArgs e)
+        {
+            Dispatcher.RunGuarded("SocialPage: catching up after a reconnect failed", FindMissedNotifications);
+        }
+
+        private async void FindMissedNotifications()
+        {
+            try
+            {
+                if (IsSignedOut || !_notificationsRequested) return;
+
+                var version = _notificationsVersion;
+                var unread = await SocialNotificationService.GetUnreadCountAsync(CancellationToken.None);
+                if (version != _notificationsVersion || unread <= 0) return;
+
+                _notificationsStale = true;
+                if (IsViewingNotifications()) ReloadMissedNotifications();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialPage: could not look for missed notifications", ex);
+            }
+        }
+
+        private async void ReloadMissedNotifications()
+        {
+            try
+            {
+                var keepList = _notificationsState == FeedState.Ready || _notificationsState == FeedState.Empty;
+                if (!await LoadNotificationsAsync(keepList)) _notificationsStale = true;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialPage: could not reload the missed notifications", ex);
+            }
         }
 
         private void OnNotificationsFlushed(object sender, EventArgs e)
@@ -79,13 +117,15 @@ namespace Fort.ind_UWP
                 if (!confirmed) return;
 
                 var cleared = await SocialNotificationService.FlushAsync(this);
-                if (cleared == true)
+                if (!cleared.HasValue) return;
+
+                if (cleared.Value)
                 {
                     ShowNotificationsCleared();
                     AutomationHelper.AnnounceStatus(this, LocalizedStrings.Get("SocialNotificationsClearedAnnouncement"),
                                                     "SocialNotificationsCleared");
                 }
-                else if (cleared == false)
+                else
                 {
                     await DialogService.ShowMessageAsync(this,
                                                          LocalizedStrings.Get("SocialNotificationsClearFailedTitle"),

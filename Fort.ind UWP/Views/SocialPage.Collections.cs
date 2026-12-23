@@ -247,7 +247,7 @@ namespace Fort.ind_UWP
             try
             {
                 var limit = SocialPolicies.Current.ListLimit;
-                if (limit.HasValue && _lists != null && _lists.Count >= limit.Value)
+                if (limit.HasValue && _lists.Count >= limit.Value)
                 {
                     await DialogService.ShowMessageAsync(this,
                                                          LocalizedStrings.Get("SocialListCreateFailedTitle"),

@@ -26,6 +26,8 @@ namespace Fort.ind_UWP
 
         private const float MaximumZoom = 8f;
 
+        private const double SmallDeviceDetailPixels = 8000000;
+
         private const float ZoomStep = 1.25f;
 
         private const int BlurhashSize = 32;
@@ -720,11 +722,24 @@ namespace Fort.ind_UWP
 
                 var bitmap = new BitmapImage();
                 bitmap.ImageFailed += Detail_ImageFailed;
+                var width = DetailWidth();
+                if (width > 0)
+                {
+                    bitmap.DecodePixelType = DecodePixelType.Physical;
+                    bitmap.DecodePixelWidth = width;
+                }
                 _detail = new Image { Stretch = Stretch.Uniform };
                 AutomationProperties.SetAccessibilityView(_detail, Windows.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
                 Picture.Children.Add(_detail);
                 _detail.Source = bitmap;
                 RemoteImage.SetUri(bitmap, uri);
+            }
+
+            private int DetailWidth()
+            {
+                return DeviceKind.IsPhone || MemoryService.IsLowMemoryMode
+                       ? DecodeSize.WidthWithin(_naturalWidth, _naturalHeight, SmallDeviceDetailPixels)
+                       : 0;
             }
 
             private void DropDetail()

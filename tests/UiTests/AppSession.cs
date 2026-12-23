@@ -187,6 +187,14 @@ namespace Fort.ind_UWP.UiTests
 
         public void Dispose()
         {
+            using (_automation)
+            {
+                CloseApp();
+            }
+        }
+
+        private void CloseApp()
+        {
             try
             {
                 if (!HasExited && Frame.Patterns.Window.IsSupported) Frame.Patterns.Window.Pattern.Close();
@@ -200,10 +208,7 @@ namespace Fort.ind_UWP.UiTests
             }
             catch (ArgumentException)
             {
-            }
-            finally
-            {
-                _automation.Dispose();
+                Trace.WriteLine("AppSession: the app had already closed");
             }
         }
     }

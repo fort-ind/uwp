@@ -401,6 +401,7 @@ namespace Fort.ind_UWP
             _slot = null;
             SaveParked();
             FlushDrafts();
+            if (_released) return;
 
             if (_waitingArgs == null && _parked.Count == 0)
             {

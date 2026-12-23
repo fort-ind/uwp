@@ -656,6 +656,8 @@ namespace Fort.ind_UWP
             {
                 if (DialogService.IsDialogOpen) return false;
 
+                if (SocialInlineVideo.ExitFullWindowInCurrentView()) return true;
+
                 if (SocialMediaLightbox.CloseCurrent()) return true;
 
                 if (SocialChatView.CloseOverlayInCurrentWindow()) return true;

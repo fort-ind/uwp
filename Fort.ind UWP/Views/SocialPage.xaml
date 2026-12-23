@@ -159,6 +159,7 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="MaxWidth" Value="360"/>
+            <Setter Property="Margin" Value="12,0,12,0"/>
             <Setter Property="local:PanelGap.Items" Value="12"/>
         </Style>
 
@@ -195,6 +196,13 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="SocialPivot.Margin" Value="0,0,0,0"/>
+                        <Setter Target="ForYouPivotItem.Margin" Value="0"/>
+                        <Setter Target="FollowingPivotItem.Margin" Value="0"/>
+                        <Setter Target="LocalPivotItem.Margin" Value="0"/>
+                        <Setter Target="HybridPivotItem.Margin" Value="0"/>
+                        <Setter Target="GlobalPivotItem.Margin" Value="0"/>
+                        <Setter Target="CollectionsPivotItem.Margin" Value="0"/>
+                        <Setter Target="NotificationsPivotItem.Margin" Value="0"/>
                         <Setter Target="AnnouncementsPanel.Margin" Value="0,0,0,0"/>
                         <Setter Target="SocialPivot.HeaderTemplate" Value="{StaticResource SocialPivotNarrowHeaderTemplate}"/>
                         <Setter Target="RightHeaderPanel.(local:PanelGap.Items)">

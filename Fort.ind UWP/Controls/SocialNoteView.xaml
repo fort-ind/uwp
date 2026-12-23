@@ -79,17 +79,22 @@
                         Visibility="Collapsed"
                         Click="RenoterButton_Click"
                         AutomationProperties.AccessibilityView="Raw">
-                    <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
+                    <Grid local:PanelGap.Columns="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
                         <FontIcon Glyph="&#xE8EE;"
                                   FontSize="12"
                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                   IsTextScaleFactorEnabled="False"/>
                         <TextBlock x:Name="RenoterText"
+                                   Grid.Column="1"
                                    Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                    TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
+                    </Grid>
                 </Button>
 
                 <Button x:Name="ReplyToButton"
@@ -99,17 +104,22 @@
                         Visibility="Collapsed"
                         Click="ReplyToButton_Click"
                         AutomationProperties.AccessibilityView="Raw">
-                    <StackPanel Orientation="Horizontal" local:PanelGap.Items="8">
+                    <Grid local:PanelGap.Columns="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
                         <FontIcon Glyph="&#xE97A;"
                                   FontSize="12"
                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                   IsTextScaleFactorEnabled="False"/>
                         <TextBlock x:Name="ReplyToText"
+                                   Grid.Column="1"
                                    Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                    TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
+                    </Grid>
                 </Button>
             </StackPanel>
 

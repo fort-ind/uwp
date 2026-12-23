@@ -255,14 +255,14 @@ namespace Fort.ind_UWP
                 panel.Children.Add(secretCaption);
                 panel.Children.Add(eventsHeading);
 
-                foreach (var eventName in s_offeredEvents)
+                var boxes = s_offeredEvents.Select(eventName => new CheckBox
                 {
-                    var box = new CheckBox
-                    {
-                        Content = EventLabel(eventName),
-                        Tag = eventName,
-                        IsChecked = existing != null && existing.Events.Contains(eventName)
-                    };
+                    Content = EventLabel(eventName),
+                    Tag = eventName,
+                    IsChecked = existing != null && existing.Events.Contains(eventName)
+                });
+                foreach (var box in boxes)
+                {
                     box.Checked += (sender, args) => Validate();
                     box.Unchecked += (sender, args) => Validate();
                     _eventBoxes.Add(box);

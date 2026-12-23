@@ -52,14 +52,14 @@ namespace Fort.ind_UWP
                 _applyingFilterSwitches = true;
                 try
                 {
-                    foreach (var option in SocialTimelineFilter.OptionsFor(feed.Timeline))
+                    var toggles = SocialTimelineFilter.OptionsFor(feed.Timeline).Select(option => new ToggleSwitch
                     {
-                        var toggle = new ToggleSwitch
-                        {
-                            Header = LocalizedStrings.Get("SocialTimelineFilter" + option),
-                            IsOn = filter.Has(option),
-                            Tag = option
-                        };
+                        Header = LocalizedStrings.Get("SocialTimelineFilter" + option),
+                        IsOn = filter.Has(option),
+                        Tag = option
+                    });
+                    foreach (var toggle in toggles)
+                    {
                         toggle.Toggled += TimelineFilterSwitch_Toggled;
                         TimelineFilterPanel.Children.Add(toggle);
                     }

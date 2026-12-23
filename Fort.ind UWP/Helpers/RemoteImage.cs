@@ -107,7 +107,7 @@ namespace Fort.ind_UWP
             if (!IsWebp(bytes)) return stream;
 
             var converted = await Task.Run(() => DecodeWebpGatedAsync(bytes, 0, 0));
-            return converted ?? stream;
+            return converted == null ? stream : converted.AsRandomAccessStream();
         }
 
         public static void ReleaseMemory()
@@ -153,26 +153,27 @@ namespace Fort.ind_UWP
                     return;
                 }
 
-                IRandomAccessStream stream;
+                MemoryStream picture;
                 if (IsWebp(bytes))
                 {
                     int width;
                     int height;
                     TargetPixels(bitmap, out width, out height);
-                    stream = await Task.Run(() => DecodeWebpGatedAsync(bytes, width, height));
+                    picture = await Task.Run(() => DecodeWebpGatedAsync(bytes, width, height));
                 }
                 else
                 {
-                    stream = new MemoryStream(bytes, false).AsRandomAccessStream();
+                    picture = new MemoryStream(bytes, false);
                 }
 
-                if (stream == null)
+                if (picture == null)
                 {
                     FallBack(bitmap, uri);
                     return;
                 }
 
-                using (stream)
+                using (picture)
+                using (var stream = picture.AsRandomAccessStream())
                 {
                     if (!IsSoftwareSource(bitmap, uri)) return;
                     await bitmap.SetSourceAsync(stream);
@@ -226,7 +227,7 @@ namespace Fort.ind_UWP
                    && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
         }
 
-        private static async Task<IRandomAccessStream> DecodeWebpGatedAsync(byte[] bytes, int width, int height)
+        private static async Task<MemoryStream> DecodeWebpGatedAsync(byte[] bytes, int width, int height)
         {
             await s_decodeGate.WaitAsync();
             try
@@ -239,7 +240,7 @@ namespace Fort.ind_UWP
             }
         }
 
-        private static IRandomAccessStream DecodeWebp(byte[] bytes, int width, int height)
+        private static MemoryStream DecodeWebp(byte[] bytes, int width, int height)
         {
             var configuration = s_webpConfiguration.Value;
             var decoder = new WebpDecoder { IgnoreMetadata = true };
@@ -257,22 +258,15 @@ namespace Fort.ind_UWP
 
                 input.Position = 0;
                 using (var image = decoder.Decode<Rgba32>(configuration, input, CancellationToken.None))
+                using (var firstFrame = image.Frames.Count > 1 ? image.Frames.CloneFrame(0) : null)
                 {
-                    var firstFrame = image.Frames.Count > 1 ? image.Frames.CloneFrame(0) : null;
-                    try
-                    {
-                        var still = firstFrame ?? image;
-                        ShrinkTo(still, width, height);
+                    var still = firstFrame ?? image;
+                    ShrinkTo(still, width, height);
 
-                        var output = new MemoryStream();
-                        still.Save(output, new PngEncoder { CompressionLevel = PngCompressionLevel.BestSpeed, IgnoreMetadata = true });
-                        output.Position = 0;
-                        return output.AsRandomAccessStream();
-                    }
-                    finally
-                    {
-                        if (firstFrame != null) firstFrame.Dispose();
-                    }
+                    var output = new MemoryStream();
+                    still.Save(output, new PngEncoder { CompressionLevel = PngCompressionLevel.BestSpeed, IgnoreMetadata = true });
+                    output.Position = 0;
+                    return output;
                 }
             }
         }

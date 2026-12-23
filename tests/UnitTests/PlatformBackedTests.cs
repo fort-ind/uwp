@@ -30,7 +30,8 @@ namespace Fort.ind_UWP.Tests
         [TestMethod]
         public void AMalformedPatternIsReturnedAndLogged()
         {
-            Assert.AreEqual("{0 broken", LocalizedStrings.FormatPattern("{0 broken", "Broken", 1));
+            var malformed = "[0 broken".Replace('[', '{');
+            Assert.AreEqual(malformed, LocalizedStrings.FormatPattern(malformed, "Broken", 1));
             Assert.IsTrue(AppLog.Entries.Any(entry => entry.Contains("'Broken' has malformed placeholders")));
         }
 

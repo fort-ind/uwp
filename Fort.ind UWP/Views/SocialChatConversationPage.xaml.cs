@@ -75,7 +75,7 @@ namespace Fort.ind_UWP
 
         private void SocialChatConversationPage_Loaded(object sender, RoutedEventArgs e)
         {
-            if (_args == null || _args.FocusMessageId == null) ChatView.FocusComposer();
+            if (!DeviceKind.IsPhone && (_args == null || _args.FocusMessageId == null)) ChatView.FocusComposer();
         }
 
         private void ChatView_Left(object sender, string key)
@@ -101,7 +101,10 @@ namespace Fort.ind_UWP
         {
             try
             {
-                if (!string.IsNullOrWhiteSpace(title) && IsOwnWindow) WindowManagerService.SetCurrentWindowTitle(title);
+                if (string.IsNullOrWhiteSpace(title)) return;
+
+                if (IsOwnWindow) WindowManagerService.SetCurrentWindowTitle(title);
+                else if (!WindowManagerService.IsSecondaryView && Frame != null && ReferenceEquals(Frame.Content, this)) MainPage.Current?.RetitleConversation(title);
             }
             catch (Exception ex)
             {

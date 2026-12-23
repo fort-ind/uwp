@@ -117,9 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="MainSoonYouWillBe.Text" xml:space="preserve">
-    <value>you can pin all your favorite games to the start menu! its easy :) hold down on any game, hit pin to start and your done!</value>
-  </data>
   <data name="MainTheSmallCounterThat.Text" xml:space="preserve">
     <value>The small counter on the app's tile. It shows your unread fort.social notifications while those are on and you're signed in, and otherwise marks new Live Tile content.</value>
   </data>
@@ -143,5 +140,8 @@
   </data>
   <data name="UpdateFailedNoPackageMessage" xml:space="preserve">
     <value>this release doesn't have a download for your phone, have a look on github</value>
+  </data>
+  <data name="LabChatDescription.Text" xml:space="preserve">
+    <value>brings the chat feature from web to your phone :D not all features are fully ready yet.</value>
   </data>
 </root>

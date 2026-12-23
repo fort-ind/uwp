@@ -18,6 +18,8 @@ namespace Fort.ind_UWP
     {
         private const double CompactAvatarSize = 40;
 
+        private const double MessageLabelMinWidth = 420;
+
         private const double FooterMinHeight = 160;
 
         private const double CompactBarInteractiveProgress = 0.75;
@@ -424,12 +426,21 @@ namespace Fort.ind_UWP
         {
             try
             {
+                FitActions();
                 UpdateCollapseMetrics();
             }
             catch (Exception ex)
             {
                 AppLog.Error("SocialProfileView: could not measure the collapsing header", ex);
             }
+        }
+
+        private void FitActions()
+        {
+            var width = HeaderRoot.ActualWidth;
+            if (width <= 0) return;
+
+            MessageLabel.Visibility = width >= MessageLabelMinWidth ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void UpdateCollapseMetrics()

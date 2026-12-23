@@ -61,65 +61,67 @@ namespace Fort.ind_UWP.UiTests
             _session = AppSession.Launch(aumid, Path.Join(repoRoot, "Fort.ind UWP", "Strings", "en-US", "Resources.resw"));
             Line("Launched in " + launched.ElapsedMilliseconds + " ms (pid " + _session.ProcessId + ")");
 
-            string originalTheme = null;
-            try
+            using (_session)
             {
-                if (themes == "both")
+                string originalTheme = null;
+                try
                 {
-                    originalTheme = CurrentTheme();
-                    foreach (var theme in new[] { "ThemeLightRadio", "ThemeDarkRadio" })
+                    if (themes == "both")
                     {
-                        SetTheme(theme);
-                        Walk(theme == "ThemeLightRadio" ? "light" : "dark");
-                    }
-                }
-                else
-                {
-                    Walk("current");
-                }
-            }
-            catch (Exception ex)
-            {
-                _issues.Add("The walk stopped: " + ex.GetType().Name + ": " + ex.Message);
-            }
-            finally
-            {
-                if (originalTheme != null && !_session.HasExited)
-                {
-                    try
-                    {
-                        SetTheme(originalTheme);
-                        var restored = _session.FindByIdNow(originalTheme);
-                        if (restored != null && restored.Patterns.SelectionItem.Pattern.IsSelected.Value)
+                        originalTheme = CurrentTheme();
+                        foreach (var theme in new[] { "ThemeLightRadio", "ThemeDarkRadio" })
                         {
-                            Line("Theme put back to " + originalTheme);
-                        }
-                        else
-                        {
-                            _issues.Add("The theme was not put back to " + originalTheme);
+                            SetTheme(theme);
+                            Walk(theme == "ThemeLightRadio" ? "light" : "dark");
                         }
                     }
-                    catch (Exception ex)
+                    else
                     {
-                        _issues.Add("Could not put the theme back to " + originalTheme + ": " + ex.Message);
+                        Walk("current");
                     }
                 }
+                catch (Exception ex)
+                {
+                    _issues.Add("The walk stopped: " + ex.GetType().Name + ": " + ex.Message);
+                }
+                finally
+                {
+                    if (originalTheme != null && !_session.HasExited)
+                    {
+                        try
+                        {
+                            SetTheme(originalTheme);
+                            var restored = _session.FindByIdNow(originalTheme);
+                            if (restored != null && restored.Patterns.SelectionItem.Pattern.IsSelected.Value)
+                            {
+                                Line("Theme put back to " + originalTheme);
+                            }
+                            else
+                            {
+                                _issues.Add("The theme was not put back to " + originalTheme);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _issues.Add("Could not put the theme back to " + originalTheme + ": " + ex.Message);
+                        }
+                    }
 
-                CollectLoggedErrors(logPath, logStart);
-                _session.Dispose();
-                File.WriteAllText(Path.Join(EnsureOutputFolder(), "report.txt"), _report + Environment.NewLine + string.Join(Environment.NewLine, _issues));
-                TestContext.WriteLine(_report.ToString());
-                TestContext.WriteLine("Screenshots and report: " + _outputFolder);
+                    CollectLoggedErrors(logPath, logStart);
+                }
             }
+
+            File.WriteAllText(Path.Join(EnsureOutputFolder(), "report.txt"), _report + Environment.NewLine + string.Join(Environment.NewLine, _issues));
+            TestContext.WriteLine(_report.ToString());
+            TestContext.WriteLine("Screenshots and report: " + _outputFolder);
 
             Assert.AreEqual(0, _issues.Count, Environment.NewLine + string.Join(Environment.NewLine, _issues) + Environment.NewLine + "Screenshots: " + _outputFolder);
         }
 
         private void Walk(string theme)
         {
-            foreach (var key in NavItemKeys)
+            foreach (var name in NavItemKeys.Select(key => _session.Text(key)))
             {
-                var name = _session.Text(key);
                 var item = _session.NavItem(name);
                 if (item == null || item.IsOffscreen)
                 {
@@ -148,9 +150,8 @@ namespace Fort.ind_UWP.UiTests
                 return _session.Button(firstCategory) != null;
             });
 
-            foreach (var key in SettingsCategoryKeys)
+            foreach (var title in SettingsCategoryKeys.Select(key => _session.Text(key)))
             {
-                var title = _session.Text(key);
                 Open(theme, "Settings - " + title, () =>
                 {
                     var row = _session.Button(title);
@@ -252,15 +253,16 @@ namespace Fort.ind_UWP.UiTests
 
         private static bool IsAlreadyRunning(string installLocation)
         {
-            var processes = Process.GetProcessesByName("Fort.ind UWP");
-            try
+            var found = false;
+            foreach (var running in Process.GetProcessesByName("Fort.ind UWP"))
             {
-                return processes.Any(process => IsFrom(process, installLocation));
+                using (running)
+                {
+                    found |= IsFrom(running, installLocation);
+                }
             }
-            finally
-            {
-                foreach (var process in processes) process.Dispose();
-            }
+
+            return found;
         }
 
         private static bool IsFrom(Process process, string installLocation)

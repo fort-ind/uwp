@@ -187,7 +187,7 @@ namespace Fort.ind_UWP
             try
             {
                 var package = s_package;
-                if (!IsUpgrade(package))
+                if (package == null || !IsUpgrade(package))
                 {
                     AppLog.Warning("UpdateInstallService: refused to install a package from another build");
                     await ClearAsync();
@@ -316,13 +316,11 @@ namespace Fort.ind_UWP
 
         private static bool CanOffer(UpdatePackage package)
         {
-            return IsUpgrade(package) || UpdateService.IsDevelopmentCopy;
+            return package != null && (IsUpgrade(package) || UpdateService.IsDevelopmentCopy);
         }
 
         private static bool IsUpgrade(UpdatePackage package)
         {
-            if (package == null) return false;
-
             var id = Package.Current.Id;
             return package.Upgrades(id.Name, id.Publisher, ArchitectureName(), UpdateService.InstalledVersion());
         }

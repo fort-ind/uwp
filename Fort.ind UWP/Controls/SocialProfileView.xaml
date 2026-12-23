@@ -170,7 +170,7 @@
                                       FontSize="16"
                                       IsTextScaleFactorEnabled="False"
                                       AutomationProperties.AccessibilityView="Raw"/>
-                            <TextBlock x:Uid="SocialProfileMessageLabel"/>
+                            <TextBlock x:Uid="SocialProfileMessageLabel" x:Name="MessageLabel"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="FollowButton"

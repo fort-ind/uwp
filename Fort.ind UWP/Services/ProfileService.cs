@@ -235,6 +235,11 @@ namespace Fort.ind_UWP
                 if (cached == null)
                 {
                     var fetched = await MisskeyAuthService.FetchCurrentUserAsync(token);
+                    if (!string.Equals(await MisskeyAuthService.TryGetTokenAsync(), token, StringComparison.Ordinal))
+                    {
+                        return CurrentUser != null;
+                    }
+
                     if (fetched.Profile == null)
                     {
                         if (fetched.TokenRejected)
@@ -250,6 +255,8 @@ namespace Fort.ind_UWP
                     RaiseAuthStateChanged(true);
                     return true;
                 }
+
+                if (CurrentUser != null) return true;
 
                 CurrentUser = cached;
                 RaiseAuthStateChanged(true);

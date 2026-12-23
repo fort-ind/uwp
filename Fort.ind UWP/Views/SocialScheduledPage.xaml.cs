@@ -32,6 +32,8 @@ namespace Fort.ind_UWP
 
         private bool _released;
 
+        private bool IsReleased => _released;
+
         public SocialScheduledPage()
         {
             this.InitializeComponent();
@@ -143,7 +145,7 @@ namespace Fort.ind_UWP
                 }
 
                 var result = await SocialScheduleService.FetchAsync(_cancellation.Token);
-                if (_released || version != _loadVersion) return;
+                if (IsReleased || version != _loadVersion) return;
 
                 switch (result.Status)
                 {

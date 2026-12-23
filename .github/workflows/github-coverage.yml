@@ -1,0 +1,69 @@
+name: Code Coverage
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+permissions:
+  contents: read
+
+jobs:
+  coverage-csharp:
+    runs-on: windows-2022
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Run unit tests with coverage
+      shell: bash
+      working-directory: tests/UnitTests
+      run: dotnet test --coverage
+
+    - name: Point the report at repository paths
+      shell: pwsh
+      working-directory: tests/UnitTests
+      run: |
+        $report = Get-ChildItem TestResults -Recurse -Filter *.cobertura.xml | Select-Object -First 1
+        if (-not $report) { throw "No cobertura report found" }
+
+        $root = [regex]::Escape("$env:GITHUB_WORKSPACE\")
+        $text = [System.IO.File]::ReadAllText($report.FullName)
+        $text = [regex]::Replace($text, "filename=`"$root([^`"]*)`"", { 'filename="' + $args[0].Groups[1].Value.Replace('\', '/') + '"' })
+        if ($text -match 'filename="[A-Za-z]:') { throw "The report still has paths outside the repository" }
+
+        [System.IO.File]::WriteAllText((Join-Path $PWD "coverage.cobertura.xml"), $text)
+
+    - name: Upload coverage artifact
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+      uses: actions/upload-artifact@v7
+      with:
+        name: coverage-report-csharp
+        path: tests/UnitTests/coverage.cobertura.xml
+
+  upload-coverage-csharp:
+    needs: coverage-csharp
+    if: ${{ !cancelled() && needs.coverage-csharp.result == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      code-quality: write
+    steps:
+      - name: Download coverage artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-report-csharp
+      - uses: actions/upload-code-coverage@v1
+        with:
+          file: coverage.cobertura.xml
+          language: C#
+          label: unit-tests

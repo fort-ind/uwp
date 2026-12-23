@@ -106,5 +106,10 @@ namespace Fort.ind_UWP
         {
             return pageType == typeof(SocialChatPage) || pageType == typeof(SocialChatConversationPage);
         }
+
+        internal void RetitleConversation(string title)
+        {
+            if (ContentFrame.Content is SocialChatConversationPage) TitleSubPage(title);
+        }
     }
 }

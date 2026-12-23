@@ -317,6 +317,7 @@
     <Compile Include="Helpers\MfmText.cs" />
     <Compile Include="Helpers\MiAuthLinks.cs" />
     <Compile Include="Helpers\PanelGap.cs" />
+    <Compile Include="Helpers\DecodeSize.cs" />
     <Compile Include="Helpers\KeyboardRoom.cs" />
     <Compile Include="Helpers\TouchKeyboard.cs" />
     <Compile Include="Helpers\PhoneShellMenu.cs" />

@@ -471,6 +471,8 @@ namespace Fort.ind_UWP
             var width = e.NewSize.Width;
             if (width <= 0) return;
 
+            FitScheduledButton(width);
+
             var height = Math.Round(width / BannerAspectRatio);
             if (double.IsNaN(BannerHost.Height) || Math.Abs(BannerHost.Height - height) >= 1)
             {

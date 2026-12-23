@@ -104,8 +104,7 @@ namespace Fort.ind_UWP
                 _selectingTab = true;
                 try
                 {
-                    if (_showingPeople) PeopleTab.IsChecked = true;
-                    else NotesTab.IsChecked = true;
+                    (_showingPeople ? PeopleTab : NotesTab).IsChecked = true;
                 }
                 finally
                 {

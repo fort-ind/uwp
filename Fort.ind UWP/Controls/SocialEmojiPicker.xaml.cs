@@ -100,6 +100,8 @@ namespace Fort.ind_UWP
 
         private bool _shown;
 
+        private string _searched = "";
+
         public SocialEmojiPicker()
         {
             this.InitializeComponent();
@@ -227,6 +229,7 @@ namespace Fort.ind_UWP
 
             _searchDebounce.Cancel();
             if (SearchBox.Text.Length > 0) SearchBox.Text = "";
+            _searched = "";
 
             FitToWindow(0);
             UpdateToneButton();
@@ -282,6 +285,7 @@ namespace Fort.ind_UWP
 
                     _catalog = catalog;
                     _builtTone = -1;
+                    if (IsLikeOnly) return;
                 }
 
                 var tone = SocialEmojiService.SkinTone;
@@ -294,7 +298,7 @@ namespace Fort.ind_UWP
                     RefreshRecents(tone);
                 }
 
-                ShowGroups(_groups, true);
+                ShowMatches(SearchBox.Text);
             }
             catch (Exception ex)
             {
@@ -516,36 +520,7 @@ namespace Fort.ind_UWP
                 await Task.Delay(AppConstants.SearchDebounceMilliseconds);
                 if (cancellationToken.IsCancellationRequested || _catalog == null || IsLikeOnly) return;
 
-                var trimmed = (query ?? "").Trim().Trim(':');
-                if (trimmed.Length == 0)
-                {
-                    ShowGroups(_groups, true);
-                    return;
-                }
-
-                var tone = SocialEmojiService.SkinTone;
-                var results = new List<SocialEmojiItem>();
-                foreach (var entry in _catalog.Custom)
-                {
-                    if (results.Count >= SearchLimit) break;
-                    if (Allows(entry) && entry.Matches(trimmed)) results.Add(new SocialEmojiItem(entry, tone));
-                }
-
-                foreach (var entry in _catalog.Unicode)
-                {
-                    if (results.Count >= SearchLimit) break;
-                    if (entry.Matches(trimmed)) results.Add(new SocialEmojiItem(entry, tone));
-                }
-
-                var groups = results.Count == 0
-                             ? new SocialEmojiGroup[0]
-                             : new[] { new SocialEmojiGroup(ResultsGroupId, LocalizedStrings.Get("SocialEmojiGroupResults"), results) };
-                ShowGroups(groups, false);
-                AutomationHelper.AnnounceStatus(SearchBox,
-                                                results.Count == 0
-                                                ? LocalizedStrings.Get("SocialEmojiPickerNoResults")
-                                                : LocalizedStrings.Format("SocialEmojiPickerResultsFormat", CountText.Format(results.Count)),
-                                                "SocialEmojiSearch");
+                ShowMatches(query);
             }
             catch (Exception ex)
             {
@@ -553,11 +528,58 @@ namespace Fort.ind_UWP
             }
         }
 
+        private void ShowMatches(string query)
+        {
+            _searched = query ?? "";
+
+            var trimmed = _searched.Trim().Trim(':');
+            if (trimmed.Length == 0)
+            {
+                ShowGroups(_groups, true);
+                return;
+            }
+
+            var tone = SocialEmojiService.SkinTone;
+            var results = new List<SocialEmojiItem>();
+            foreach (var entry in _catalog.Custom)
+            {
+                if (results.Count >= SearchLimit) break;
+                if (Allows(entry) && entry.Matches(trimmed)) results.Add(new SocialEmojiItem(entry, tone));
+            }
+
+            foreach (var entry in _catalog.Unicode)
+            {
+                if (results.Count >= SearchLimit) break;
+                if (entry.Matches(trimmed)) results.Add(new SocialEmojiItem(entry, tone));
+            }
+
+            var groups = results.Count == 0
+                         ? new SocialEmojiGroup[0]
+                         : new[] { new SocialEmojiGroup(ResultsGroupId, LocalizedStrings.Get("SocialEmojiGroupResults"), results) };
+            ShowGroups(groups, false);
+            AutomationHelper.AnnounceStatus(SearchBox,
+                                            results.Count == 0
+                                            ? LocalizedStrings.Get("SocialEmojiPickerNoResults")
+                                            : LocalizedStrings.Format("SocialEmojiPickerResultsFormat", CountText.Format(results.Count)),
+                                            "SocialEmojiSearch");
+        }
+
+        private void FinishSearch()
+        {
+            if (_catalog == null || IsLikeOnly || string.Equals(SearchBox.Text, _searched, StringComparison.Ordinal)) return;
+
+            _searchDebounce.Cancel();
+            ShowMatches(SearchBox.Text);
+            EmojiGrid.UpdateLayout();
+        }
+
         private void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)
         {
             try
             {
                 if (e.Key != VirtualKey.Down && e.Key != VirtualKey.Enter) return;
+
+                FinishSearch();
                 if (!EmojiGrid.IsShown() || EmojiGrid.Items.Count == 0) return;
 
                 if (e.Key == VirtualKey.Enter)
