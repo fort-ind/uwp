@@ -71,6 +71,8 @@ namespace Fort.ind_UWP
 
         private string _quoteId;
 
+        private string _replyId;
+
         private string _replyPlaceholder;
 
         private bool _posting;
@@ -115,27 +117,16 @@ namespace Fort.ind_UWP
 
         public event EventHandler Discarded;
 
+        public event EventHandler PostingEnded;
+
         public SocialComposerMode Mode
         {
             get { return _context.Mode; }
         }
 
-        public bool IsBusy
+        public bool IsPosting
         {
-            get { return _posting || HasUploads; }
-        }
-
-        private bool HasUploads
-        {
-            get
-            {
-                foreach (var item in _attachments)
-                {
-                    if (item.IsUploading) return true;
-                }
-
-                return false;
-            }
+            get { return _posting; }
         }
 
         public static Visibility Shown(bool value)
@@ -227,6 +218,9 @@ namespace Fort.ind_UWP
                 _quoteId = draft.QuoteId;
                 ShowQuote(_context.Quote != null && _context.Quote.Id == _quoteId ? _context.Quote : null);
 
+                _replyId = _context.ReplyTo != null ? _context.ReplyTo.Id : draft.ReplyId;
+                ShowReply();
+
                 PreviewToggle.IsChecked = false;
                 PreviewHost.Visibility = Visibility.Collapsed;
 
@@ -268,7 +262,7 @@ namespace Fort.ind_UWP
                                              GetPoll(),
                                              files,
                                              _quoteId,
-                                             _context.ReplyTo == null ? null : _context.ReplyTo.Id,
+                                             _replyId,
                                              _context.Editing == null ? null : _context.Editing.Id);
         }
 
@@ -654,6 +648,7 @@ namespace Fort.ind_UWP
             Editor.IsReadOnly = posting;
             WarningBox.IsReadOnly = posting;
             UpdateState();
+            if (!posting) PostingEnded?.Invoke(this, EventArgs.Empty);
         }
 
         public void Clear()
@@ -804,6 +799,42 @@ namespace Fort.ind_UWP
             {
                 AppLog.Error("SocialComposer: could not show the quoted note", ex);
             }
+        }
+
+        private async void ShowReply()
+        {
+            try
+            {
+                var replyId = _replyId;
+                if (replyId == null || _context.Mode == SocialComposerMode.Reply)
+                {
+                    ReplyCard.Visibility = Visibility.Collapsed;
+                    return;
+                }
+
+                ReplyHeader.Text = LocalizedStrings.Get("SocialReplyingToNote");
+                RemoveReplyButton.Visibility = Shown(_context.Editing == null);
+                ReplyCard.Visibility = Visibility.Visible;
+
+                var result = await SocialContentService.FetchNoteAsync(replyId, CancellationToken.None);
+                if (result.Status != SocialApiStatus.Ok || _replyId != replyId || result.Value.User == null) return;
+
+                ReplyHeader.Text = LocalizedStrings.Format("SocialReplyingToFormat", result.Value.User.Handle);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialComposer: could not show the note replied to", ex);
+            }
+        }
+
+        private void RemoveReplyButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_posting) return;
+
+            _replyId = null;
+            ReplyCard.Visibility = Visibility.Collapsed;
+            OnEdited();
+            Editor.Focus(FocusState.Programmatic);
         }
 
         private void RemoveQuoteButton_Click(object sender, RoutedEventArgs e)

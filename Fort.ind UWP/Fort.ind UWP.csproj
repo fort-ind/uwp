@@ -323,6 +323,7 @@
     <Compile Include="Helpers\PhoneStatusBar.cs" />
     <Compile Include="Helpers\RelativeTime.cs" />
     <Compile Include="Helpers\ScrollToStart.cs" />
+    <Compile Include="Helpers\SocialIds.cs" />
     <Compile Include="Helpers\SocialLinks.cs" />
     <Compile Include="Helpers\UnreadText.cs" />
     <Compile Include="Helpers\SocialMenus.cs" />

@@ -247,9 +247,10 @@ namespace Fort.ind_UWP
             var fileId = pending.PendingFile == null ? null : pending.PendingFile.Id;
             var result = await SocialChatService.SendAsync(key, pending.PendingText, fileId, CancellationToken.None);
             var showing = Still(key) && _items.Contains(pending);
-            if (result.Status != SocialApiStatus.Ok && !(showing && _isLoaded && _presented) && !string.IsNullOrEmpty(pending.PendingText))
+            if (result.Status != SocialApiStatus.Ok && !(showing && _isLoaded && _presented))
             {
-                ReturnUnsent(key, account, pending);
+                if (pending.PendingFile != null) KeepUnsent(key, account, pending, SocialChatService.SendFailureText(result.Status, result.ErrorCode));
+                else ReturnUnsent(key, account, pending);
                 return;
             }
 
@@ -286,15 +287,57 @@ namespace Fort.ind_UWP
             AutomationHelper.AnnounceStatus(this, LocalizedStrings.Format("SocialChatNotSentFormat", reason), "SocialChatNotSent");
         }
 
-        private void ReturnUnsent(string key, string account, SocialChatMessageItem pending)
+        private void Withdraw(SocialChatMessageItem pending)
         {
             pending.RetryRequested -= Pending_RetryRequested;
-            if (_items.Remove(pending))
+            if (!_items.Remove(pending)) return;
+
+            Relayout();
+            UpdateEmptyState();
+        }
+
+        private void KeepUnsent(string key, string account, SocialChatMessageItem pending, string reason)
+        {
+            Withdraw(pending);
+            if (!SocialContentService.IsCurrentAccount(account) || !LabsService.ChatEnabled) return;
+
+            SocialChatService.KeepUnsent(key, new SocialChatUnsent(pending.PendingText, pending.PendingFile, reason));
+        }
+
+        private void KeepFailed()
+        {
+            if (_key == null) return;
+
+            foreach (var item in _items.Where(entry => entry.State == SocialChatSendState.Failed).ToList())
             {
-                Relayout();
-                UpdateEmptyState();
+                KeepUnsent(_key, _account, item, item.FailureText);
+            }
+        }
+
+        private void ShowUnsent()
+        {
+            if (_key == null || LoadingRing.IsActive || StateButton.IsShown()) return;
+
+            var unsent = SocialChatService.TakeUnsent(_key);
+            if (unsent.Count == 0) return;
+
+            foreach (var message in unsent)
+            {
+                var pending = SocialChatMessageItem.CreatePending(message.Text, message.File, _emojis ?? SocialContentService.CachedEmojiMap,
+                                                                  _account, IsRoom);
+                Track(pending);
+                pending.RetryRequested += Pending_RetryRequested;
+                pending.MarkFailed(message.Reason);
+                _items.Add(pending);
             }
 
+            Relayout();
+            UpdateEmptyState();
+        }
+
+        private void ReturnUnsent(string key, string account, SocialChatMessageItem pending)
+        {
+            Withdraw(pending);
             if (SocialContentService.IsCurrentAccount(account)) SocialChatService.ReturnToDraft(key, pending.PendingText);
         }
     }

@@ -142,9 +142,12 @@ namespace Fort.ind_UWP
                 unanswered.Add(check);
                 using (var patienceCts = new CancellationTokenSource())
                 {
-                    await Task.WhenAny(FillAsync(check, signIn.Session), Task.Delay(CheckPatience, patienceCts.Token));
+                    await Task.WhenAny(FillAsync(check, signIn.Session), Task.Delay(CheckPatience, patienceCts.Token), completion.Task);
                     patienceCts.Cancel();
                 }
+
+                var hasEnded = completion.Task.IsCompleted;
+                if (hasEnded && !await completion.Task) return Cancelled(checks);
 
                 var completed = unanswered.Where(ask => ask.IsDone).ToList();
                 foreach (var ask in completed) unanswered.Remove(ask);
@@ -158,6 +161,8 @@ namespace Fort.ind_UWP
                     ClearPending(signIn.Session);
                     return result;
                 }
+
+                if (hasEnded) return await FinishCalledBackAsync(signIn.Session, checks);
 
                 var isAnswered = answers.Any(answer => answer != null);
                 if (isAnswered && checks % ChecksPerLogLine == 1)
@@ -201,13 +206,23 @@ namespace Fort.ind_UWP
 
                 if (completion.Task.IsCompleted)
                 {
-                    var isCalledBack = await completion.Task;
-                    AppLog.Info($"MisskeyAuthService: stopped waiting after {checks} checks ({(isCalledBack ? "called back" : "cancelled or replaced")})");
-                    return isCalledBack
-                           ? await CompleteSessionAsync(signIn.Session)
-                           : MisskeyAuthResult.Failed("SignInErrorCancelled");
+                    return await completion.Task
+                           ? await FinishCalledBackAsync(signIn.Session, checks)
+                           : Cancelled(checks);
                 }
             }
+        }
+
+        private static MisskeyAuthResult Cancelled(int checks)
+        {
+            AppLog.Info($"MisskeyAuthService: stopped waiting after {checks} checks (cancelled or replaced)");
+            return MisskeyAuthResult.Failed("SignInErrorCancelled");
+        }
+
+        private static Task<MisskeyAuthResult> FinishCalledBackAsync(string session, int checks)
+        {
+            AppLog.Info($"MisskeyAuthService: stopped waiting after {checks} checks (called back)");
+            return CompleteSessionAsync(session);
         }
 
         private static async Task FillAsync(SignInAsk ask, string session)

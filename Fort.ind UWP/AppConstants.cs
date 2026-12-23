@@ -250,6 +250,7 @@ namespace Fort.ind_UWP
         public const string SettingSocialChatToastedIds = "SocialChatToastedIds";
         public const string SettingSocialChatFailedReply = "SocialChatFailedReply";
         public const int SocialChatPageSize = 30;
+        public const int SocialChatCatchUpPageLimit = 10;
         public const int SocialChatSearchLimit = 100;
         public const int SocialChatSearchMaxLength = 256;
         public const int SocialChatFocusPageLimit = 20;

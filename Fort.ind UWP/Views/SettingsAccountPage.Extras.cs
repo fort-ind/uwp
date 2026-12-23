@@ -124,8 +124,8 @@ namespace Fort.ind_UWP
                 _loadingPrivacy = false;
             }
 
-            MutedWordsEditor.Show(settings.MutedWords.ToEditorText());
-            HardMutedWordsEditor.Show(settings.HardMutedWords.ToEditorText());
+            MutedWordsEditor.Show(settings.MutedWords);
+            HardMutedWordsEditor.Show(settings.HardMutedWords);
             MutedInstancesEditor.Show(SocialMuteListEditor.HostsToText(settings.MutedInstances));
         }
 

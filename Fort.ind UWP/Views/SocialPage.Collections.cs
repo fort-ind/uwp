@@ -18,6 +18,8 @@ namespace Fort.ind_UWP
 
         private static string LastAntennaId { get; set; }
 
+        private static string LastCollectionsUserId { get; set; }
+
         private IReadOnlyList<SocialCollection> _lists = NoCollections;
 
         private IReadOnlyList<SocialCollection> _antennas = NoCollections;
@@ -95,6 +97,7 @@ namespace Fort.ind_UWP
             var feed = _collections;
             feed.Version++;
             feed.Requested = true;
+            feed.NewestSeenId = null;
             feed.Items.ReplaceAll(new SocialNoteItem[0], false);
             ClearPending(feed);
             CollectionMoreButton.IsEnabled = collection != null && collection.Kind == SocialCollectionKind.List;
@@ -172,8 +175,12 @@ namespace Fort.ind_UWP
             _antennas = NoCollections;
             _collections.SourceId = null;
             _antennaFlagsVersion++;
-            LastListId = null;
-            LastAntennaId = null;
+            if (!string.Equals(_shownUserId, LastCollectionsUserId, StringComparison.Ordinal))
+            {
+                LastCollectionsUserId = _shownUserId;
+                LastListId = null;
+                LastAntennaId = null;
+            }
 
             _changingCollection = true;
             try

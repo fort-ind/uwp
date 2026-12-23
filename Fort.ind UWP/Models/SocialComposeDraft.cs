@@ -184,6 +184,11 @@ namespace Fort.ind_UWP
             };
         }
 
+        public SocialComposeDraft WithFiles(IReadOnlyList<SocialDriveFile> files)
+        {
+            return Create(Text, ContentWarning, Visibility, LocalOnly, Recipients, ReactionAcceptance, Poll, files, QuoteId, ReplyId, EditId);
+        }
+
         public static SocialComposeDraft FromNote(SocialNote note, IReadOnlyList<SocialUser> recipients, bool keepIdentity)
         {
             if (note == null) return Empty;

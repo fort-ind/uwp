@@ -459,10 +459,7 @@ namespace Fort.ind_UWP
                          : await SocialApiService.SendChatMessageAsync(token, key, text, null, cancellationToken);
             if (result.Status == SocialApiStatus.Ok)
             {
-                SocialChatService.ApplySent(key, result.Value);
-                if (roomId != null) await SocialApiService.GetChatRoomTimelineAsync(token, roomId, null, null, 1, cancellationToken);
-                else await SocialApiService.GetChatTimelineAsync(token, key, null, null, 1, cancellationToken);
-                SocialChatService.MarkRead(key);
+                await MarkChatReadAsync(key, token, result.Value, cancellationToken);
                 return null;
             }
 
@@ -473,6 +470,28 @@ namespace Fort.ind_UWP
             }
 
             return SocialChatService.SendFailureText(result.Status, result.ErrorCode);
+        }
+
+        private static async Task MarkChatReadAsync(string key, string token, SocialChatMessage sent, CancellationToken cancellationToken)
+        {
+            try
+            {
+                SocialChatService.ApplySent(key, sent);
+
+                var roomId = SocialChatKeys.RoomIdOf(key);
+                var read = roomId != null
+                           ? await SocialApiService.GetChatRoomTimelineAsync(token, roomId, null, null, 1, cancellationToken)
+                           : await SocialApiService.GetChatTimelineAsync(token, key, null, null, 1, cancellationToken);
+                if (read.Status == SocialApiStatus.Ok) SocialChatService.MarkRead(key);
+            }
+            catch (OperationCanceledException)
+            {
+                AppLog.Warning("SocialToastActions: the chat reply was sent, but there was no time left to mark the chat read");
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialToastActions: the chat reply was sent, but marking the chat read failed", ex);
+            }
         }
 
         private static void ShowChatReplyFailed(string key, string account, string text, string reason)

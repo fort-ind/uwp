@@ -14,6 +14,7 @@
                               DraftChanged="Composer_DraftChanged"
                               Posted="Composer_Posted"
                               Scheduled="Composer_Scheduled"
-                              Discarded="Composer_Discarded"/>
+                              Discarded="Composer_Discarded"
+                              PostingEnded="Composer_PostingEnded"/>
     </Grid>
 </Page>

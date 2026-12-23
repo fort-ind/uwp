@@ -187,6 +187,17 @@ namespace Fort.ind_UWP
             return new SocialPoll(Multiple, ExpiresAt, choices);
         }
 
+        public SocialPoll WithoutMyVote(int index)
+        {
+            if (index < 0 || index >= Choices.Count || !Choices[index].IsVoted) return this;
+
+            var choices = Choices.Select((choice, i) => i == index
+                                                        ? new SocialPollChoice(choice.Text, Math.Max(0, choice.Votes - 1), false)
+                                                        : choice)
+                                 .ToList();
+            return new SocialPoll(Multiple, ExpiresAt, choices);
+        }
+
         internal static SocialPoll FromJson(JObject obj)
         {
             if (obj == null) return null;

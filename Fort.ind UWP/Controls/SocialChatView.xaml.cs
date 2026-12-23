@@ -80,6 +80,8 @@ namespace Fort.ind_UWP
 
         private bool _missedWhileAway;
 
+        private string _catchUpFrom;
+
         private int _generation;
 
         private int _memberCount;
@@ -177,6 +179,7 @@ namespace Fort.ind_UWP
                 }
 
                 SyncDraft();
+                ShowUnsent();
                 if (args.FocusMessageId != null)
                 {
                     _focusMessageId = args.FocusMessageId;
@@ -262,6 +265,7 @@ namespace Fort.ind_UWP
         {
             SaveDraft();
             Detach();
+            KeepFailed();
             CancelLoad();
             _readDebounce.Cancel();
             ClearAttachment(true);
@@ -270,8 +274,10 @@ namespace Fort.ind_UWP
 
         private void ResetConversation()
         {
+            KeepFailed();
             _generation++;
             _missedWhileAway = false;
+            _catchUpFrom = null;
             CancelLoad();
             _readDebounce.Cancel();
             ClearAttachment(true);
@@ -310,7 +316,12 @@ namespace Fort.ind_UWP
                 UpdateActive();
                 UpdatePanelMode(ActualWidth);
                 SyncDraft();
-                if (_key != null && _items.Count > 0) CatchUpInBackground(false);
+                ShowUnsent();
+                if (_key != null && _items.Count > 0)
+                {
+                    RememberCatchUpPoint();
+                    CatchUpInBackground(false);
+                }
             }
             catch (Exception ex)
             {
@@ -461,6 +472,7 @@ namespace Fort.ind_UWP
                 ShowLoading(false);
                 UpdateEmptyState();
                 UpdateComposer();
+                ShowUnsent();
                 if (_focusMessageId != null)
                 {
                     SeekFocusInBackground();
@@ -767,13 +779,27 @@ namespace Fort.ind_UWP
                 if (generation != _generation || !Still(key)) return;
                 if (onlyWhileActive && !IsActiveConversation) return;
 
-                var newest = _items.LastOrDefault(item => item.Id != null);
-                var result = await SocialChatService.FetchTimelineAsync(key, newest == null ? null : newest.Id, null, CancellationToken.None);
-                if (generation != _generation || result.Status != SocialApiStatus.Ok) return;
-
-                foreach (var message in result.Value.OrderBy(message => message.CreatedAt))
+                var from = _catchUpFrom ?? NewestHeldId();
+                _catchUpFrom = from;
+                for (var page = 0; page < AppConstants.SocialChatCatchUpPageLimit; page++)
                 {
-                    AddMessage(message);
+                    var result = await SocialChatService.FetchTimelineAsync(key, from, null, CancellationToken.None);
+                    if (generation != _generation || result.Status != SocialApiStatus.Ok) return;
+
+                    foreach (var message in result.Value.OrderBy(message => message.CreatedAt))
+                    {
+                        AddMessage(message);
+                    }
+
+                    var newest = SocialIds.Newest(from, result.Value.Select(message => message.Id));
+                    if (from == null || result.Value.Count < AppConstants.SocialChatPageSize || string.Equals(newest, from, StringComparison.Ordinal))
+                    {
+                        _catchUpFrom = null;
+                        return;
+                    }
+
+                    from = newest;
+                    _catchUpFrom = from;
                 }
             }
             catch (OperationCanceledException)
@@ -786,9 +812,21 @@ namespace Fort.ind_UWP
             }
         }
 
+        private string NewestHeldId()
+        {
+            return SocialIds.Newest(null, _items.Select(item => item.Id));
+        }
+
+        private void RememberCatchUpPoint()
+        {
+            if (_catchUpFrom == null) _catchUpFrom = NewestHeldId();
+        }
+
         private void CatchUpAfterReconnect()
         {
             if (_key == null || LoadingRing.IsActive) return;
+
+            RememberCatchUpPoint();
 
             if (_items.Count == 0 && StateButton.IsShown())
             {
@@ -868,6 +906,7 @@ namespace Fort.ind_UWP
                     break;
                 case SocialChatChangeKind.Draft:
                     SyncDraft();
+                    ShowUnsent();
                     break;
             }
         }

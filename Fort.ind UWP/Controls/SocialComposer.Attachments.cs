@@ -293,7 +293,7 @@ namespace Fort.ind_UWP
                     result = await SocialApiService.UploadFileAsync(token, stream, item.Name, item.ContentType, false, progress, cancellation.Token);
                 }
 
-                if (!_attachments.Contains(item)) return;
+                if (!_attachments.Contains(item) && !item.IsParked) return;
 
                 if (result.Status == SocialApiStatus.Ok)
                 {
@@ -348,6 +348,28 @@ namespace Fort.ind_UWP
                 {
                     AppLog.Error("SocialComposer: could not cancel an upload", ex);
                 }
+            }
+        }
+
+        public IReadOnlyList<SocialAttachmentItem> ParkUnfinished()
+        {
+            var unfinished = _attachments.Where(item => item.IsUploading || item.State == SocialAttachmentState.Failed).ToList();
+            foreach (var item in unfinished)
+            {
+                item.IsParked = true;
+            }
+
+            return unfinished;
+        }
+
+        public void Unpark(IEnumerable<SocialAttachmentItem> items)
+        {
+            foreach (var item in items)
+            {
+                item.IsParked = false;
+                var held = _attachments.Contains(item)
+                           || (item.File != null && _attachments.Any(shown => shown.File != null && shown.File.Id == item.File.Id));
+                if (!held) _attachments.Add(item);
             }
         }
 

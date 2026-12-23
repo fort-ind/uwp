@@ -1,11 +1,28 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.Globalization;
 
 namespace Fort.ind_UWP
 {
+    public sealed class SocialNewerNotes
+    {
+        public SocialNewerNotes(IReadOnlyList<SocialNote> notes, string newestId, bool isFullPage)
+        {
+            Notes = notes;
+            NewestId = newestId;
+            IsFullPage = isFullPage;
+        }
+
+        public IReadOnlyList<SocialNote> Notes { get; private set; }
+
+        public string NewestId { get; private set; }
+
+        public bool IsFullPage { get; private set; }
+    }
+
     public static class SocialContentService
     {
         private const int HardMuteExtraPages = 4;
@@ -98,28 +115,37 @@ namespace Fort.ind_UWP
             }
         }
 
-        public static Task<SocialApiResult<IReadOnlyList<SocialNote>>> FetchTimelineAsync(
-            SocialTimeline timeline, string sourceId, SocialTimelineFilter filter, string untilId, CancellationToken cancellationToken)
+        public static async Task<SocialApiResult<SocialNewerNotes>> FetchNewerTimelineAsync(
+            SocialTimeline timeline, string sourceId, SocialTimelineFilter filter, string sinceId, CancellationToken cancellationToken)
         {
-            return FetchTimelineAsync(timeline, sourceId, filter, null, untilId, cancellationToken);
+            var token = await MisskeyAuthService.TryGetTokenAsync();
+            var result = await SocialApiService.GetTimelineAsync(token, timeline, sourceId, filter, sinceId, null,
+                                                                 AppConstants.SocialFeedPageSize, cancellationToken);
+            if (result.Status != SocialApiStatus.Ok || result.Value == null)
+            {
+                return SocialApiResult<SocialNewerNotes>.Failed(result.Status, result.ErrorCode);
+            }
+
+            return SocialApiResult<SocialNewerNotes>.Succeeded(
+                new SocialNewerNotes(SocialWordMuteService.WithoutHardMuted(result.Value),
+                                     SocialIds.Newest(null, result.Value.Select(note => note.Id)),
+                                     result.Value.Count >= AppConstants.SocialFeedPageSize));
         }
 
         public static async Task<SocialApiResult<IReadOnlyList<SocialNote>>> FetchTimelineAsync(
-            SocialTimeline timeline, string sourceId, SocialTimelineFilter filter, string sinceId, string untilId,
-            CancellationToken cancellationToken)
+            SocialTimeline timeline, string sourceId, SocialTimelineFilter filter, string untilId, CancellationToken cancellationToken)
         {
             var token = await MisskeyAuthService.TryGetTokenAsync();
-            var ascending = !string.IsNullOrEmpty(sinceId) && string.IsNullOrEmpty(untilId);
             for (var round = 0; ; round++)
             {
-                var result = await SocialApiService.GetTimelineAsync(token, timeline, sourceId, filter, sinceId, untilId,
+                var result = await SocialApiService.GetTimelineAsync(token, timeline, sourceId, filter, null, untilId,
                                                                      AppConstants.SocialFeedPageSize, cancellationToken);
                 if (result.Status != SocialApiStatus.Ok || result.Value == null || result.Value.Count == 0) return result;
 
                 var kept = SocialWordMuteService.WithoutHardMuted(result.Value);
                 if (ReferenceEquals(kept, result.Value)) return result;
 
-                if (kept.Count > 0 || round >= HardMuteExtraPages || ascending) return SocialApiResult<IReadOnlyList<SocialNote>>.Succeeded(kept);
+                if (kept.Count > 0 || round >= HardMuteExtraPages) return SocialApiResult<IReadOnlyList<SocialNote>>.Succeeded(kept);
 
                 untilId = result.Value[result.Value.Count - 1].Id;
             }

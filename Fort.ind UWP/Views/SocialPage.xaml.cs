@@ -122,8 +122,8 @@ namespace Fort.ind_UWP
             SetUpPhoneCommands();
             _signedInPivotItems = new[] { ForYouPivotItem, FollowingPivotItem, LocalPivotItem, HybridPivotItem, GlobalPivotItem, CollectionsPivotItem, NotificationsPivotItem };
 
-            _notifications = new SocialFeedCollection<SocialFeedItem>(LoadMoreNotificationsAsync, SocialFeedPaging.FullPage, true);
-            _mentions = new SocialFeedCollection<SocialFeedItem>(LoadMoreMentionsAsync, SocialFeedPaging.FullPage, true);
+            _notifications = new SocialFeedCollection<SocialFeedItem>(LoadMoreNotificationsAsync, SocialFeedPaging.NonEmpty, true);
+            _mentions = new SocialFeedCollection<SocialFeedItem>(LoadMoreMentionsAsync, SocialFeedPaging.NonEmpty, true);
             NotificationsList.ItemsSource = _notifications;
             MentionsList.ItemsSource = _mentions;
 
@@ -387,6 +387,7 @@ namespace Fort.ind_UWP
             {
                 feed.Version++;
                 feed.Requested = false;
+                feed.NewestSeenId = null;
                 feed.Items.ReplaceAll(new SocialNoteItem[0], false);
                 ClearPending(feed);
             }
@@ -545,7 +546,7 @@ namespace Fort.ind_UWP
 
                 var items = SocialFeedItem.FromNotifications(result.Value, unreadAtOpen, SocialNotificationService.GroupsNotifications);
 
-                _notifications.ReplaceAll(items, result.Value.Count >= AppConstants.SocialFeedPageSize);
+                _notifications.ReplaceAll(items, result.Value.Count > 0);
                 SetNotificationsState(items.Count == 0 ? FeedState.Empty : FeedState.Ready);
                 return true;
             }
@@ -586,7 +587,7 @@ namespace Fort.ind_UWP
                 }
 
                 var items = FeedItemsFromNotes(result.Value);
-                _mentions.ReplaceAll(items, result.Value.Count >= AppConstants.SocialFeedPageSize);
+                _mentions.ReplaceAll(items, result.Value.Count > 0);
                 SetMentionsState(items.Count == 0 ? FeedState.Empty : FeedState.Ready);
                 return true;
             }

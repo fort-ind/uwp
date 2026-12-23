@@ -148,13 +148,16 @@ namespace Fort.ind_UWP
             _firstPageCount = items.Count;
         }
 
-        public void InsertNewest(IReadOnlyList<T> newestFirst)
+        public void InsertNewest(IReadOnlyList<T> newestFirst, Func<T, T, bool> staysAbove)
         {
             if (newestFirst == null || newestFirst.Count == 0) return;
 
             for (var i = newestFirst.Count - 1; i >= 0; i--)
             {
-                Insert(0, newestFirst[i]);
+                var arriving = newestFirst[i];
+                var index = 0;
+                while (index < Count && staysAbove(this[index], arriving)) index++;
+                Insert(index, arriving);
             }
 
             if (!_capped) return;

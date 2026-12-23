@@ -13,6 +13,7 @@ namespace Fort.ind_UWP
         Unreacted,
         Replied,
         PollVoted,
+        PollVoteUndone,
         Deleted,
         Renoted,
         Unrenoted,
@@ -111,6 +112,13 @@ namespace Fort.ind_UWP
             if (string.IsNullOrEmpty(noteId) || choice < 0) return null;
 
             return new SocialNoteChange(SocialNoteChangeKind.PollVoted, noteId) { ChoiceIndex = choice, UserId = userId };
+        }
+
+        public static SocialNoteChange PollVoteUndone(string noteId, string userId, int choice)
+        {
+            if (string.IsNullOrEmpty(noteId) || choice < 0) return null;
+
+            return new SocialNoteChange(SocialNoteChangeKind.PollVoteUndone, noteId) { ChoiceIndex = choice, UserId = userId };
         }
 
         public static SocialNoteChange Renoted(string noteId, string userId, string renoteId)

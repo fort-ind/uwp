@@ -497,6 +497,9 @@ namespace Fort.ind_UWP
                 case SocialNoteChangeKind.PollVoted:
                     ApplyPollVoted(change);
                     break;
+                case SocialNoteChangeKind.PollVoteUndone:
+                    ApplyPollVoteUndone(change);
+                    break;
                 case SocialNoteChangeKind.Deleted:
                     if (_isDeleted) return;
                     _isDeleted = true;
@@ -644,6 +647,17 @@ namespace Fort.ind_UWP
             if (mine && _poll.Choices[change.ChoiceIndex].IsVoted) return;
 
             _poll = _poll.WithVote(change.ChoiceIndex, mine);
+            OnPropertyChanged("Poll");
+        }
+
+        private void ApplyPollVoteUndone(SocialNoteChange change)
+        {
+            if (_poll == null || !IsMe(change.UserId)) return;
+
+            var poll = _poll.WithoutMyVote(change.ChoiceIndex);
+            if (ReferenceEquals(poll, _poll)) return;
+
+            _poll = poll;
             OnPropertyChanged("Poll");
         }
 

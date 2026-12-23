@@ -97,6 +97,22 @@ namespace Fort.ind_UWP
         }
     }
 
+    public sealed class SocialChatUnsent
+    {
+        public SocialChatUnsent(string text, SocialDriveFile file, string reason)
+        {
+            Text = text;
+            File = file;
+            Reason = reason;
+        }
+
+        public string Text { get; private set; }
+
+        public SocialDriveFile File { get; private set; }
+
+        public string Reason { get; private set; }
+    }
+
     public sealed class SocialChatTimelinePage
     {
         internal SocialChatTimelinePage(IReadOnlyList<SocialChatMessage> messages, bool reachedOldest, bool olderUnavailable)
@@ -138,6 +154,9 @@ namespace Fort.ind_UWP
         private static readonly Dictionary<int, string> s_active = new Dictionary<int, string>();
 
         private static readonly Dictionary<string, string> s_drafts = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        private static readonly Dictionary<string, List<SocialChatUnsent>> s_unsent =
+            new Dictionary<string, List<SocialChatUnsent>>(StringComparer.Ordinal);
 
         private static readonly Dictionary<string, SocialChatRoom> s_rooms = new Dictionary<string, SocialChatRoom>(StringComparer.Ordinal);
 
@@ -700,6 +719,37 @@ namespace Fort.ind_UWP
             Raise(SocialChatChange.ForDraft(key));
         }
 
+        public static void KeepUnsent(string key, SocialChatUnsent unsent)
+        {
+            if (string.IsNullOrEmpty(key) || unsent == null) return;
+
+            lock (s_lock)
+            {
+                List<SocialChatUnsent> kept;
+                if (!s_unsent.TryGetValue(key, out kept))
+                {
+                    kept = new List<SocialChatUnsent>();
+                    s_unsent[key] = kept;
+                }
+
+                kept.Add(unsent);
+            }
+
+            Raise(SocialChatChange.ForDraft(key));
+        }
+
+        public static IReadOnlyList<SocialChatUnsent> TakeUnsent(string key)
+        {
+            lock (s_lock)
+            {
+                List<SocialChatUnsent> kept;
+                if (string.IsNullOrEmpty(key) || !s_unsent.TryGetValue(key, out kept)) return new SocialChatUnsent[0];
+
+                s_unsent.Remove(key);
+                return kept;
+            }
+        }
+
         public static string DraftFor(string key)
         {
             if (string.IsNullOrEmpty(key)) return null;
@@ -1066,6 +1116,7 @@ namespace Fort.ind_UWP
             {
                 s_rooms.Remove(roomId);
                 s_drafts.Remove(key);
+                s_unsent.Remove(key);
                 unreadChanged = s_unread.Remove(key);
             }
 
@@ -1186,6 +1237,7 @@ namespace Fort.ind_UWP
                 s_seen.Clear();
                 s_seenOrder.Clear();
                 s_drafts.Clear();
+                s_unsent.Clear();
                 s_rooms.Clear();
                 s_invitations = new SocialChatInvitation[0];
             }

@@ -10,7 +10,7 @@ namespace Fort.ind_UWP.Tests
         private static SocialMuteWordSet FromEditor(string text)
         {
             string badLine;
-            var set = SocialMuteWordSet.FromEditorText(text, out badLine);
+            var set = SocialMuteWordSet.FromEditorText(text, new string[0], out badLine);
             Assert.IsNull(badLine);
             return set;
         }
@@ -42,12 +42,35 @@ namespace Fort.ind_UWP.Tests
         }
 
         [TestMethod]
-        public void InvalidAndBareStringsFromTheServerAreDropped()
+        public void BareStringsAndEmptyRulesFromTheServerAreDropped()
         {
-            var set = SocialMuteWordSet.FromJson(JArray.Parse("[\"/(/\", \"plain\", [], [\"\"]]"));
+            var set = SocialMuteWordSet.FromJson(JArray.Parse("[\"plain\", [], [\"\"]]"));
 
             Assert.AreEqual(0, set.Count);
             Assert.AreSame(SocialMuteWordSet.Empty, set);
+        }
+
+        [TestMethod]
+        public void PatternsOnlyJavaScriptUnderstandsAreKeptButMatchNothing()
+        {
+            const string json = "[[\"foo\"],\"/[^]x{2,1}(/u\",\"/ba+z/i\"]";
+            var set = SocialMuteWordSet.FromJson(JArray.Parse(json));
+
+            CollectionAssert.AreEqual(new[] { "/[^]x{2,1}(/u" }, set.UnsupportedSources.ToArray());
+            CollectionAssert.AreEqual(new[] { "foo", "baz" }, set.Match("foo baz").ToArray());
+            Assert.AreEqual(json, JsonText.Write(set.ToJson()));
+        }
+
+        [TestMethod]
+        public void SavingAnotherRuleKeepsThePatternsThatCannotRunHere()
+        {
+            var set = SocialMuteWordSet.FromJson(JArray.Parse("[\"/(/\"]"));
+
+            string badLine;
+            var edited = SocialMuteWordSet.FromEditorText(set.ToEditorText() + "\rnew", set.UnsupportedSources, out badLine);
+
+            Assert.IsNull(badLine);
+            Assert.AreEqual("[\"/(/\",[\"new\"]]", JsonText.Write(edited.ToJson()));
         }
 
         [TestMethod]
@@ -71,7 +94,7 @@ namespace Fort.ind_UWP.Tests
         public void EditorReportsTheBadLine()
         {
             string badLine;
-            var set = SocialMuteWordSet.FromEditorText("fine\r/(/", out badLine);
+            var set = SocialMuteWordSet.FromEditorText("fine\r/(/", new string[0], out badLine);
 
             Assert.IsNull(set);
             Assert.AreEqual("/(/", badLine);

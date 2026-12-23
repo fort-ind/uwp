@@ -454,6 +454,7 @@ namespace Fort.ind_UWP
 
                 var token = await MisskeyAuthService.TryGetTokenAsync();
                 SocialApiResult<bool> failure = null;
+                var counted = 0;
                 foreach (var choice in valid)
                 {
                     var result = await SocialApiService.VoteAsync(token, noteId, choice, CancellationToken.None);
@@ -462,9 +463,17 @@ namespace Fort.ind_UWP
                         failure = result;
                         break;
                     }
+
+                    counted++;
                 }
 
-                await RefreshAsync(noteId);
+                if (!await RefreshAsync(noteId) && failure != null)
+                {
+                    foreach (var choice in valid.Skip(counted))
+                    {
+                        SocialNoteService.Raise(SocialNoteChange.PollVoteUndone(noteId, me, choice));
+                    }
+                }
 
                 if (failure == null)
                 {
@@ -498,16 +507,20 @@ namespace Fort.ind_UWP
             return LocalizedStrings.Format("SocialVoteDialogBodyMultipleFormat", list);
         }
 
-        public static async Task RefreshAsync(string noteId)
+        public static async Task<bool> RefreshAsync(string noteId)
         {
             try
             {
                 var result = await SocialContentService.FetchNoteAsync(noteId, CancellationToken.None);
-                if (result.Status == SocialApiStatus.Ok) SocialNoteService.Raise(SocialNoteChange.Snapshot(result.Value));
+                if (result.Status != SocialApiStatus.Ok) return false;
+
+                SocialNoteService.Raise(SocialNoteChange.Snapshot(result.Value));
+                return true;
             }
             catch (Exception ex)
             {
                 AppLog.Error("SocialNoteActionService: could not refresh the note", ex);
+                return false;
             }
         }
 

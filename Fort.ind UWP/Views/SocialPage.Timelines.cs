@@ -77,6 +77,10 @@ namespace Fort.ind_UWP
 
             public string LiveKey { get; set; }
 
+            public string NewestSeenId { get; set; }
+
+            public bool IsCaughtUp { get; set; }
+
             public Button Pill { get; set; }
 
             public TextBlock PillText { get; set; }
@@ -161,6 +165,8 @@ namespace Fort.ind_UWP
 
                 var items = SocialNoteItem.CreateAll(result.Value, emojis, false);
                 feed.Items.ReplaceAll(items, result.Value.Count > 0);
+                feed.NewestSeenId = SocialIds.Newest(null, result.Value.Select(note => note.Id));
+                feed.IsCaughtUp = true;
                 ClearPending(feed);
                 feed.FreshSinceLoad = true;
                 SetTimelineState(feed, items.Count == 0 ? FeedState.Empty : FeedState.Ready);

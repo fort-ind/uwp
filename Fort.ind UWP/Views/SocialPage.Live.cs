@@ -116,6 +116,7 @@ namespace Fort.ind_UWP
                 var feed = _liveFeed;
                 if (feed == null || !feed.CanTakePosts || !string.Equals(feed.LiveKey, e.Key, StringComparison.Ordinal)) return;
 
+                if (feed.IsCaughtUp && e.Note != null) feed.NewestSeenId = SocialIds.Newest(feed.NewestSeenId, new[] { e.Note.Id });
                 AcceptNewNotes(feed, new[] { e.Note });
             });
         }
@@ -160,19 +161,19 @@ namespace Fort.ind_UWP
             {
                 if (!feed.CanTakePosts || feed.Items.HasDroppedHead) return;
 
-                if (feed.Items.Count == 0)
+                if (feed.Items.Count == 0 || feed.NewestSeenId == null)
                 {
                     await LoadTimelineAsync(feed, true);
                     return;
                 }
 
                 var version = feed.Version;
-                var sinceId = feed.Items[0].PagingId;
-                var result = await SocialContentService.FetchTimelineAsync(feed.Timeline, feed.SourceId, feed.Filter, sinceId, null,
-                                                                           CancellationToken.None);
+                feed.IsCaughtUp = false;
+                var result = await SocialContentService.FetchNewerTimelineAsync(feed.Timeline, feed.SourceId, feed.Filter, feed.NewestSeenId,
+                                                                                CancellationToken.None);
                 if (version != feed.Version || feed != _liveFeed || result.Status != SocialApiStatus.Ok || result.Value == null) return;
 
-                if (result.Value.Count >= AppConstants.SocialFeedPageSize)
+                if (result.Value.IsFullPage)
                 {
                     feed.Pending.Clear();
                     feed.PendingGap = true;
@@ -181,7 +182,9 @@ namespace Fort.ind_UWP
                     return;
                 }
 
-                AcceptNewNotes(feed, result.Value.Reverse().ToList());
+                feed.NewestSeenId = SocialIds.Newest(feed.NewestSeenId, new[] { result.Value.NewestId });
+                feed.IsCaughtUp = true;
+                AcceptNewNotes(feed, result.Value.Notes.Reverse().ToList());
             }
             catch (Exception ex)
             {
@@ -241,7 +244,7 @@ namespace Fort.ind_UWP
             var panel = feed.List.ItemsPanelRoot as ItemsStackPanel;
             if (panel != null) panel.ItemsUpdatingScrollMode = ItemsUpdatingScrollMode.KeepScrollOffset;
 
-            feed.Items.InsertNewest(items);
+            feed.Items.InsertNewest(items, StaysAbove);
             if (feed.State != FeedState.Ready) SetTimelineState(feed, FeedState.Ready);
 
             if (panel != null)
@@ -249,6 +252,11 @@ namespace Fort.ind_UWP
                 Dispatcher.RunGuarded(CoreDispatcherPriority.Low, "SocialPage: could not restore the list's scroll mode",
                                       () => panel.ItemsUpdatingScrollMode = ItemsUpdatingScrollMode.KeepItemsInView);
             }
+        }
+
+        private static bool StaysAbove(SocialNoteItem shown, SocialNoteItem arriving)
+        {
+            return shown.IsMine && SocialIds.IsNewer(shown.PagingId, arriving.PagingId);
         }
 
         private void ShowNewPosts(TimelineFeed feed)
@@ -273,7 +281,7 @@ namespace Fort.ind_UWP
             var items = SocialNoteItem.CreateAll(pending, SocialContentService.CachedEmojiMap, false)
                                       .Where(item => !item.IsGone && !SocialNoteItem.IsHiddenPerson(item, null))
                                       .ToList();
-            feed.Items.InsertNewest(items);
+            feed.Items.InsertNewest(items, StaysAbove);
             ScrollToTop(feed.List);
         }
 

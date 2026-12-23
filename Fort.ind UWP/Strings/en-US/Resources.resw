@@ -3093,6 +3093,12 @@ Open your profile and try again.</value>
   <data name="SocialComposePreviewHeader.Text" xml:space="preserve">
     <value>Preview</value>
   </data>
+  <data name="SocialComposeRemoveReply.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Post it as a new note instead of a reply</value>
+  </data>
+  <data name="SocialComposeRemoveReply.[using:Windows.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Post it as a new note instead of a reply</value>
+  </data>
   <data name="SocialComposeRemoveQuote.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Remove the quote</value>
   </data>

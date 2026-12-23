@@ -19,6 +19,8 @@ namespace Fort.ind_UWP
 
         private string _baseline = "";
 
+        private IReadOnlyList<string> _unsupported = new string[0];
+
         private bool _busy;
 
         private bool _loading;
@@ -35,6 +37,12 @@ namespace Fort.ind_UWP
             HeaderText.Text = LocalizedStrings.Get(headerKey);
             DescriptionText.Text = LocalizedStrings.Get(descriptionKey);
             AutomationProperties.SetName(Box, HeaderText.Text);
+        }
+
+        public void Show(SocialMuteWordSet words)
+        {
+            _unsupported = words.UnsupportedSources;
+            Show(words.ToEditorText());
         }
 
         public void Show(string serverText)
@@ -72,7 +80,7 @@ namespace Fort.ind_UWP
             if (_words)
             {
                 string bad;
-                var set = SocialMuteWordSet.FromEditorText(text, out bad);
+                var set = SocialMuteWordSet.FromEditorText(text, _unsupported, out bad);
                 return set == null ? text : set.ToEditorText();
             }
 
@@ -153,7 +161,7 @@ namespace Fort.ind_UWP
             if (_words)
             {
                 string bad;
-                var set = SocialMuteWordSet.FromEditorText(Box.Text, out bad);
+                var set = SocialMuteWordSet.FromEditorText(Box.Text, _unsupported, out bad);
                 if (set == null)
                 {
                     ShowError(LocalizedStrings.Format("MuteEditorInvalidPatternFormat", bad));

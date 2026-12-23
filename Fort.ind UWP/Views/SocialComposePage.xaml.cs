@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.Foundation;
@@ -32,6 +34,26 @@ namespace Fort.ind_UWP
 
         private bool _released;
 
+        private SocialComposeArgs _waitingArgs;
+
+        private readonly Dictionary<string, ParkedDraft> _parked = new Dictionary<string, ParkedDraft>(StringComparer.Ordinal);
+
+        private sealed class ParkedDraft
+        {
+            public ParkedDraft(SocialComposeArgs args, SocialComposeDraft draft, IReadOnlyList<SocialAttachmentItem> items)
+            {
+                Args = args;
+                Draft = draft;
+                Items = items;
+            }
+
+            public SocialComposeArgs Args { get; private set; }
+
+            public SocialComposeDraft Draft { get; private set; }
+
+            public IReadOnlyList<SocialAttachmentItem> Items { get; private set; }
+        }
+
         public SocialComposePage()
         {
             this.InitializeComponent();
@@ -43,7 +65,7 @@ namespace Fort.ind_UWP
             base.OnNavigatedTo(e);
 
             var args = e.Parameter as SocialComposeArgs;
-            if (args != null) Show(args);
+            if (args != null) Show(args, null);
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -58,8 +80,92 @@ namespace Fort.ind_UWP
             var args = parameter as SocialComposeArgs;
             if (args == null) return;
 
+            if (Composer.IsPosting)
+            {
+                KeepWaitingRedraft();
+                _waitingArgs = args;
+                return;
+            }
+
             SaveDraft();
-            Show(args);
+            ParkUploads();
+            Show(args, null);
+        }
+
+        private void Composer_PostingEnded(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!_released && (_waitingArgs != null || (_finished && _parked.Count > 0))) OpenNext();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialComposePage: could not open what was waiting for the post", ex);
+            }
+        }
+
+        private void OpenNext()
+        {
+            var args = _waitingArgs;
+            _waitingArgs = null;
+            if (args != null)
+            {
+                Reopen(args);
+                return;
+            }
+
+            var next = _parked.First();
+            Show(next.Value.Args, next.Key);
+        }
+
+        private async void KeepWaitingRedraft()
+        {
+            var args = _waitingArgs;
+            _waitingArgs = null;
+            if (args == null || args.Mode != SocialComposeMode.Redraft) return;
+
+            try
+            {
+                await DraftForAsync(args, await SlotForAsync(args, _parked.ContainsKey(SocialDraftService.NewSlot)));
+                await SocialDraftService.FlushAsync();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialComposePage: could not keep the redraft", ex);
+            }
+        }
+
+        private void ParkUploads()
+        {
+            if (_args == null || _slot == null || _finished) return;
+
+            var items = Composer.ParkUnfinished();
+            if (items.Count > 0) _parked[_slot] = new ParkedDraft(_args, Composer.GetDraft(), items);
+        }
+
+        private void SaveParked()
+        {
+            foreach (var pair in _parked.ToList())
+            {
+                var parked = pair.Value;
+                var done = parked.Items.Where(item => item.State == SocialAttachmentState.Done && item.File != null)
+                                       .Select(item => item.File)
+                                       .ToList();
+                if (done.Count == 0) continue;
+
+                SocialDraftService.Save(parked.Args.AccountId, pair.Key, parked.Draft.WithFiles(parked.Draft.Files.Concat(done).ToList()));
+                if (done.Count == parked.Items.Count) _parked.Remove(pair.Key);
+            }
+        }
+
+        private void CancelParked()
+        {
+            foreach (var item in _parked.Values.SelectMany(parked => parked.Items).Where(item => item.Cancellation != null))
+            {
+                item.Cancellation.Cancel();
+            }
+
+            _parked.Clear();
         }
 
         public void Release()
@@ -70,6 +176,9 @@ namespace Fort.ind_UWP
             try
             {
                 if (!_finished) SaveDraft();
+                SaveParked();
+                CancelParked();
+                KeepWaitingRedraft();
                 Composer.ReleaseUploads();
                 FlushDrafts();
             }
@@ -102,7 +211,7 @@ namespace Fort.ind_UWP
             }
         }
 
-        private async void Show(SocialComposeArgs args)
+        private async void Show(SocialComposeArgs args, string parkedSlot)
         {
             var version = ++_showVersion;
             try
@@ -118,8 +227,12 @@ namespace Fort.ind_UWP
 
                 WindowManagerService.SetCurrentWindowTitle(TitleFor(args.Mode));
 
-                var slot = await SlotForAsync(args);
-                var draft = await DraftForAsync(args, slot);
+                var slot = parkedSlot ?? await SlotForAsync(args, _parked.ContainsKey(SocialDraftService.NewSlot));
+                ParkedDraft parked;
+                _parked.TryGetValue(slot, out parked);
+                var draft = parkedSlot != null && parked != null
+                            ? await SocialDraftService.LoadAsync(args.AccountId, slot) ?? parked.Draft
+                            : await DraftForAsync(args, slot);
                 if (version != _showVersion || _released) return;
 
                 _slot = slot;
@@ -132,6 +245,12 @@ namespace Fort.ind_UWP
 
                 var replaces = args.ScheduledNote == null ? null : args.ScheduledNote.Id;
                 Composer.Load(draft, new SocialComposeContext(SocialComposerMode.Window, null, quote, editing, replaces));
+
+                if (parked != null)
+                {
+                    _parked.Remove(slot);
+                    Composer.Unpark(parked.Items);
+                }
 
                 if ((args.Mode == SocialComposeMode.Edit || args.Mode == SocialComposeMode.Redraft)
                     && note != null && note.Visibility == SocialPostService.DirectVisibility && draft.Recipients.Count == 0)
@@ -147,7 +266,7 @@ namespace Fort.ind_UWP
             }
         }
 
-        private static async Task<string> SlotForAsync(SocialComposeArgs args)
+        private static async Task<string> SlotForAsync(SocialComposeArgs args, bool isNewSlotParked)
         {
             var noteId = args.Note == null ? "" : args.Note.Id;
             switch (args.Mode)
@@ -160,7 +279,7 @@ namespace Fort.ind_UWP
                     return SocialDraftService.EditSlot(noteId);
                 case SocialComposeMode.Redraft:
                     var existing = await SocialDraftService.LoadAsync(args.AccountId, SocialDraftService.NewSlot);
-                    return existing == null || existing.IsEmpty ? SocialDraftService.NewSlot : RedraftSlotPrefix + noteId;
+                    return !isNewSlotParked && (existing == null || existing.IsEmpty) ? SocialDraftService.NewSlot : RedraftSlotPrefix + noteId;
                 default:
                     return SocialDraftService.NewSlot;
             }
@@ -234,6 +353,7 @@ namespace Fort.ind_UWP
             try
             {
                 SaveDraft();
+                SaveParked();
             }
             catch (Exception ex)
             {
@@ -278,8 +398,18 @@ namespace Fort.ind_UWP
         {
             _finished = true;
             if (_args != null && _slot != null) SocialDraftService.Remove(_args.AccountId, _slot);
+            _slot = null;
+            SaveParked();
             FlushDrafts();
-            WindowManagerService.CloseCurrentWindow();
+
+            if (_waitingArgs == null && _parked.Count == 0)
+            {
+                WindowManagerService.CloseCurrentWindow();
+            }
+            else if (!Composer.IsPosting)
+            {
+                OpenNext();
+            }
         }
 
         private void Page_SizeChanged(object sender, SizeChangedEventArgs e)

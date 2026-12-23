@@ -42,6 +42,7 @@
     <Compile Include="..\..\Fort.ind UWP\Helpers\QrCode.cs" Link="App\Helpers\QrCode.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\RelativeTime.cs" Link="App\Helpers\RelativeTime.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\SocialAchievements.cs" Link="App\Helpers\SocialAchievements.cs" />
+    <Compile Include="..\..\Fort.ind UWP\Helpers\SocialIds.cs" Link="App\Helpers\SocialIds.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\SocialLinks.cs" Link="App\Helpers\SocialLinks.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\SocialReactions.cs" Link="App\Helpers\SocialReactions.cs" />
     <Compile Include="..\..\Fort.ind UWP\Helpers\TextHelper.cs" Link="App\Helpers\TextHelper.cs" />

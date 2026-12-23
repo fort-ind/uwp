@@ -29,6 +29,11 @@ namespace Fort.ind_UWP
             public string Source;
 
             public Regex Pattern;
+
+            public bool IsUnsupported
+            {
+                get { return Keywords == null && Pattern == null; }
+            }
         }
 
         public static SocialMuteWordSet Empty { get; } = new SocialMuteWordSet(new List<Rule>());
@@ -55,21 +60,31 @@ namespace Fort.ind_UWP
                 }
                 else if (entry.Type == JTokenType.String)
                 {
-                    var rule = RegexRule((string)entry);
-                    if (rule != null) rules.Add(rule);
+                    var source = (string)entry;
+                    if (s_regexLine.IsMatch(source)) rules.Add(RegexRule(source) ?? new Rule { Source = source });
                 }
             }
 
             return rules.Count == 0 ? Empty : new SocialMuteWordSet(rules);
         }
 
-        public static SocialMuteWordSet FromEditorText(string text, out string badLine)
+        public IReadOnlyList<string> UnsupportedSources
+        {
+            get { return _rules.Where(rule => rule.IsUnsupported).Select(rule => rule.Source).ToList(); }
+        }
+
+        public static SocialMuteWordSet FromEditorText(string text, IReadOnlyList<string> unsupported, out string badLine)
         {
             badLine = null;
             var rules = new List<Rule>();
             foreach (var line in SplitLines(text).Select(raw => raw.Trim()).Where(trimmed => trimmed.Length > 0))
             {
-                if (s_regexLine.IsMatch(line))
+                var kept = unsupported.FirstOrDefault(source => string.Equals(source.Trim(), line, StringComparison.Ordinal));
+                if (kept != null)
+                {
+                    rules.Add(new Rule { Source = kept });
+                }
+                else if (s_regexLine.IsMatch(line))
                 {
                     var rule = RegexRule(line);
                     if (rule == null)
@@ -95,7 +110,7 @@ namespace Fort.ind_UWP
             var array = new JArray();
             foreach (var rule in _rules)
             {
-                if (rule.Pattern != null)
+                if (rule.Keywords == null)
                 {
                     array.Add(new JValue(rule.Source));
                     continue;
@@ -119,7 +134,7 @@ namespace Fort.ind_UWP
             foreach (var rule in _rules)
             {
                 if (text.Length > 0) text.Append('\r');
-                text.Append(rule.Pattern != null ? rule.Source : string.Join(" ", rule.Keywords));
+                text.Append(rule.Keywords == null ? rule.Source : string.Join(" ", rule.Keywords));
             }
 
             return text.ToString();
@@ -137,7 +152,7 @@ namespace Fort.ind_UWP
             if (_rules.Count == 0 || string.IsNullOrEmpty(text)) return null;
 
             List<string> matched = null;
-            foreach (var rule in _rules)
+            foreach (var rule in _rules.Where(candidate => !candidate.IsUnsupported))
             {
                 if (rule.Pattern == null)
                 {

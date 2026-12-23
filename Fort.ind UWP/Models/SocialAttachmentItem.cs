@@ -97,6 +97,8 @@ namespace Fort.ind_UWP
 
         public bool PendingSensitive { get; set; }
 
+        public bool IsParked { get; set; }
+
         public bool IsUploading
         {
             get { return _state == SocialAttachmentState.Uploading; }
