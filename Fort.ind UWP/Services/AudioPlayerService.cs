@@ -76,11 +76,7 @@ namespace Fort.ind_UWP
 
             SocialInlineVideo.StopCurrentView();
 
-            lock (s_gate)
-            {
-                if (s_dispatcher == null) s_dispatcher = WindowManagerService.MainDispatcher ?? CoreWindow.GetForCurrentThread()?.Dispatcher;
-            }
-
+            ChooseHomeThread();
             Post(() => StartOnMain(file));
         }
 
@@ -112,11 +108,13 @@ namespace Fort.ind_UWP
 
         public static void SetVolume(double volume)
         {
+            ChooseHomeThread();
             Post(() => SetVolumeOnMain(volume));
         }
 
         public static void SetMuted(bool muted)
         {
+            ChooseHomeThread();
             Post(() => SetMutedOnMain(muted));
         }
 
@@ -129,6 +127,14 @@ namespace Fort.ind_UWP
         {
             var volume = AppSettings.ReadDouble(AppConstants.SettingAudioVolume, 1.0);
             return Math.Max(0, Math.Min(1, volume));
+        }
+
+        private static void ChooseHomeThread()
+        {
+            lock (s_gate)
+            {
+                if (s_dispatcher == null) s_dispatcher = WindowManagerService.MainDispatcher ?? CoreWindow.GetForCurrentThread()?.Dispatcher;
+            }
         }
 
         private static void Post(Action work)

@@ -348,7 +348,8 @@ namespace Fort.ind_UWP
                 return;
             }
 
-            if (!await AnyGameMatchesAsync(query))
+            var gameMatches = await AnyGameMatchesAsync(query);
+            if (!gameMatches)
             {
                 var partial = FirstDestination(destinations, item => SearchCatalog.Matches(item, query));
                 if (partial != null)
@@ -358,7 +359,7 @@ namespace Fort.ind_UWP
                 }
             }
 
-            if (ProfileService.CurrentUser != null && query.Length >= 2)
+            if (!gameMatches && ProfileService.CurrentUser != null && query.Length >= 2)
             {
                 ShowNoteSearch(query);
                 return;
@@ -449,7 +450,12 @@ namespace Fort.ind_UWP
                 if (HoldForUnsavedChanges(() => ShowSearch(query, people))) return;
 
                 var current = ContentFrame.Content as SocialTagPage;
-                if (current != null && current.ShowsSearch(query)) return;
+                if (current != null && current.ShowsSearch(query))
+                {
+                    current.SelectSearchTab(people);
+                    ClosePaneUnlessExpanded();
+                    return;
+                }
 
                 SelectNavItemForTag(AppConstants.NavigationSocial);
                 ClosePaneUnlessExpanded();

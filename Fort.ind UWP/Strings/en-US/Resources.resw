@@ -3852,6 +3852,9 @@ Open your profile and try again.</value>
   <data name="InkMarkupOpenFailedTitle" xml:space="preserve">
     <value>Couldn't open the image</value>
   </data>
+  <data name="InkMarkupOpenFailedBody" xml:space="preserve">
+    <value>The file might be damaged :(</value>
+  </data>
   <data name="InkMarkupReplacedFormat" xml:space="preserve">
     <value>{0} was replaced with your markup</value>
   </data>

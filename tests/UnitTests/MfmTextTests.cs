@@ -125,6 +125,29 @@ namespace Fort.ind_UWP.Tests
         }
 
         [TestMethod]
+        [DataRow("[Foo](https://en.wikipedia.org/wiki/Foo_(bar))", "https://en.wikipedia.org/wiki/Foo_(bar)", "Foo")]
+        [DataRow("[Foo](https://example.com/a_(b_(c))) end", "https://example.com/a_(b_(c))", "Foo end")]
+        [DataRow("(see [Foo](https://example.com/))", "https://example.com/", "(see Foo)")]
+        public void LabelledLinkKeepsBalancedParentheses(string text, string url, string shown)
+        {
+            var segments = Parse(text);
+
+            Assert.AreEqual(url, Only(segments, MfmSegmentKind.Link).Url);
+            Assert.AreEqual(shown, MfmText.PlainText(segments));
+        }
+
+        [TestMethod]
+        [DataRow("[Foo](https://example.com/a_(b) end")]
+        [DataRow("[Foo](https://example.com/a_(b)")]
+        public void LabelledLinkThatNeverClosesIsNotLabelled(string text)
+        {
+            var link = Only(Parse(text), MfmSegmentKind.Link);
+
+            Assert.AreEqual("https://example.com/a_(b)", link.Url);
+            Assert.AreEqual(link.Url, link.Text);
+        }
+
+        [TestMethod]
         public void MentionResolvesToAUserIdThroughMentionHandles()
         {
             var handles = new Dictionary<string, string> { { "u1", "@alice@example.org" } };
@@ -157,6 +180,17 @@ namespace Fort.ind_UWP.Tests
         {
             Assert.AreEqual("uwp", Only(Parse("I like #uwp"), MfmSegmentKind.Hashtag).Tag);
             None(Parse("I write C# daily"), MfmSegmentKind.Hashtag);
+        }
+
+        [TestMethod]
+        [DataRow("#\uFE0F\u20E3")]
+        [DataRow("#\u20E3")]
+        public void TheKeycapEmojiIsNotAHashtag(string keycap)
+        {
+            var segments = Parse(keycap + "abc123 #abc");
+
+            Assert.AreEqual("abc", Only(segments, MfmSegmentKind.Hashtag).Tag);
+            Assert.AreEqual(keycap + "abc123 #abc", MfmText.PlainText(segments));
         }
 
         [TestMethod]

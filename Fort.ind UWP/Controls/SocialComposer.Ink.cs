@@ -220,10 +220,7 @@ namespace Fort.ind_UWP
                 {
                     if (stream == null)
                     {
-                        await DialogService.ShowMessageAsync(this,
-                                                             LocalizedStrings.Get("InkMarkupOpenFailedTitle"),
-                                                             LocalizedStrings.Get("SocialActionErrorGeneric"),
-                                                             LocalizedStrings.Get("DialogOk"));
+                        await ReportMarkUpFailedAsync("SocialActionErrorGeneric");
                         return;
                     }
 
@@ -238,6 +235,22 @@ namespace Fort.ind_UWP
                 AppLog.Error("SocialComposer: could not open the image to mark up", ex);
                 _markUpTarget = null;
                 HideDrawing();
+                await ReportMarkUpFailedAsync("InkMarkupOpenFailedBody");
+            }
+        }
+
+        private async Task ReportMarkUpFailedAsync(string bodyKey)
+        {
+            try
+            {
+                await DialogService.ShowMessageAsync(this,
+                                                     LocalizedStrings.Get("InkMarkupOpenFailedTitle"),
+                                                     LocalizedStrings.Get(bodyKey),
+                                                     LocalizedStrings.Get("DialogOk"));
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("SocialComposer: could not report the failed mark up", ex);
             }
         }
 

@@ -87,6 +87,11 @@ namespace Fort.ind_UWP
             return _args != null && _args.IsSearch && string.Equals(_args.Tag, query, StringComparison.Ordinal);
         }
 
+        internal void SelectSearchTab(bool people)
+        {
+            if (SearchTabStrip.IsShown()) (people ? PeopleTab : NotesTab).IsChecked = true;
+        }
+
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);

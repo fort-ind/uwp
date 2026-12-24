@@ -937,7 +937,17 @@ namespace Fort.ind_UWP
 
                     var urlStart = labelEnd + 2;
                     var urlEnd = urlStart;
-                    while (urlEnd < end && _s[urlEnd] != ')' && !char.IsWhiteSpace(_s[urlEnd])) urlEnd++;
+                    var openParens = 0;
+                    while (urlEnd < end && !char.IsWhiteSpace(_s[urlEnd]))
+                    {
+                        if (_s[urlEnd] == '(') openParens++;
+                        else if (_s[urlEnd] == ')')
+                        {
+                            if (openParens == 0) break;
+                            openParens--;
+                        }
+                        urlEnd++;
+                    }
                     if (urlEnd >= end || _s[urlEnd] != ')') return false;
 
                     var url = _s.Substring(urlStart, urlEnd - urlStart);
@@ -1091,6 +1101,7 @@ namespace Fort.ind_UWP
                 next = i;
                 if (_s[i] != '#') return false;
                 if (i > 0 && (IsAsciiLetterOrDigit(_s[i - 1]) || _s[i - 1] == '&')) return false;
+                if (StartsWith(i, end, "#\u20E3") || StartsWith(i, end, "#\uFE0F\u20E3")) return false;
 
                 var j = i + 1;
                 while (j < end && !IsHashtagStop(_s[j])) j++;

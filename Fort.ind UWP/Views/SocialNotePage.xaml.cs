@@ -390,6 +390,9 @@ namespace Fort.ind_UWP
                         UpdateTabCounts();
                         if (_tab == SocialThreadTab.Reactions) ShowReactions();
                         break;
+                    case "RenoteCount":
+                        UpdateTabCounts();
+                        break;
                 }
             }
             catch (Exception ex)
