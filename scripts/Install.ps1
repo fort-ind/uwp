@@ -77,8 +77,10 @@ function Get-PackageIdentity($packagePath) {
             if (-not $identity) { return $null }
 
             return [PSCustomObject]@{
-                Name      = $identity.GetAttribute("Name")
-                Publisher = $identity.GetAttribute("Publisher")
+                Name         = $identity.GetAttribute("Name")
+                Publisher    = $identity.GetAttribute("Publisher")
+                Architecture = $identity.GetAttribute("ProcessorArchitecture")
+                Version      = $identity.GetAttribute("Version") -as [Version]
             }
         } finally {
             $archive.Dispose()
@@ -86,6 +88,17 @@ function Get-PackageIdentity($packagePath) {
     } catch {
         return $null
     }
+}
+
+function Test-FrameworkInstalled($packagePath) {
+    $needed = Get-PackageIdentity $packagePath
+    if (-not $needed -or -not $needed.Version) { return $false }
+
+    $installed = Get-AppxPackage -Name $needed.Name -ErrorAction SilentlyContinue |
+                 Where-Object { $_.Publisher -eq $needed.Publisher -and
+                                "$($_.Architecture)" -eq $needed.Architecture -and
+                                ($_.Version -as [Version]) -ge $needed.Version }
+    return [bool]$installed
 }
 
 Write-Banner
@@ -176,9 +189,11 @@ if (Test-Path $dependencyRoot) {
     }
 }
 
+$missingDependencies = @($dependencyPaths | Where-Object { -not (Test-FrameworkInstalled $_) })
+
 if ($dependencyPaths.Count -gt 0) {
-    Write-Status "Found $($dependencyPaths.Count) bundled framework package(s); any that are missing will be installed with the app" "Success"
-    foreach ($path in $dependencyPaths) {
+    Write-Status "Found $($dependencyPaths.Count) bundled framework package(s), $($missingDependencies.Count) to install with the app" "Success"
+    foreach ($path in $missingDependencies) {
         Write-Status (Split-Path $path -Leaf)
     }
 } else {
@@ -237,14 +252,22 @@ if ($msixFile) {
         ForceApplicationShutdown = $true
         ErrorAction = "Stop"
     }
-    if ($dependencyPaths.Count -gt 0) {
-        $installArgs.DependencyPath = [string[]]$dependencyPaths
+    if ($missingDependencies.Count -gt 0) {
+        $installArgs.DependencyPath = [string[]]$missingDependencies
     }
 
     try {
         $installed = $false
         try {
-            Add-AppxPackage @installArgs
+            try {
+                Add-AppxPackage @installArgs
+            } catch {
+                if ($missingDependencies.Count -eq $dependencyPaths.Count -or "$_" -notmatch "0x80073CF3") { throw }
+
+                Write-Status "Retrying with every bundled framework..." "Warning"
+                $installArgs.DependencyPath = [string[]]$dependencyPaths
+                Add-AppxPackage @installArgs
+            }
             $installed = $true
         } catch {
             if (-not $existingApp) { throw }

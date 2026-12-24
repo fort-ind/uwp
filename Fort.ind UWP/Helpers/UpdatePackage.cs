@@ -21,6 +21,25 @@ namespace Fort.ind_UWP
         public UpdateInstallFailure Failure { get; private set; }
     }
 
+    public sealed class InstalledFramework
+    {
+        public InstalledFramework(string name, string publisher, string architecture, Version version)
+        {
+            Name = name;
+            Publisher = publisher;
+            Architecture = architecture;
+            Version = version;
+        }
+
+        public string Name { get; private set; }
+
+        public string Publisher { get; private set; }
+
+        public string Architecture { get; private set; }
+
+        public Version Version { get; private set; }
+    }
+
     public sealed class UpdatePackage
     {
         private const string MainFileName = "app";
@@ -57,12 +76,15 @@ namespace Fort.ind_UWP
 
         public bool Upgrades(string name, string publisher, string architecture, Version installed)
         {
-            return string.Equals(Name, name, StringComparison.OrdinalIgnoreCase) &&
-                   string.Equals(Publisher, publisher, StringComparison.Ordinal) &&
-                   string.Equals(Architecture, architecture, StringComparison.OrdinalIgnoreCase) &&
+            return IsSamePackage(name, publisher, architecture) &&
                    Version != null &&
                    installed != null &&
                    Version > installed;
+        }
+
+        public IReadOnlyList<string> DependenciesMissingFrom(IReadOnlyCollection<InstalledFramework> installed)
+        {
+            return DependencyPaths.Where(path => !IsInstalled(path, installed)).ToList();
         }
 
         public static void Verify(string zipPath, long size, string digest)
@@ -129,6 +151,31 @@ namespace Fort.ind_UWP
             var dependencies = files.Where(path => Path.GetFileName(path).StartsWith(DependencyFilePrefix, StringComparison.OrdinalIgnoreCase)).ToList();
 
             return new UpdatePackage(main, dependencies, ReadIdentity(main));
+        }
+
+        private static bool IsInstalled(string dependencyPath, IReadOnlyCollection<InstalledFramework> installed)
+        {
+            UpdatePackage dependency;
+            try
+            {
+                dependency = new UpdatePackage(dependencyPath, Array.Empty<string>(), ReadIdentity(dependencyPath));
+            }
+            catch (UpdatePackageException)
+            {
+                return false;
+            }
+
+            return dependency.Version != null &&
+                   installed.Any(framework => dependency.IsSamePackage(framework.Name, framework.Publisher, framework.Architecture) &&
+                                              framework.Version != null &&
+                                              framework.Version >= dependency.Version);
+        }
+
+        private bool IsSamePackage(string name, string publisher, string architecture)
+        {
+            return string.Equals(Name, name, StringComparison.OrdinalIgnoreCase) &&
+                   string.Equals(Publisher, publisher, StringComparison.Ordinal) &&
+                   string.Equals(Architecture, architecture, StringComparison.OrdinalIgnoreCase);
         }
 
         private static XElement ReadIdentity(string packagePath)

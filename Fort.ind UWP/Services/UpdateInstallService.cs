@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -57,17 +58,28 @@ namespace Fort.ind_UWP
 
                 if (installing == null && ready == null && !Directory.Exists(folder)) return null;
 
-                AppSettings.Remove(AppConstants.SettingUpdateInstallingVersion);
                 await CancelLeftoverDownloadsAsync();
 
                 var installed = UpdateService.InstalledVersion();
                 if (installing != null)
                 {
-                    await ClearAsync();
-                    if (installed != null && installed >= installing) return installed;
+                    if (installed != null && installed >= installing)
+                    {
+                        ForgetInstall();
+                        await ClearAsync();
+                        return installed;
+                    }
 
-                    AppLog.Warning($"UpdateInstallService: {installing} was being installed, but this is still {installed}");
-                    TryMove(state => state.CanStartDownload, UpdateInstallState.Failed(installing, UpdateInstallFailure.Install));
+                    var left = UpdateInstallState.InstallTimeLeft(UpdateService.ReadTimeSetting(AppConstants.SettingUpdateInstallStartedUtc),
+                                                                  DateTimeOffset.UtcNow);
+                    if (left > TimeSpan.Zero && TryMove(state => state.CanStartDownload, UpdateInstallState.Installing(installing)))
+                    {
+                        AppLog.Info($"UpdateInstallService: opened {installed} while Windows is still installing {installing}");
+                        GiveUpOnInstallAfter(left, installing);
+                        return null;
+                    }
+
+                    await GiveUpOnInstallAsync(installing);
                     return null;
                 }
 
@@ -95,6 +107,43 @@ namespace Fort.ind_UWP
             {
                 s_gate.Release();
             }
+        }
+
+        private static async void GiveUpOnInstallAfter(TimeSpan left, Version installing)
+        {
+            try
+            {
+                await Task.Delay(left);
+
+                await s_gate.WaitAsync();
+                try
+                {
+                    await GiveUpOnInstallAsync(installing);
+                }
+                finally
+                {
+                    s_gate.Release();
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("UpdateInstallService: could not give up on an install that never finished", ex);
+            }
+        }
+
+        private static async Task GiveUpOnInstallAsync(Version installing)
+        {
+            AppLog.Warning($"UpdateInstallService: {installing} was being installed, but this is still {UpdateService.InstalledVersion()}");
+            ForgetInstall();
+            await ClearAsync();
+            TryMove(state => state.CanStartDownload || state.Phase == UpdateInstallPhase.Installing,
+                    UpdateInstallState.Failed(installing, UpdateInstallFailure.Install));
+        }
+
+        private static void ForgetInstall()
+        {
+            AppSettings.Remove(AppConstants.SettingUpdateInstallingVersion);
+            AppSettings.Remove(AppConstants.SettingUpdateInstallStartedUtc);
         }
 
         public static async Task DownloadAsync()
@@ -197,9 +246,13 @@ namespace Fort.ind_UWP
 
                 await SaveDraftsAsync();
 
+                var missing = await Task.Run(() => package.DependenciesMissingFrom(InstalledFrameworks()));
+                AppLog.Info($"UpdateInstallService: installing {package.Version} with {missing.Count} of {package.DependencyPaths.Count} frameworks");
+
+                UpdateService.WriteTimeSetting(AppConstants.SettingUpdateInstallStartedUtc);
                 AppSettings.Write(AppConstants.SettingUpdateInstallingVersion, package.Version.ToString());
 
-                var failure = await DeployAsync(package);
+                var failure = await DeployAsync(package.MainPath, missing);
                 if (failure == UpdateInstallFailure.None)
                 {
                     AppLog.Warning("UpdateInstallService: the update is in, but Windows left this copy running");
@@ -207,14 +260,14 @@ namespace Fort.ind_UWP
                     return;
                 }
 
-                AppSettings.Remove(AppConstants.SettingUpdateInstallingVersion);
+                ForgetInstall();
                 await ClearAsync();
                 Move(UpdateInstallState.Failed(version, failure));
             }
             catch (Exception ex)
             {
                 AppLog.Error("UpdateInstallService: the update could not be installed", ex);
-                AppSettings.Remove(AppConstants.SettingUpdateInstallingVersion);
+                ForgetInstall();
                 Move(UpdateInstallState.Failed(version, UpdateInstallFailure.Install));
             }
             finally
@@ -283,10 +336,10 @@ namespace Fort.ind_UWP
             return package;
         }
 
-        private static async Task<UpdateInstallFailure> DeployAsync(UpdatePackage package)
+        private static async Task<UpdateInstallFailure> DeployAsync(string mainPath, IReadOnlyList<string> dependencyPaths)
         {
-            var operation = new PackageManager().AddPackageAsync(new Uri(package.MainPath),
-                                                                 package.DependencyPaths.Select(path => new Uri(path)).ToList(),
+            var operation = new PackageManager().AddPackageAsync(new Uri(mainPath),
+                                                                 dependencyPaths.Select(path => new Uri(path)).ToList(),
                                                                  DeploymentOptions.ForceApplicationShutdown);
             try
             {
@@ -325,9 +378,31 @@ namespace Fort.ind_UWP
             return package.Upgrades(id.Name, id.Publisher, ArchitectureName(), UpdateService.InstalledVersion());
         }
 
+        private static List<InstalledFramework> InstalledFrameworks()
+        {
+            try
+            {
+                return Package.Current.Dependencies
+                              .Select(framework => framework.Id)
+                              .Select(id => new InstalledFramework(id.Name, id.Publisher, ArchitectureName(id.Architecture),
+                                                                   new Version(id.Version.Major, id.Version.Minor, id.Version.Build, id.Version.Revision)))
+                              .ToList();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("UpdateInstallService: could not list the installed frameworks, so all of them go to Windows", ex);
+                return new List<InstalledFramework>();
+            }
+        }
+
         private static string ArchitectureName()
         {
-            switch (Package.Current.Id.Architecture)
+            return ArchitectureName(Package.Current.Id.Architecture);
+        }
+
+        private static string ArchitectureName(ProcessorArchitecture architecture)
+        {
+            switch (architecture)
             {
                 case ProcessorArchitecture.X86: return "x86";
                 case ProcessorArchitecture.X64: return "x64";

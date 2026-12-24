@@ -13,6 +13,8 @@ namespace Fort.ind_UWP.Tests
     {
         private const string MainEntry = "Fort.ind UWP_4.2.0.0_x64.msix";
 
+        private const string FrameworkPublisher = "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US";
+
         private string _folder;
 
         [TestInitialize]
@@ -167,6 +169,53 @@ namespace Fort.ind_UWP.Tests
 
             AssertDamaged(() => UpdatePackage.Verify(path, 5, digest));
             AssertDamaged(() => UpdatePackage.Verify(path, 4, "sha256:" + new string('0', 64)));
+        }
+
+        private static InstalledFramework Framework(string name, string version, string publisher = FrameworkPublisher, string architecture = "x64")
+        {
+            return new InstalledFramework(name, publisher, architecture, new Version(version));
+        }
+
+        [TestMethod]
+        public void HandsOverOnlyTheFrameworksThatAreMissing()
+        {
+            var package = Unpack(ZipBytes((MainEntry, Msix()),
+                                          ("Dependencies/x64/a.appx", Msix("Microsoft.VCLibs.140.00", FrameworkPublisher, "14.0.33519.0")),
+                                          ("Dependencies/x64/b.appx", Msix("Microsoft.UI.Xaml.2.7", FrameworkPublisher, "7.2208.15002.0"))));
+
+            Assert.IsEmpty(package.DependenciesMissingFrom(new[]
+            {
+                Framework("Microsoft.VCLibs.140.00", "14.0.33519.0"),
+                Framework("Microsoft.UI.Xaml.2.7", "7.2409.9001.0")
+            }));
+
+            var missing = package.DependenciesMissingFrom(new[]
+            {
+                Framework("Microsoft.VCLibs.140.00", "14.0.30704.0"),
+                Framework("Microsoft.UI.Xaml.2.7", "7.2409.9001.0")
+            });
+            Assert.HasCount(1, missing);
+            Assert.AreEqual(Path.Join(_folder, "dependency-0.appx"), missing[0]);
+
+            Assert.HasCount(2, package.DependenciesMissingFrom(Array.Empty<InstalledFramework>()));
+        }
+
+        [TestMethod]
+        public void AnotherPublisherOrArchitectureDoesNotCountAsInstalled()
+        {
+            var package = Unpack(ZipBytes((MainEntry, Msix()),
+                                          ("Dependencies/x64/a.appx", Msix("Microsoft.VCLibs.140.00", FrameworkPublisher, "14.0.33519.0"))));
+
+            Assert.HasCount(1, package.DependenciesMissingFrom(new[] { Framework("Microsoft.VCLibs.140.00", "14.0.33519.0", "CN=someone") }));
+            Assert.HasCount(1, package.DependenciesMissingFrom(new[] { Framework("Microsoft.VCLibs.140.00", "14.0.33519.0", architecture: "x86") }));
+        }
+
+        [TestMethod]
+        public void AFrameworkThatCannotBeReadIsLeftToWindows()
+        {
+            var package = Unpack(ZipBytes((MainEntry, Msix()), ("Dependencies/x64/a.appx", new byte[] { 3 })));
+
+            Assert.HasCount(1, package.DependenciesMissingFrom(new[] { Framework("Microsoft.VCLibs.140.00", "14.0.33519.0") }));
         }
 
         [TestMethod]

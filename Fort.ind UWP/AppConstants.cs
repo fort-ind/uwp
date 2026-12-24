@@ -117,6 +117,7 @@ namespace Fort.ind_UWP
         public const int UpdateCheckIntervalHours = 24;
         public const string SettingUpdateReadyVersion = "UpdateReadyVersion";
         public const string SettingUpdateInstallingVersion = "UpdateInstallingVersion";
+        public const string SettingUpdateInstallStartedUtc = "UpdateInstallStartedUtc";
         public const string UpdateFolderName = "Updates";
         public const string UpdateTransferGroupName = "fort.desktop updates";
         public const string SettingAboutUpdatesExpanded = "AboutUpdatesExpanded";

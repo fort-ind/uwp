@@ -32,6 +32,19 @@ namespace Fort.ind_UWP.Tests
         }
 
         [TestMethod]
+        public void AnInstallIsGivenTimeBeforeItCountsAsFailed()
+        {
+            var now = new DateTimeOffset(2026, 12, 24, 17, 43, 30, TimeSpan.Zero);
+
+            Assert.AreEqual(UpdateInstallState.LongestInstall, UpdateInstallState.InstallTimeLeft(now, now));
+            Assert.AreEqual(UpdateInstallState.LongestInstall - TimeSpan.FromMinutes(1), UpdateInstallState.InstallTimeLeft(now.AddMinutes(-1), now));
+            Assert.AreEqual(TimeSpan.Zero, UpdateInstallState.InstallTimeLeft(now - UpdateInstallState.LongestInstall, now));
+            Assert.AreEqual(TimeSpan.Zero, UpdateInstallState.InstallTimeLeft(now.AddDays(-1), now));
+            Assert.AreEqual(TimeSpan.Zero, UpdateInstallState.InstallTimeLeft(now.AddMinutes(1), now));
+            Assert.AreEqual(TimeSpan.Zero, UpdateInstallState.InstallTimeLeft(null, now));
+        }
+
+        [TestMethod]
         public void ManualUpdatesPointAtTheReleasePage()
         {
             Assert.AreEqual(UpdateInstallPhase.Idle, UpdateInstallState.Manual.Phase);

@@ -31,6 +31,8 @@ namespace Fort.ind_UWP
 
         private const string CertificateErrorPrefix = "0x800B";
 
+        public static readonly TimeSpan LongestInstall = TimeSpan.FromMinutes(5);
+
         private UpdateInstallState(UpdateInstallPhase phase, Version version, int percent, bool isWaiting, UpdateInstallFailure failure)
         {
             Phase = phase;
@@ -136,6 +138,14 @@ namespace Fort.ind_UWP
                                        (details ?? "").IndexOf(CertificateErrorPrefix, StringComparison.OrdinalIgnoreCase) >= 0;
 
             return isCertificateProblem ? UpdateInstallFailure.Certificate : UpdateInstallFailure.Install;
+        }
+
+        public static TimeSpan InstallTimeLeft(DateTimeOffset? started, DateTimeOffset now)
+        {
+            if (!started.HasValue || started.Value > now) return TimeSpan.Zero;
+
+            var left = LongestInstall - (now - started.Value);
+            return left > TimeSpan.Zero ? left : TimeSpan.Zero;
         }
 
         public static int PercentOf(ulong received, ulong total, long expected)

@@ -159,16 +159,7 @@ namespace Fort.ind_UWP
 
         public static DateTimeOffset? LastChecked
         {
-            get
-            {
-                var raw = AppSettings.ReadString(AppConstants.SettingUpdateLastCheckedUtc, null);
-
-                DateTimeOffset parsed;
-                return !string.IsNullOrEmpty(raw) &&
-                       DateTimeOffset.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out parsed)
-                       ? parsed
-                       : (DateTimeOffset?)null;
-            }
+            get { return ReadTimeSetting(AppConstants.SettingUpdateLastCheckedUtc); }
         }
 
         private static bool IsAutomaticCheckDue()
@@ -183,7 +174,23 @@ namespace Fort.ind_UWP
         private static void RememberLatest(Version latest)
         {
             AppSettings.Write(AppConstants.SettingUpdateLatestVersion, latest.ToString());
-            AppSettings.Write(AppConstants.SettingUpdateLastCheckedUtc, DateTimeOffset.UtcNow.ToString("o", CultureInfo.InvariantCulture));
+            WriteTimeSetting(AppConstants.SettingUpdateLastCheckedUtc);
+        }
+
+        public static DateTimeOffset? ReadTimeSetting(string key)
+        {
+            var raw = AppSettings.ReadString(key, null);
+
+            DateTimeOffset parsed;
+            return !string.IsNullOrEmpty(raw) &&
+                   DateTimeOffset.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out parsed)
+                   ? parsed
+                   : (DateTimeOffset?)null;
+        }
+
+        public static void WriteTimeSetting(string key)
+        {
+            AppSettings.Write(key, DateTimeOffset.UtcNow.ToString("o", CultureInfo.InvariantCulture));
         }
 
         public static Version ReadVersionSetting(string key)
