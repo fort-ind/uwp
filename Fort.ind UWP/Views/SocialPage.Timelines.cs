@@ -5,8 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
-using MuxcInfoBar = Microsoft.UI.Xaml.Controls.InfoBar;
-using MuxcRefreshContainer = Microsoft.UI.Xaml.Controls.RefreshContainer;
 
 namespace Fort.ind_UWP
 {
@@ -20,19 +18,10 @@ namespace Fort.ind_UWP
 
         private sealed class TimelineFeed
         {
-            public TimelineFeed(SocialTimeline timeline, PivotItem pivotItem, ListRefresh refresh, SocialLoadingIndicator ring,
-                                StackPanel panel, FontIcon glyph, TextBlock text, Button button,
-                                string emptyKey, string failedKey)
+            public TimelineFeed(SocialTimeline timeline, PivotItem pivotItem, string emptyKey, string failedKey)
             {
                 Timeline = timeline;
                 PivotItem = pivotItem;
-                Refresh = refresh;
-                List = refresh.List;
-                Ring = ring;
-                Panel = panel;
-                Glyph = glyph;
-                Text = text;
-                Button = button;
                 EmptyKey = emptyKey;
                 FailedKey = failedKey;
             }
@@ -43,19 +32,22 @@ namespace Fort.ind_UWP
 
             public PivotItem PivotItem { get; }
 
-            public ListRefresh Refresh { get; }
+            public FeedView View { get; set; }
 
-            public ListView List { get; }
+            public ListRefresh Refresh
+            {
+                get { return View?.Refresh; }
+            }
 
-            public SocialLoadingIndicator Ring { get; }
+            public ListView List
+            {
+                get { return View?.Refresh.List; }
+            }
 
-            public StackPanel Panel { get; }
-
-            public FontIcon Glyph { get; }
-
-            public TextBlock Text { get; }
-
-            public Button Button { get; }
+            public Button Button
+            {
+                get { return View?.Button; }
+            }
 
             public string EmptyKey { get; set; }
 
@@ -98,19 +90,12 @@ namespace Fort.ind_UWP
             }
         }
 
-        private TimelineFeed CreateTimeline(SocialTimeline timeline, PivotItem pivotItem, ListView list,
-                                            MuxcRefreshContainer container, MuxcInfoBar failedBar, SocialLoadingIndicator ring,
-                                            StackPanel panel, FontIcon glyph, TextBlock text, Button button,
-                                            string emptyKey, string failedKey)
+        private TimelineFeed CreateTimeline(SocialTimeline timeline, PivotItem pivotItem, string emptyKey, string failedKey)
         {
-            var refresh = new ListRefresh(container, failedBar, list);
-            var feed = new TimelineFeed(timeline, pivotItem, refresh, ring, panel, glyph, text, button, emptyKey, failedKey);
+            var feed = new TimelineFeed(timeline, pivotItem, emptyKey, failedKey);
             feed.Items = new SocialFeedCollection<SocialNoteItem>(
                 (untilId, cancellationToken) => LoadMoreTimelineAsync(feed, untilId, cancellationToken),
                 SocialFeedPaging.NonEmpty, true);
-            list.ItemsSource = feed.Items;
-            AddNewPostsPill(feed, container);
-            list.Loaded += TimelineList_Loaded;
             return feed;
         }
 
@@ -224,22 +209,21 @@ namespace Fort.ind_UWP
         private void SetTimelineState(TimelineFeed feed, FeedState state)
         {
             feed.State = state;
-            ApplyFeedState(state, feed.Refresh, feed.Ring, feed.Panel, feed.Glyph, feed.Text, feed.Button,
-                           feed.EmptyKey, feed.FailedKey);
+            ApplyFeedState(state, feed.View, feed.EmptyKey, feed.FailedKey);
         }
 
         private void BackToNewestButton_Click(object sender, RoutedEventArgs e)
         {
-            var feed = _timelines.FirstOrDefault(candidate => ReferenceEquals(candidate.List.Header, sender));
+            var feed = _timelines.FirstOrDefault(candidate => candidate.List != null && ReferenceEquals(candidate.List.Header, sender));
             if (feed != null)
             {
                 if (!TryRequestRefresh(feed.Refresh)) LoadTimeline(feed);
             }
             else if (ReferenceEquals(sender, NotificationsBackToNewestButton))
             {
-                if (!TryRequestRefresh(_notificationsRefresh)) LoadNotifications();
+                if (!TryRequestRefresh(_notificationsView?.Refresh)) LoadNotifications();
             }
-            else if (ReferenceEquals(sender, MentionsBackToNewestButton) && !TryRequestRefresh(_mentionsRefresh))
+            else if (ReferenceEquals(sender, MentionsBackToNewestButton) && !TryRequestRefresh(_mentionsView?.Refresh))
             {
                 LoadMentions();
             }

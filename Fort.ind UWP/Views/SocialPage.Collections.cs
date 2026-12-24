@@ -38,6 +38,7 @@ namespace Fort.ind_UWP
         private void ApplyCollectionKind(SocialCollectionKind kind)
         {
             _collectionKind = kind;
+            if (CollectionsContent == null) return;
 
             var tab = kind == SocialCollectionKind.Antenna ? AntennasTab : ListsTab;
             if (!tab.IsChecked.GetValueOrDefault()) tab.IsChecked = true;
@@ -49,7 +50,7 @@ namespace Fort.ind_UWP
 
         private void CollectionsTab_Checked(object sender, RoutedEventArgs e)
         {
-            if (!_tabsReady) return;
+            if (_collections.View == null) return;
 
             var kind = ReferenceEquals(sender, AntennasTab) ? SocialCollectionKind.Antenna : SocialCollectionKind.List;
             if (kind == _collectionKind) return;
@@ -181,6 +182,8 @@ namespace Fort.ind_UWP
                 LastListId = null;
                 LastAntennaId = null;
             }
+
+            if (CollectionsContent == null) return;
 
             _changingCollection = true;
             try

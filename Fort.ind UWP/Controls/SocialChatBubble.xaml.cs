@@ -7,7 +7,6 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Imaging;
 
 namespace Fort.ind_UWP
 {
@@ -433,18 +432,12 @@ namespace Fort.ind_UWP
 
         private static ImageSource Thumbnail(SocialDriveFile file, double width)
         {
-            var url = file.Kind == SocialDriveFileKind.Gif ? file.Url : (file.ThumbnailUrl ?? file.Url);
-            var uri = WebLauncher.TryCreateFetchUri(url);
+            var isGif = file.Kind == SocialDriveFileKind.Gif;
+            var isThumbnail = !isGif && file.ThumbnailUrl != null;
+            var uri = WebLauncher.TryCreateFetchUri(isThumbnail ? file.ThumbnailUrl : file.Url);
             if (uri == null) return null;
 
-            BitmapImage bitmap = new BitmapImage();
-            if (file.Kind != SocialDriveFileKind.Gif)
-            {
-                bitmap.DecodePixelType = DecodePixelType.Logical;
-                bitmap.DecodePixelWidth = (int)Math.Ceiling(width);
-            }
-            RemoteImage.SetUri(bitmap, uri);
-            return bitmap;
+            return isGif ? RemoteImage.Load(uri) : RemoteImage.LoadFile(uri, file, isThumbnail, width);
         }
 
         private SocialAudioBar EnsureAudio()

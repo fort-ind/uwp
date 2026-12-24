@@ -20,6 +20,8 @@ namespace Fort.ind_UWP
 
         private INotifyPropertyChanged _watched;
 
+        private ScrollViewer _scroller;
+
         public UIElement BackToNewest
         {
             get { return (UIElement)GetValue(BackToNewestProperty); }
@@ -63,6 +65,7 @@ namespace Fort.ind_UWP
                 }
 
                 Watch(null);
+                FollowScrolling(null);
             }
             catch (Exception ex)
             {
@@ -111,11 +114,26 @@ namespace Fort.ind_UWP
                 ApplyCacheLength();
                 UpdateBackToNewest();
                 UpdatePagingFooter();
+                FollowScrolling(VisualTreeSearch.FindDescendant<ScrollViewer>(AssociatedObject));
             }
             catch (Exception ex)
             {
                 AppLog.Error("SocialFeedListBehavior: Failed to sync on load", ex);
             }
+        }
+
+        private void FollowScrolling(ScrollViewer scroller)
+        {
+            if (ReferenceEquals(scroller, _scroller)) return;
+
+            if (_scroller != null) _scroller.ViewChanged -= OnViewChanged;
+            _scroller = scroller;
+            if (_scroller != null) _scroller.ViewChanged += OnViewChanged;
+        }
+
+        private static void OnViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
+        {
+            if (!e.IsIntermediate) PictureMemory.ReleaseSoon(PictureMemory.CollectionsAfterScroll);
         }
 
         private void Watch(object source)

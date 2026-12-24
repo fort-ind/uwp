@@ -20,6 +20,29 @@ namespace Fort.ind_UWP
 
         private SocialDraftPoll _initialPoll;
 
+        private bool PollShown
+        {
+            get { return PollPanel != null && PollPanel.IsShown(); }
+        }
+
+        private void EnsurePollPanel()
+        {
+            if (PollPanel != null) return;
+
+            var wasLoading = _loading;
+            _loading = true;
+            try
+            {
+                FindName(nameof(PollPanel));
+                BuildExpiryOptions();
+                SetCustomExpiry(DateTimeOffset.Now.AddDays(1));
+            }
+            finally
+            {
+                _loading = wasLoading;
+            }
+        }
+
         private void BuildExpiryOptions()
         {
             foreach (SocialPollExpiry expiry in Enum.GetValues(typeof(SocialPollExpiry)))
@@ -61,8 +84,16 @@ namespace Fort.ind_UWP
         private void LoadPoll(SocialDraftPoll poll, SocialDraftPoll initial)
         {
             _initialPoll = initial;
-            PollChoices.Children.Clear();
             _choiceBoxes.Clear();
+
+            if (poll == null && PollPanel == null)
+            {
+                PollToggle.IsChecked = false;
+                return;
+            }
+
+            EnsurePollPanel();
+            PollChoices.Children.Clear();
 
             if (poll == null)
             {
@@ -106,7 +137,7 @@ namespace Fort.ind_UWP
 
         private SocialDraftPoll GetPoll()
         {
-            if (!PollPanel.IsShown()) return null;
+            if (!PollShown) return null;
 
             var choices = new List<string>();
             foreach (var box in _choiceBoxes)
@@ -215,7 +246,8 @@ namespace Fort.ind_UWP
         private void PollToggle_Click(object sender, RoutedEventArgs e)
         {
             var on = PollToggle.IsChecked.GetValueOrDefault();
-            PollPanel.Visibility = Shown(on);
+            if (on) EnsurePollPanel();
+            if (PollPanel != null) PollPanel.Visibility = Shown(on);
 
             if (on)
             {
@@ -265,7 +297,7 @@ namespace Fort.ind_UWP
 
         private void UpdatePollWarning()
         {
-            PollResetWarning.Visibility = Shown(PollWillReset);
+            if (PollPanel != null) PollResetWarning.Visibility = Shown(PollWillReset);
         }
 
         private async Task<bool> ConfirmPollResetAsync()

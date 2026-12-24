@@ -11,6 +11,7 @@
 
     <Grid x:Name="RowHost">
         <Grid x:Name="ThreadLines"
+              x:Load="False"
               HorizontalAlignment="Left"
               Visibility="Collapsed"
               AutomationProperties.AccessibilityView="Raw"/>
@@ -28,10 +29,6 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-
-            <Border x:Name="TilePlateSource"
-                    Visibility="Collapsed"
-                    Background="{ThemeResource SystemControlBackgroundBaseLowBrush}"/>
 
             <StackPanel x:Name="ContextPanel"
                         x:Load="False"
@@ -132,13 +129,14 @@
                                    Width="40" Height="40"
                                    AutomationProperties.AccessibilityView="Raw"/>
                     <local:SocialPresenceDot x:Name="PresenceDot"
+                                             x:Load="False"
                                              HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                              BorderBrush="{ThemeResource SystemControlBackgroundAltHighBrush}"/>
                 </Grid>
             </Button>
 
             <StackPanel Grid.Row="1" Grid.Column="1">
-                <Grid local:PanelGap.Columns="8">
+                <Grid x:Name="HeaderGrid" local:PanelGap.Columns="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
@@ -168,12 +166,12 @@
                     </Button>
 
                     <FontIcon x:Name="VisibilityIcon"
+                              x:Load="False"
                               Grid.Column="1"
                               FontSize="12"
                               VerticalAlignment="Center"
                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                              IsTextScaleFactorEnabled="False"
-                              Visibility="Collapsed"/>
+                              IsTextScaleFactorEnabled="False"/>
 
                     <TextBlock x:Name="TimeTextBlock"
                                Grid.Column="2"
@@ -184,10 +182,10 @@
 
                     <Button x:Uid="SocialNoteEditedButton"
                             x:Name="EditedButton"
+                            x:Load="False"
                             Grid.Column="3"
                             VerticalAlignment="Center"
                             Style="{StaticResource SocialBareButtonStyle}"
-                            Visibility="Collapsed"
                             Click="EditedButton_Click">
                         <TextBlock x:Uid="SocialNoteEditedMarker"
                                    Style="{StaticResource CaptionTextBlockStyle}"
@@ -256,6 +254,9 @@
                                     <RowDefinition Height="*"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
+                                <Border x:Name="TilePlateSource"
+                                        Visibility="Collapsed"
+                                        Background="{ThemeResource SystemControlBackgroundBaseLowBrush}"/>
                             </Grid>
 
                             <StackPanel x:Name="AudioPanel"
@@ -389,6 +390,7 @@
                                                        VisibleCountChanged="ReactionChips_VisibleCountChanged"/>
 
                         <Border x:Name="ReactedBrushSource"
+                                x:Load="False"
                                 Visibility="Collapsed"
                                 Background="{ThemeResource SocialReactedForegroundBrush}"/>
 
@@ -433,22 +435,22 @@
                                     <Grid Width="16" Height="16" VerticalAlignment="Center">
                                         <FontIcon x:Name="LikeIcon" Glyph="&#xEB51;" FontSize="14" IsTextScaleFactorEnabled="False"/>
                                         <FontIcon x:Name="LikedIcon"
+                                                  x:Load="False"
                                                   Glyph="&#xEB52;"
                                                   FontSize="14"
                                                   IsTextScaleFactorEnabled="False"
-                                                  Foreground="{ThemeResource SocialReactedForegroundBrush}"
-                                                  Visibility="Collapsed"/>
+                                                  Foreground="{ThemeResource SocialReactedForegroundBrush}"/>
                                         <TextBlock x:Name="MyReactionText"
+                                                   x:Load="False"
                                                    FontFamily="Segoe UI Emoji"
                                                    FontSize="14"
                                                    IsTextScaleFactorEnabled="False"
                                                    HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center"
-                                                   Visibility="Collapsed"/>
+                                                   VerticalAlignment="Center"/>
                                         <Image x:Name="MyReactionImage"
+                                               x:Load="False"
                                                Width="16" Height="16"
-                                               Stretch="Uniform"
-                                               Visibility="Collapsed"/>
+                                               Stretch="Uniform"/>
                                     </Grid>
                                     <TextBlock x:Name="ReactionsCountText"
                                                Margin="8,0,0,0"

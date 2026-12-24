@@ -142,6 +142,7 @@
                            Visibility="Collapsed"/>
 
                 <Border x:Name="PreviewHost"
+                        x:Load="False"
                         Margin="0,0,0,8"
                         Visibility="Collapsed"
                         Padding="12,8,12,12"
@@ -282,7 +283,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <StackPanel x:Name="PollPanel" local:PanelGap.Items="8" Margin="0,0,0,8" Visibility="Collapsed">
+                <StackPanel x:Name="PollPanel" x:Load="False" local:PanelGap.Items="8" Margin="0,0,0,8" Visibility="Collapsed">
                     <TextBlock x:Uid="SocialComposePollHeader"
                                Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>

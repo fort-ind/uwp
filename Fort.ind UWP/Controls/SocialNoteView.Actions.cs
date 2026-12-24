@@ -25,6 +25,10 @@ namespace Fort.ind_UWP
 
         private Uri _myReactionUri;
 
+        private bool _hasActionTooltips;
+
+        private bool? _reactTooltipLiked;
+
         private void RenderCounts(SocialNoteItem item)
         {
             var hidden = item.IsHidden;
@@ -34,7 +38,6 @@ namespace Fort.ind_UWP
             ReplyButton.IsEnabled = !item.IsDeleted;
             var replies = LocalizedStrings.Format("SocialActionReplyAutomationFormat", CountText.Format(hidden ? 0 : item.RepliesCount));
             AutomationProperties.SetName(ReplyButton, replies);
-            ToolTipService.SetToolTip(ReplyButton, LocalizedStrings.Get("SocialActionReplyTooltip"));
 
             SetCount(RenotesCountText, item.RenoteCount);
             RenoteButton.IsEnabled = SocialNoteActionService.CanRenote(item);
@@ -43,7 +46,13 @@ namespace Fort.ind_UWP
             AutomationProperties.SetName(RenoteButton,
                                          LocalizedStrings.Format(item.IsRenotedByMe ? "SocialActionRenotedAutomationFormat" : "SocialActionRenoteAutomationFormat",
                                                                  CountText.Format(item.RenoteCount)));
-            ToolTipService.SetToolTip(RenoteButton, LocalizedStrings.Get("SocialActionRenoteTooltip"));
+
+            if (!_hasActionTooltips)
+            {
+                _hasActionTooltips = true;
+                ToolTipService.SetToolTip(ReplyButton, LocalizedStrings.Get("SocialActionReplyTooltip"));
+                ToolTipService.SetToolTip(RenoteButton, LocalizedStrings.Get("SocialActionRenoteTooltip"));
+            }
 
             RenderReactButton(item, canAct);
         }
@@ -55,28 +64,12 @@ namespace Fort.ind_UWP
             var other = mine != null && !liked;
 
             LikeIcon.Visibility = mine == null ? Visibility.Visible : Visibility.Collapsed;
-            LikedIcon.Visibility = liked ? Visibility.Visible : Visibility.Collapsed;
+            if (liked && LikedIcon == null) FindName("LikedIcon");
+            if (LikedIcon != null) LikedIcon.Visibility = liked ? Visibility.Visible : Visibility.Collapsed;
 
             var image = other ? item.ReactionImageUri(mine) : null;
-            if (image != null)
-            {
-                if (!Equals(image, _myReactionUri))
-                {
-                    _myReactionUri = image;
-                    MyReactionImage.Source = RemoteImage.Load(image, height: MyReactionImageSize);
-                }
-
-                MyReactionImage.Visibility = Visibility.Visible;
-                MyReactionText.Visibility = Visibility.Collapsed;
-            }
-            else
-            {
-                _myReactionUri = null;
-                MyReactionImage.Source = null;
-                MyReactionImage.Visibility = Visibility.Collapsed;
-                MyReactionText.Text = other ? SocialReactions.SpokenName(mine) : "";
-                MyReactionText.Visibility = other ? Visibility.Visible : Visibility.Collapsed;
-            }
+            RenderMyReactionImage(image);
+            RenderMyReactionText(other && image == null ? SocialReactions.SpokenName(mine) : null);
 
             SetCount(ReactionsCountText, item.IsHidden ? 0 : item.ReactionCount);
             SetActive(ReactionsCountText, mine != null);
@@ -99,7 +92,48 @@ namespace Fort.ind_UWP
             }
 
             AutomationProperties.SetName(ReactButton, name);
-            ToolTipService.SetToolTip(ReactButton, LocalizedStrings.Get(mine == null ? "SocialActionLikeTooltip" : "SocialActionUnlikeTooltip"));
+
+            var reacted = mine != null;
+            if (_reactTooltipLiked != reacted)
+            {
+                _reactTooltipLiked = reacted;
+                ToolTipService.SetToolTip(ReactButton, LocalizedStrings.Get(reacted ? "SocialActionUnlikeTooltip" : "SocialActionLikeTooltip"));
+            }
+        }
+
+        private void RenderMyReactionImage(Uri image)
+        {
+            if (image == null)
+            {
+                _myReactionUri = null;
+                if (MyReactionImage == null) return;
+
+                MyReactionImage.Source = null;
+                MyReactionImage.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            if (MyReactionImage == null) FindName("MyReactionImage");
+            if (!Equals(image, _myReactionUri))
+            {
+                _myReactionUri = image;
+                MyReactionImage.Source = RemoteImage.Load(image, height: MyReactionImageSize);
+            }
+
+            MyReactionImage.Visibility = Visibility.Visible;
+        }
+
+        private void RenderMyReactionText(string text)
+        {
+            if (text == null)
+            {
+                if (MyReactionText != null) MyReactionText.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            if (MyReactionText == null) FindName("MyReactionText");
+            MyReactionText.Text = text;
+            MyReactionText.Visibility = Visibility.Visible;
         }
 
         private void SyncReactChecked(SocialNoteItem item)
@@ -119,6 +153,7 @@ namespace Fort.ind_UWP
             var property = element is TextBlock ? TextBlock.ForegroundProperty : IconElement.ForegroundProperty;
             if (active)
             {
+                if (ReactedBrushSource == null) FindName("ReactedBrushSource");
                 BindingOperations.SetBinding(element, property, new Binding { Source = ReactedBrushSource, Path = new PropertyPath("Background") });
             }
             else

@@ -25,6 +25,8 @@ namespace Fort.ind_UWP
 
         private void ShowScheduledInfoBar(DateTimeOffset when)
         {
+            if (SocialScheduledInfoBar == null) FindName(nameof(SocialScheduledInfoBar));
+
             var formatter = new DateTimeFormatter("shortdate shorttime");
             SocialScheduledInfoBar.Message = LocalizedStrings.Format("SocialScheduledInfoBarMessageFormat", formatter.Format(when));
             SocialScheduledInfoBar.IsOpen = true;

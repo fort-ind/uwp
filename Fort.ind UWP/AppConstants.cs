@@ -366,7 +366,7 @@ namespace Fort.ind_UWP
             }
             catch
             {
-                numeric = "4.1.0";
+                numeric = "5.0.0";
             }
 
             return string.IsNullOrEmpty(VersionChannel) ? numeric : $"{numeric} {VersionChannel}";

@@ -51,6 +51,11 @@ namespace Fort.ind_UWP
             grid.SetValue(RowsProperty, value);
         }
 
+        public static void Refresh(Panel panel)
+        {
+            if ((bool)panel.GetValue(IsWatchedProperty)) Spread(panel);
+        }
+
         private static void OnItemsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var panel = d as StackPanel;

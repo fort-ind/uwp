@@ -62,6 +62,15 @@ namespace Fort.ind_UWP
             return bitmap;
         }
 
+        public static BitmapImage LoadFile(Uri uri, SocialDriveFile file, bool isThumbnail, double logicalWidth)
+        {
+            var bitmap = new BitmapImage();
+            bitmap.DecodePixelType = DecodePixelType.Physical;
+            bitmap.DecodePixelWidth = DecodeSize.WidthFor((int)Math.Ceiling(logicalWidth * DisplayScale()), file.Width, file.Height, isThumbnail);
+            SetUri(bitmap, uri);
+            return bitmap;
+        }
+
         public static void SetUri(BitmapImage bitmap, Uri uri)
         {
             SetUri(bitmap, uri, null);
@@ -206,18 +215,22 @@ namespace Fort.ind_UWP
             height = bitmap.DecodePixelHeight;
             if (bitmap.DecodePixelType != DecodePixelType.Logical || (width <= 0 && height <= 0)) return;
 
-            var scale = 1.0;
+            var scale = DisplayScale();
+            width = (int)Math.Ceiling(width * scale);
+            height = (int)Math.Ceiling(height * scale);
+        }
+
+        private static double DisplayScale()
+        {
             try
             {
-                scale = DisplayInformation.GetForCurrentView().RawPixelsPerViewPixel;
+                return DisplayInformation.GetForCurrentView().RawPixelsPerViewPixel;
             }
             catch (Exception ex)
             {
                 AppLog.Error("RemoteImage: could not read the display scale", ex);
+                return 1.0;
             }
-
-            width = (int)Math.Ceiling(width * scale);
-            height = (int)Math.Ceiling(height * scale);
         }
 
         private static bool IsWebp(byte[] bytes)

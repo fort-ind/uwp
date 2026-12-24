@@ -63,7 +63,7 @@ namespace Fort.ind_UWP
         public static void Fill(RichTextBlock target, IReadOnlyList<MfmSegment> segments, bool interactive, double emojiSize)
         {
             var state = StateOf(target);
-            state.Prepare(segments, new Context(interactive, emojiSize, target.FontSize, MfmEffects.AnimationsEnabled, MfmStyle.Default));
+            state.Prepare(segments, new Context(interactive, emojiSize, target.FontSize, MfmStyle.Default));
             Render(target, state);
         }
 
@@ -234,12 +234,11 @@ namespace Fort.ind_UWP
 
         private sealed class Context
         {
-            public Context(bool interactive, double emojiSize, double baseSize, bool animate, MfmStyle root)
+            public Context(bool interactive, double emojiSize, double baseSize, MfmStyle root)
             {
                 Interactive = interactive;
                 EmojiSize = emojiSize;
                 BaseSize = baseSize;
-                Animate = animate;
                 Root = root;
             }
 
@@ -248,8 +247,6 @@ namespace Fort.ind_UWP
             public double EmojiSize { get; }
 
             public double BaseSize { get; }
-
-            public bool Animate { get; }
 
             public MfmStyle Root { get; }
         }
@@ -485,7 +482,7 @@ namespace Fort.ind_UWP
 
                 if (MfmEffects.IsAnimated(name))
                 {
-                    if (_context.Animate && !style.InBox)
+                    if (!style.InBox && MfmEffects.AnimationsEnabled)
                     {
                         AppendBox(function, style, name == "tada" ? MfmEffects.TadaScale : 1, true);
                     }
@@ -596,7 +593,6 @@ namespace Fort.ind_UWP
                 innerState.Prepare(function.Children, new Context(_context.Interactive,
                                                                   _context.EmojiSize * size / _context.BaseSize,
                                                                   size,
-                                                                  _context.Animate,
                                                                   style.ForBox()));
                 Render(inner, innerState);
 

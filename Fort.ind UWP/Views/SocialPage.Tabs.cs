@@ -62,7 +62,7 @@ namespace Fort.ind_UWP
             var feed = TimelineFor(SocialPivot.SelectedItem);
             if (feed != null) return feed.List;
 
-            return _showingMentions ? MentionsList : NotificationsList;
+            return (_showingMentions ? _mentionsView : _notificationsView)?.Refresh.List;
         }
 
         private void OnUnreadChanged(object sender, EventArgs e)

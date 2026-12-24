@@ -54,18 +54,24 @@ namespace Fort.ind_UWP
                          && SocialNotificationService.Enabled
                          && !SocialNotificationService.SignInAgainDismissed;
 
-            SocialPermissionInfoBar.IsOpen = needed;
+            var writeNeeded = signedIn
+                              && !needed
+                              && !SocialPermissions.HasAllPosting
+                              && !IsWriteSignInDismissed();
 
-            SocialWritePermissionInfoBar.IsOpen = signedIn
-                                                  && !needed
-                                                  && !SocialPermissions.HasAllPosting
-                                                  && !IsWriteSignInDismissed();
+            var accountNeeded = signedIn
+                                && !needed
+                                && !writeNeeded
+                                && !SocialPermissions.HasAccountLists
+                                && !IsSignInBannerDismissed(AppConstants.SettingSocialAccountSignInDismissed);
 
-            SocialAccountPermissionInfoBar.IsOpen = signedIn
-                                                    && !needed
-                                                    && !SocialWritePermissionInfoBar.IsOpen
-                                                    && !SocialPermissions.HasAccountLists
-                                                    && !IsSignInBannerDismissed(AppConstants.SettingSocialAccountSignInDismissed);
+            if (needed && SocialPermissionInfoBar == null) FindName(nameof(SocialPermissionInfoBar));
+            if (writeNeeded && SocialWritePermissionInfoBar == null) FindName(nameof(SocialWritePermissionInfoBar));
+            if (accountNeeded && SocialAccountPermissionInfoBar == null) FindName(nameof(SocialAccountPermissionInfoBar));
+
+            if (SocialPermissionInfoBar != null) SocialPermissionInfoBar.IsOpen = needed;
+            if (SocialWritePermissionInfoBar != null) SocialWritePermissionInfoBar.IsOpen = writeNeeded;
+            if (SocialAccountPermissionInfoBar != null) SocialAccountPermissionInfoBar.IsOpen = accountNeeded;
         }
 
         private static bool IsWriteSignInDismissed()

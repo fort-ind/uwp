@@ -58,8 +58,6 @@ namespace Fort.ind_UWP
 
         private bool _showingMentions;
 
-        private readonly bool _tabsReady;
-
         private string _shownUserId;
 
         private bool _notificationsRequested;
@@ -93,43 +91,20 @@ namespace Fort.ind_UWP
 
             this.NavigationCacheMode = NavigationCacheMode.Enabled;
 
-            _forYou = CreateTimeline(SocialTimeline.Home, ForYouPivotItem, ForYouList,
-                                    ForYouRefreshContainer, ForYouRefreshFailedInfoBar, ForYouLoadingRing, ForYouStatePanel,
-                                     ForYouStateGlyph, ForYouStateText, ForYouStateButton,
-                                     "SocialForYouEmpty", "SocialForYouFailed");
-            _following = CreateTimeline(SocialTimeline.Following, FollowingPivotItem, FollowingList,
-                                    FollowingRefreshContainer, FollowingRefreshFailedInfoBar, FollowingLoadingRing, FollowingStatePanel,
-                                        FollowingStateGlyph, FollowingStateText, FollowingStateButton,
-                                        "SocialFollowingFeedEmpty", "SocialFollowingFeedFailed");
-            _local = CreateTimeline(SocialTimeline.Local, LocalPivotItem, LocalList,
-                                    LocalRefreshContainer, LocalRefreshFailedInfoBar, LocalLoadingRing, LocalStatePanel,
-                                    LocalStateGlyph, LocalStateText, LocalStateButton,
-                                    "SocialLocalEmpty", "SocialLocalFailed");
-            _social = CreateTimeline(SocialTimeline.Social, HybridPivotItem, HybridList,
-                                     HybridRefreshContainer, HybridRefreshFailedInfoBar, HybridLoadingRing, HybridStatePanel,
-                                     HybridStateGlyph, HybridStateText, HybridStateButton,
-                                     "SocialHybridEmpty", "SocialHybridFailed");
-            _global = CreateTimeline(SocialTimeline.Global, GlobalPivotItem, GlobalList,
-                                    GlobalRefreshContainer, GlobalRefreshFailedInfoBar, GlobalLoadingRing, GlobalStatePanel,
-                                     GlobalStateGlyph, GlobalStateText, GlobalStateButton,
-                                     "SocialGlobalEmpty", "SocialGlobalFailed");
-            _collections = CreateTimeline(SocialTimeline.List, CollectionsPivotItem, CollectionsList,
-                                          CollectionsRefreshContainer, CollectionsRefreshFailedInfoBar, CollectionsLoadingRing, CollectionsStatePanel,
-                                          CollectionsStateGlyph, CollectionsStateText, CollectionsStateButton,
-                                          "SocialListEmpty", "SocialCollectionsFailed");
+            _forYou = CreateTimeline(SocialTimeline.Home, ForYouPivotItem, "SocialForYouEmpty", "SocialForYouFailed");
+            _following = CreateTimeline(SocialTimeline.Following, FollowingPivotItem, "SocialFollowingFeedEmpty", "SocialFollowingFeedFailed");
+            _local = CreateTimeline(SocialTimeline.Local, LocalPivotItem, "SocialLocalEmpty", "SocialLocalFailed");
+            _social = CreateTimeline(SocialTimeline.Social, HybridPivotItem, "SocialHybridEmpty", "SocialHybridFailed");
+            _global = CreateTimeline(SocialTimeline.Global, GlobalPivotItem, "SocialGlobalEmpty", "SocialGlobalFailed");
+            _collections = CreateTimeline(SocialTimeline.List, CollectionsPivotItem, "SocialListEmpty", "SocialCollectionsFailed");
             _timelines = new[] { _forYou, _following, _local, _social, _global, _collections };
-            InitializeRefreshes();
             SetUpPhoneCommands();
             _signedInPivotItems = new[] { ForYouPivotItem, FollowingPivotItem, LocalPivotItem, HybridPivotItem, GlobalPivotItem, CollectionsPivotItem, NotificationsPivotItem };
 
             _notifications = new SocialFeedCollection<SocialFeedItem>(LoadMoreNotificationsAsync, SocialFeedPaging.NonEmpty, true);
             _mentions = new SocialFeedCollection<SocialFeedItem>(LoadMoreMentionsAsync, SocialFeedPaging.NonEmpty, true);
-            NotificationsList.ItemsSource = _notifications;
-            MentionsList.ItemsSource = _mentions;
-
-            ApplyNotificationsTab(LastShowedMentions);
-            ApplyCollectionKind(LastCollectionKind);
-            _tabsReady = true;
+            _showingMentions = LastShowedMentions;
+            _collectionKind = LastCollectionKind;
 
             AddHandlers();
             Loaded += SocialPage_Loaded;
@@ -340,8 +315,12 @@ namespace Fort.ind_UWP
             var modeChanged = signedOut != _signedOut || !SocialPivot.IsShown();
             _signedOut = signedOut;
 
-            SignedOutInfoBar.IsOpen = signedOut;
-            SignedOutInfoBar.Visibility = signedOut ? Visibility.Visible : Visibility.Collapsed;
+            if (signedOut) EnsureContent(GlobalPivotItem);
+            if (SignedOutInfoBar != null)
+            {
+                SignedOutInfoBar.IsOpen = signedOut;
+                SignedOutInfoBar.Visibility = signedOut ? Visibility.Visible : Visibility.Collapsed;
+            }
             NewNoteButton.Visibility = signedOut ? Visibility.Collapsed : Visibility.Visible;
             ShowPhoneNewNote(!signedOut);
             ApplyPivotItems(signedOut);
@@ -456,7 +435,7 @@ namespace Fort.ind_UWP
 
         private void NotificationsTab_Checked(object sender, RoutedEventArgs e)
         {
-            if (!_tabsReady) return;
+            if (_notificationsView == null) return;
 
             ShowNotificationsTab(sender == MentionsTab);
         }
@@ -480,6 +459,8 @@ namespace Fort.ind_UWP
         private void ApplyNotificationsTab(bool mentions)
         {
             _showingMentions = mentions;
+            if (NotificationsContent == null) return;
+
             AllNotificationsHost.Visibility = mentions ? Visibility.Collapsed : Visibility.Visible;
             MentionsHost.Visibility = mentions ? Visibility.Visible : Visibility.Collapsed;
 
@@ -490,6 +471,8 @@ namespace Fort.ind_UWP
         private void EnsureSelectedFeedLoaded()
         {
             var selected = SocialPivot.SelectedItem;
+            EnsureContent(selected);
+
             var feed = TimelineFor(selected);
             if (feed != null)
             {
@@ -628,23 +611,25 @@ namespace Fort.ind_UWP
         private void SetNotificationsState(FeedState state)
         {
             _notificationsState = state;
-            ApplyFeedState(state, _notificationsRefresh, NotificationsLoadingRing, NotificationsStatePanel,
-                           NotificationsStateGlyph, NotificationsStateText, NotificationsStateButton,
-                           "SocialNotificationsEmpty", "SocialNotificationsFailed");
+            ApplyFeedState(state, _notificationsView, "SocialNotificationsEmpty", "SocialNotificationsFailed");
         }
 
         private void SetMentionsState(FeedState state)
         {
             _mentionsState = state;
-            ApplyFeedState(state, _mentionsRefresh, MentionsLoadingRing, MentionsStatePanel,
-                           MentionsStateGlyph, MentionsStateText, MentionsStateButton,
-                           "SocialMentionsEmpty", "SocialMentionsFailed");
+            ApplyFeedState(state, _mentionsView, "SocialMentionsEmpty", "SocialMentionsFailed");
         }
 
-        private static void ApplyFeedState(FeedState state, ListRefresh refresh, SocialLoadingIndicator ring, StackPanel panel,
-                                           FontIcon glyph, TextBlock text, Button button,
-                                           string emptyKey, string failedKey)
+        private static void ApplyFeedState(FeedState state, FeedView view, string emptyKey, string failedKey)
         {
+            if (view == null) return;
+
+            var refresh = view.Refresh;
+            var ring = view.Ring;
+            var panel = view.Panel;
+            var glyph = view.Glyph;
+            var text = view.Text;
+            var button = view.Button;
             refresh.Container.Visibility = state == FeedState.Ready ? Visibility.Visible : Visibility.Collapsed;
             if (state != FeedState.Ready) HideRefreshFailed(refresh.FailedBar);
             ring.IsActive = state == FeedState.Loading;

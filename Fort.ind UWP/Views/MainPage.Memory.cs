@@ -25,6 +25,7 @@ namespace Fort.ind_UWP
 
             var previous = _contentPage;
             _contentPage = current;
+            if (previous != null && !ReferenceEquals(previous, current)) PictureMemory.ReleaseSoon();
 
             if (previous != null && !ReferenceEquals(previous, current) && previous.NavigationCacheMode != NavigationCacheMode.Disabled)
             {
@@ -69,6 +70,8 @@ namespace Fort.ind_UWP
 
                 var releasable = page as IReleasablePage;
                 if (releasable != null) releasable.Release();
+
+                PictureMemory.ReleaseSoon(PictureMemory.CollectionsAfterUnload);
             }
             catch (Exception ex)
             {

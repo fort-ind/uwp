@@ -23,6 +23,12 @@ namespace Fort.ind_UWP
 
         private const int GridDecodeWidth = 360;
 
+        private const double TileWidth = 276;
+
+        private const double TallTileHeight = 311;
+
+        private const double ShortTileHeight = 154;
+
         private const int BlurhashSize = 32;
 
         private const int VideoPosterBlurhashHeight = 18;
@@ -424,7 +430,7 @@ namespace Fort.ind_UWP
         {
             AvatarPicture.DisplayName = item.AuthorName ?? "";
             AvatarPicture.ProfilePicture = item.Avatar;
-            PresenceDot.Status = item.Author == null ? SocialOnlineStatus.Unknown : item.Author.OnlineStatus;
+            RenderPresence(item.Author == null ? SocialOnlineStatus.Unknown : item.Author.OnlineStatus);
 
             var viewLabel = LocalizedStrings.Format("SocialMenuViewUserFormat", item.AuthorHandle);
             AutomationProperties.SetName(AvatarButton, viewLabel);
@@ -436,10 +442,16 @@ namespace Fort.ind_UWP
 
             if (string.IsNullOrEmpty(item.VisibilityGlyph))
             {
-                VisibilityIcon.Visibility = Visibility.Collapsed;
+                if (VisibilityIcon != null) VisibilityIcon.Visibility = Visibility.Collapsed;
             }
             else
             {
+                if (VisibilityIcon == null)
+                {
+                    FindName("VisibilityIcon");
+                    PanelGap.Refresh(HeaderGrid);
+                }
+
                 VisibilityIcon.Glyph = item.VisibilityGlyph;
                 ToolTipService.SetToolTip(VisibilityIcon, item.VisibilityName);
                 AutomationProperties.SetName(VisibilityIcon, item.VisibilityName ?? "");
@@ -451,8 +463,7 @@ namespace Fort.ind_UWP
             TimeTextBlock.Visibility = IsFocused ? Visibility.Collapsed : Visibility.Visible;
 
             var edited = item.IsEdited;
-            EditedButton.Visibility = edited && !IsFocused ? Visibility.Visible : Visibility.Collapsed;
-            ToolTipService.SetToolTip(EditedButton, edited ? LocalizedStrings.Format("SocialNoteEditedButtonTooltipFormat", item.EditedTimeFull) : null);
+            RenderEdited(edited && !IsFocused ? item.EditedTimeFull : null);
 
             if (IsFocused)
             {
@@ -468,6 +479,35 @@ namespace Fort.ind_UWP
             }
         }
 
+        private void RenderPresence(SocialOnlineStatus status)
+        {
+            if (PresenceDot == null)
+            {
+                if (status == SocialOnlineStatus.Unknown) return;
+                FindName("PresenceDot");
+            }
+
+            PresenceDot.Status = status;
+        }
+
+        private void RenderEdited(string editedTime)
+        {
+            if (editedTime == null)
+            {
+                if (EditedButton != null) EditedButton.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            if (EditedButton == null)
+            {
+                FindName("EditedButton");
+                PanelGap.Refresh(HeaderGrid);
+            }
+
+            ToolTipService.SetToolTip(EditedButton, LocalizedStrings.Format("SocialNoteEditedButtonTooltipFormat", editedTime));
+            EditedButton.Visibility = Visibility.Visible;
+        }
+
         private void ApplyDepth(SocialNoteItem item)
         {
             var depth = IsFocused ? 0 : Math.Min(item.Depth, AppConstants.SocialThreadReplyDepthLimit);
@@ -476,9 +516,11 @@ namespace Fort.ind_UWP
             RowGrid.Margin = new Thickness(depth * indent, 0, 0, 0);
             if (depth == 0)
             {
-                ThreadLines.Visibility = Visibility.Collapsed;
+                if (ThreadLines != null) ThreadLines.Visibility = Visibility.Collapsed;
                 return;
             }
+
+            if (ThreadLines == null) FindName("ThreadLines");
 
             while (ThreadLines.Children.Count < depth)
             {
@@ -683,9 +725,9 @@ namespace Fort.ind_UWP
             }
 
             if (MediaGrid == null) FindName("MediaGrid");
-            EnsureTiles();
 
             _mediaShown = Math.Min(_gridIndexes.Count, AppConstants.SocialMediaGridLimit);
+            EnsureTiles(_mediaShown);
             for (var i = 0; i < _tiles.Count; i++)
             {
                 var tile = _tiles[i];
@@ -762,16 +804,12 @@ namespace Fort.ind_UWP
             if (item != null) item.IsMediaRevealed = true;
         }
 
-        private void EnsureTiles()
+        private void EnsureTiles(int count)
         {
-            if (_tiles.Count > 0) return;
-
-            for (var i = 0; i < AppConstants.SocialMediaGridLimit; i++)
+            while (_tiles.Count < count)
             {
-                var tile = new MediaTile(TilePlate);
+                var tile = new MediaTile(MediaGrid, TilePlate);
                 tile.Button.Click += MediaTile_Click;
-                MediaGrid.Children.Add(tile.Button);
-                MediaGrid.Children.Add(tile.PlayerHost);
                 _tiles.Add(tile);
             }
         }
@@ -838,7 +876,7 @@ namespace Fort.ind_UWP
                 }
 
                 Place(button, row, column, rowSpan, columnSpan);
-                Place(_tiles[i].PlayerHost, row, column, rowSpan, columnSpan);
+                if (_tiles[i].PlayerHost != null) Place(_tiles[i].PlayerHost, row, column, rowSpan, columnSpan);
             }
         }
 
@@ -909,7 +947,8 @@ namespace Fort.ind_UWP
                         SocialMediaLightbox.Show(this, item, index, button.FocusState);
                         break;
                     case SocialDriveFileKind.Video:
-                        if (index < _tiles.Count) _tiles[index].PlayVideo(file, button.FocusState);
+                        var slot = _gridIndexes.IndexOf(index);
+                        if (slot >= 0 && slot < _mediaShown && slot < _tiles.Count) _tiles[slot].PlayVideo(file, button.FocusState);
                         break;
                     default:
                         await WebLauncher.LaunchAsync(file.Url);
@@ -1142,36 +1181,89 @@ namespace Fort.ind_UWP
 
         private sealed class MediaTile
         {
+            private const int FileLabelLayer = 1;
+
+            private const int GifBadgeLayer = 2;
+
+            private const int PlayLayer = 3;
+
+            private const int SensitiveLayer = 4;
+
+            private const int MoreLayer = 5;
+
+            private readonly Grid _grid;
+
+            private readonly Func<Binding> _plate;
+
+            private readonly Grid _root;
+
             private readonly Image _placeholder;
 
             private readonly Image _thumbnail;
 
-            private readonly Grid _sensitive;
+            private Grid _sensitive;
 
-            private readonly Border _gifBadge;
+            private Border _gifBadge;
 
-            private readonly Grid _play;
+            private Grid _play;
 
-            private readonly StackPanel _fileLabel;
+            private StackPanel _fileLabel;
 
-            private readonly TextBlock _fileName;
+            private TextBlock _fileName;
 
-            private readonly Border _more;
+            private Border _more;
 
-            private readonly TextBlock _moreText;
+            private TextBlock _moreText;
 
-            private readonly SocialInlineVideo _video;
+            private SocialInlineVideo _video;
 
-            public MediaTile(Func<Binding> plate)
+            public MediaTile(Grid grid, Func<Binding> plate)
             {
-                var root = new Grid();
-                BindingOperations.SetBinding(root, Panel.BackgroundProperty, plate());
+                _grid = grid;
+                _plate = plate;
+
+                _root = new Grid();
+                BindingOperations.SetBinding(_root, Panel.BackgroundProperty, plate());
 
                 _placeholder = new Image { Stretch = Stretch.UniformToFill };
                 _thumbnail = new Image { Stretch = Stretch.UniformToFill };
-                root.Children.Add(_placeholder);
-                root.Children.Add(_thumbnail);
+                _root.Children.Add(_placeholder);
+                _root.Children.Add(_thumbnail);
 
+                Button = new Button
+                {
+                    Style = StyleOf("SocialBareButtonStyle"),
+                    Margin = new Thickness(2),
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    VerticalAlignment = VerticalAlignment.Stretch,
+                    Content = _root,
+                    Visibility = Visibility.Collapsed
+                };
+                grid.Children.Add(Button);
+            }
+
+            public Button Button { get; private set; }
+
+            public Grid PlayerHost { get; private set; }
+
+            private SocialDriveFile PlayingFile
+            {
+                get { return _video == null ? null : _video.File; }
+            }
+
+            private void AddLayer(FrameworkElement element, int layer)
+            {
+                Canvas.SetZIndex(element, layer);
+                _root.Children.Add(element);
+            }
+
+            private static void ShowLayer(UIElement layer, bool visible)
+            {
+                if (layer != null) layer.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            private void BuildFileLabel()
+            {
                 _fileName = new TextBlock
                 {
                     TextWrapping = TextWrapping.NoWrap,
@@ -1183,14 +1275,16 @@ namespace Fort.ind_UWP
                 {
                     Margin = new Thickness(8),
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Visibility = Visibility.Collapsed
+                    VerticalAlignment = VerticalAlignment.Center
                 };
                 PanelGap.SetItems(_fileLabel, 6);
                 _fileLabel.Children.Add(new FontIcon { Glyph = "\uE723", FontSize = 24, IsTextScaleFactorEnabled = false });
                 _fileLabel.Children.Add(_fileName);
-                root.Children.Add(_fileLabel);
+                AddLayer(_fileLabel, FileLabelLayer);
+            }
 
+            private void BuildGifBadge()
+            {
                 _gifBadge = new Border
                 {
                     Background = new SolidColorBrush(ScrimColor),
@@ -1198,18 +1292,19 @@ namespace Fort.ind_UWP
                     Margin = new Thickness(6),
                     HorizontalAlignment = HorizontalAlignment.Left,
                     VerticalAlignment = VerticalAlignment.Bottom,
-                    Visibility = Visibility.Collapsed,
                     Child = WhiteText(LocalizedStrings.Get("SocialMediaGifBadge"), "CaptionTextBlockStyle")
                 };
-                root.Children.Add(_gifBadge);
+                AddLayer(_gifBadge, GifBadgeLayer);
+            }
 
+            private void BuildPlay()
+            {
                 _play = new Grid
                 {
                     Width = 44,
                     Height = 44,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Visibility = Visibility.Collapsed
+                    VerticalAlignment = VerticalAlignment.Center
                 };
                 _play.Children.Add(new Windows.UI.Xaml.Shapes.Ellipse { Fill = new SolidColorBrush(ScrimColor) });
                 _play.Children.Add(new FontIcon
@@ -1219,13 +1314,12 @@ namespace Fort.ind_UWP
                     Foreground = new SolidColorBrush(Colors.White),
                     IsTextScaleFactorEnabled = false
                 });
-                root.Children.Add(_play);
+                AddLayer(_play, PlayLayer);
+            }
 
-                _sensitive = new Grid
-                {
-                    Background = new SolidColorBrush(ScrimColor),
-                    Visibility = Visibility.Collapsed
-                };
+            private void BuildSensitive()
+            {
+                _sensitive = new Grid { Background = new SolidColorBrush(ScrimColor) };
                 var sensitiveLabel = new StackPanel
                 {
                     Margin = new Thickness(8),
@@ -1244,47 +1338,40 @@ namespace Fort.ind_UWP
                 sensitiveLabel.Children.Add(WhiteText(LocalizedStrings.Get("SocialSensitiveMedia"), "BaseTextBlockStyle"));
                 sensitiveLabel.Children.Add(WhiteText(LocalizedStrings.Get("SocialSensitiveMediaHint"), "CaptionTextBlockStyle"));
                 _sensitive.Children.Add(sensitiveLabel);
-                root.Children.Add(_sensitive);
+                AddLayer(_sensitive, SensitiveLayer);
+            }
 
+            private void BuildMore()
+            {
                 _moreText = WhiteText("", "SubtitleTextBlockStyle");
+                _moreText.HorizontalAlignment = HorizontalAlignment.Center;
+                _moreText.VerticalAlignment = VerticalAlignment.Center;
                 _more = new Border
                 {
                     Background = new SolidColorBrush(ScrimColor),
-                    Visibility = Visibility.Collapsed,
                     Child = _moreText
                 };
-                _moreText.HorizontalAlignment = HorizontalAlignment.Center;
-                _moreText.VerticalAlignment = VerticalAlignment.Center;
-                root.Children.Add(_more);
+                AddLayer(_more, MoreLayer);
+            }
 
-                Button = new Button
-                {
-                    Style = StyleOf("SocialBareButtonStyle"),
-                    Margin = new Thickness(2),
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    VerticalAlignment = VerticalAlignment.Stretch,
-                    Content = root,
-                    Visibility = Visibility.Collapsed
-                };
-
+            private void BuildPlayer()
+            {
                 PlayerHost = new Grid
                 {
                     Margin = new Thickness(2),
                     Visibility = Visibility.Collapsed
                 };
-                BindingOperations.SetBinding(PlayerHost, Panel.BackgroundProperty, plate());
+                BindingOperations.SetBinding(PlayerHost, Panel.BackgroundProperty, _plate());
+                Place(PlayerHost, Grid.GetRow(Button), Grid.GetColumn(Button), Grid.GetRowSpan(Button), Grid.GetColumnSpan(Button));
+                _grid.Children.Add(PlayerHost);
 
                 _video = new SocialInlineVideo(PlayerHost, Button);
             }
 
-            public Button Button { get; private set; }
-
-            public Grid PlayerHost { get; private set; }
-
             public UIElement AnchorFor(int index)
             {
                 if (!(Button.Tag is int) || (int)Button.Tag != index || !Button.IsShown()) return null;
-                if (_sensitive.IsShown()) return null;
+                if (_sensitive != null && _sensitive.IsShown()) return null;
 
                 if (_thumbnail.Source != null) return _thumbnail;
                 return _placeholder.Source != null ? _placeholder : null;
@@ -1299,13 +1386,15 @@ namespace Fort.ind_UWP
 
             public void PlayVideo(SocialDriveFile file, FocusState focusState)
             {
+                if (_video == null) BuildPlayer();
+
                 var poster = _thumbnail.Source ?? BlurhashImage.CachedBitmap(file.Blurhash, BlurhashSize, VideoPosterBlurhashHeight);
                 _video.Play(file, poster, focusState);
             }
 
             public void StopVideo()
             {
-                _video.Stop();
+                if (_video != null) _video.Stop();
             }
 
             public void Clear()
@@ -1318,7 +1407,7 @@ namespace Fort.ind_UWP
 
             public void Show(SocialDriveFile file, int fileIndex, int slot, int shown, int total, bool revealed)
             {
-                if (!ReferenceEquals(_video.File, file)) StopVideo();
+                if (!ReferenceEquals(PlayingFile, file)) StopVideo();
 
                 Button.Tag = fileIndex;
 
@@ -1326,19 +1415,28 @@ namespace Fort.ind_UWP
                 var visual = file.IsVisual;
 
                 _placeholder.Source = visual ? BlurhashImage.CachedBitmap(file.Blurhash, BlurhashSize, BlurhashSize) : null;
-                _thumbnail.Source = hidden || !visual ? null : Thumbnail(file, shown == 1 ? SingleDecodeWidth : GridDecodeWidth);
+                _thumbnail.Source = hidden || !visual ? null : Thumbnail(file, DecodeWidth(file, slot, shown));
 
-                _sensitive.Visibility = hidden ? Visibility.Visible : Visibility.Collapsed;
-                _gifBadge.Visibility = !hidden && file.Kind == SocialDriveFileKind.Gif ? Visibility.Visible : Visibility.Collapsed;
-                _play.Visibility = !hidden && file.Kind == SocialDriveFileKind.Video ? Visibility.Visible : Visibility.Collapsed;
+                if (hidden && _sensitive == null) BuildSensitive();
+                ShowLayer(_sensitive, hidden);
 
-                _fileLabel.Visibility = visual ? Visibility.Collapsed : Visibility.Visible;
-                _fileName.Text = visual ? "" : (file.Name ?? "");
+                var isGif = !hidden && file.Kind == SocialDriveFileKind.Gif;
+                if (isGif && _gifBadge == null) BuildGifBadge();
+                ShowLayer(_gifBadge, isGif);
+
+                var isVideo = !hidden && file.Kind == SocialDriveFileKind.Video;
+                if (isVideo && _play == null) BuildPlay();
+                ShowLayer(_play, isVideo);
+
+                if (!visual && _fileLabel == null) BuildFileLabel();
+                if (!visual) _fileName.Text = file.Name ?? "";
+                ShowLayer(_fileLabel, !visual);
 
                 var extra = total - shown;
-                var isLastSlot = slot == shown - 1 && extra > 0;
-                _more.Visibility = isLastSlot && !hidden ? Visibility.Visible : Visibility.Collapsed;
-                _moreText.Text = isLastSlot ? LocalizedStrings.Format("SocialMediaMoreFormat", extra) : "";
+                var showsMore = slot == shown - 1 && extra > 0 && !hidden;
+                if (showsMore && _more == null) BuildMore();
+                if (showsMore) _moreText.Text = LocalizedStrings.Format("SocialMediaMoreFormat", extra);
+                ShowLayer(_more, showsMore);
 
                 var kind = LocalizedStrings.Get(KindKey(file.Kind));
                 string name;
@@ -1357,27 +1455,24 @@ namespace Fort.ind_UWP
 
                 AutomationProperties.SetName(Button, name);
                 ToolTipService.SetToolTip(Button, hidden || string.IsNullOrWhiteSpace(file.Comment) ? null : file.Comment);
-                if (_video.File == null) Button.Visibility = Visibility.Visible;
+                if (PlayingFile == null) Button.Visibility = Visibility.Visible;
             }
 
-            private static ImageSource Thumbnail(SocialDriveFile file, int decodeWidth)
+            private static double DecodeWidth(SocialDriveFile file, int slot, int shown)
             {
-                string url;
-                switch (file.Kind)
-                {
-                    case SocialDriveFileKind.Image:
-                    case SocialDriveFileKind.Gif:
-                        url = string.IsNullOrEmpty(file.ThumbnailUrl) ? file.Url : file.ThumbnailUrl;
-                        break;
-                    default:
-                        url = file.ThumbnailUrl;
-                        break;
-                }
+                if (shown == 1) return SingleDecodeWidth;
 
-                var uri = WebLauncher.TryCreateFetchUri(url);
-                if (uri == null) return null;
+                var tall = shown == 2 || (shown == 3 && slot == 1);
+                return DecodeSize.CoverWidth(TileWidth, tall ? TallTileHeight : ShortTileHeight, file.Width, file.Height, GridDecodeWidth);
+            }
 
-                return RemoteImage.Load(uri, width: decodeWidth);
+            private static ImageSource Thumbnail(SocialDriveFile file, double decodeWidth)
+            {
+                var isThumbnail = !string.IsNullOrEmpty(file.ThumbnailUrl);
+                if (!isThumbnail && file.Kind != SocialDriveFileKind.Image && file.Kind != SocialDriveFileKind.Gif) return null;
+
+                var uri = WebLauncher.TryCreateFetchUri(isThumbnail ? file.ThumbnailUrl : file.Url);
+                return uri == null ? null : RemoteImage.LoadFile(uri, file, isThumbnail, decodeWidth);
             }
 
             private static string KindKey(SocialDriveFileKind kind)

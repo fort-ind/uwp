@@ -263,6 +263,7 @@ namespace Fort.ind_UWP
                 }
                 MediaFlipView.Items.Clear();
                 _slots.Clear();
+                PictureMemory.ReleaseSoon(PictureMemory.CollectionsAfterUnload);
 
                 var returnFocus = _returnFocus;
                 _returnFocus = null;

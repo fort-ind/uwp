@@ -96,7 +96,6 @@ namespace Fort.ind_UWP
 
             AddPostAccelerator(Editor);
             AddPostAccelerator(WarningBox);
-            BuildExpiryOptions();
 
             AddHandler(DragOverEvent, new DragEventHandler(Composer_DragOver), true);
             AddHandler(DropEvent, new DragEventHandler(Composer_Drop), true);
@@ -222,7 +221,7 @@ namespace Fort.ind_UWP
                 ShowReply();
 
                 PreviewToggle.IsChecked = false;
-                PreviewHost.Visibility = Visibility.Collapsed;
+                if (PreviewHost != null) PreviewHost.Visibility = Visibility.Collapsed;
 
                 ApplyVisibility();
                 ApplyAcceptance();
@@ -440,7 +439,7 @@ namespace Fort.ind_UWP
             if (_loading) return;
 
             OnEdited();
-            if (PreviewHost.IsShown()) RenderPreview();
+            if (PreviewToggle.IsChecked.GetValueOrDefault()) RenderPreview();
             if (_visibility == SocialPostService.DirectVisibility && _context.Mode != SocialComposerMode.Reply)
             {
                 AddMentionedRecipients(_mentionDebounce.Restart());
@@ -452,7 +451,7 @@ namespace Fort.ind_UWP
             if (_loading) return;
 
             OnEdited();
-            if (PreviewHost.IsShown()) RenderPreview();
+            if (PreviewToggle.IsChecked.GetValueOrDefault()) RenderPreview();
         }
 
         private void RecipientBox_Changed(object sender, EventArgs e)
@@ -561,7 +560,7 @@ namespace Fort.ind_UWP
             }
 
             if (done > AppConstants.SocialAttachmentLimit) return false;
-            return !PollPanel.IsShown() || IsPollValid();
+            return !PollShown || IsPollValid();
         }
 
         private void PostButton_Click(object sender, RoutedEventArgs e)
@@ -756,7 +755,8 @@ namespace Fort.ind_UWP
         private void PreviewToggle_Click(object sender, RoutedEventArgs e)
         {
             var on = PreviewToggle.IsChecked.GetValueOrDefault();
-            PreviewHost.Visibility = Shown(on);
+            if (on && PreviewHost == null) FindName(nameof(PreviewHost));
+            if (PreviewHost != null) PreviewHost.Visibility = Shown(on);
             if (on) RenderPreview();
         }
 

@@ -317,6 +317,7 @@
     <Compile Include="Helpers\MfmText.cs" />
     <Compile Include="Helpers\MiAuthLinks.cs" />
     <Compile Include="Helpers\PanelGap.cs" />
+    <Compile Include="Helpers\PictureMemory.cs" />
     <Compile Include="Helpers\DecodeSize.cs" />
     <Compile Include="Helpers\KeyboardRoom.cs" />
     <Compile Include="Helpers\TouchKeyboard.cs" />
@@ -611,6 +612,9 @@
       <DependentUpon>SocialPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SocialPage.Phone.cs">
+      <DependentUpon>SocialPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SocialPage.Content.cs">
       <DependentUpon>SocialPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SocialPage.Refresh.cs">

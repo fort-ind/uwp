@@ -188,6 +188,7 @@
                               ScrollViewer.IsVerticalScrollChainingEnabled="False">
                         <i:Interaction.Behaviors>
                             <local:GameContextMenuBehavior/>
+                            <local:SocialFeedListBehavior/>
                         </i:Interaction.Behaviors>
                         <ListView.GroupStyle>
                             <GroupStyle HeaderTemplate="{StaticResource GameGroupHeaderTemplate}"

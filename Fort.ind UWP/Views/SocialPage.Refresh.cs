@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Windows.Foundation;
@@ -15,11 +16,12 @@ namespace Fort.ind_UWP
     {
         private sealed class ListRefresh
         {
-            public ListRefresh(MuxcRefreshContainer container, MuxcInfoBar failedBar, ListView list)
+            public ListRefresh(MuxcRefreshContainer container, MuxcInfoBar failedBar, ListView list, Func<Task<bool>> refreshAsync)
             {
                 Container = container;
                 FailedBar = failedBar;
                 List = list;
+                RefreshAsync = refreshAsync;
             }
 
             public MuxcRefreshContainer Container { get; }
@@ -28,37 +30,12 @@ namespace Fort.ind_UWP
 
             public ListView List { get; }
 
-            public Func<Task<bool>> RefreshAsync { get; set; }
+            public Func<Task<bool>> RefreshAsync { get; }
 
             public bool IsRefreshing { get; set; }
         }
 
-        private ListRefresh[] _refreshes;
-
-        private ListRefresh _notificationsRefresh;
-
-        private ListRefresh _mentionsRefresh;
-
-        private void InitializeRefreshes()
-        {
-            foreach (var timeline in _timelines)
-            {
-                timeline.Refresh.RefreshAsync = () => LoadTimelineAsync(timeline, true);
-            }
-
-            _notificationsRefresh = new ListRefresh(NotificationsRefreshContainer, NotificationsRefreshFailedInfoBar, NotificationsList)
-            {
-                RefreshAsync = () => LoadNotificationsAsync(true)
-            };
-            _mentionsRefresh = new ListRefresh(MentionsRefreshContainer, MentionsRefreshFailedInfoBar, MentionsList)
-            {
-                RefreshAsync = () => LoadMentionsAsync(true)
-            };
-
-            _refreshes = _timelines.Select(feed => feed.Refresh)
-                                   .Concat(new[] { _notificationsRefresh, _mentionsRefresh })
-                                   .ToArray();
-        }
+        private readonly List<ListRefresh> _refreshes = new List<ListRefresh>();
 
         private ListRefresh SelectedRefresh()
         {
@@ -68,7 +45,7 @@ namespace Fort.ind_UWP
 
             if (selected != NotificationsPivotItem || IsSignedOut) return null;
 
-            return _showingMentions ? _mentionsRefresh : _notificationsRefresh;
+            return (_showingMentions ? _mentionsView : _notificationsView)?.Refresh;
         }
 
         private bool TryRequestRefresh(ListRefresh refresh)
@@ -87,7 +64,7 @@ namespace Fort.ind_UWP
             {
                 deferral = args.GetDeferral();
                 refresh = _refreshes.FirstOrDefault(candidate => candidate.Container == sender);
-                if (refresh == null || refresh.RefreshAsync == null) return;
+                if (refresh == null) return;
 
                 refresh.IsRefreshing = true;
                 HideRefreshFailed(refresh.FailedBar);

@@ -53,6 +53,12 @@
 
                             <Thickness x:Key="NavigationViewToggleBorderThickness">0</Thickness>
 
+                            <Style x:Key="PersonAvatarPlateStyle" TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{ThemeResource SystemControlBackgroundBaseMediumBrush}"/>
+                                <Setter Property="Stroke" Value="{ThemeResource SystemControlForegroundBaseHighBrush}"/>
+                                <Setter Property="StrokeThickness" Value="{ThemeResource PersonAvatarStrokeThickness}"/>
+                            </Style>
+
                             <Style x:Key="SocialBareButtonStyle" TargetType="ButtonBase">
                                 <Setter Property="Background" Value="Transparent"/>
                                 <Setter Property="BorderThickness" Value="0"/>
@@ -826,6 +832,7 @@
 
                             <ResourceDictionary.ThemeDictionaries>
                                 <ResourceDictionary x:Key="Default">
+                                    <x:Double x:Key="PersonAvatarStrokeThickness">0</x:Double>
                                     <contract5Present:AcrylicBrush x:Key="NavigationViewExpandedPaneBackground"
                                                                    BackgroundSource="HostBackdrop"
                                                                    TintColor="{ThemeResource SystemChromeMediumColor}"
@@ -935,6 +942,7 @@
                                 </ResourceDictionary>
 
                                 <ResourceDictionary x:Key="Light">
+                                    <x:Double x:Key="PersonAvatarStrokeThickness">0</x:Double>
                                     <contract5Present:AcrylicBrush x:Key="NavigationViewExpandedPaneBackground"
                                                                    BackgroundSource="HostBackdrop"
                                                                    TintColor="{ThemeResource SystemChromeMediumColor}"
@@ -1044,6 +1052,7 @@
                                 </ResourceDictionary>
 
                                 <ResourceDictionary x:Key="HighContrast">
+                                    <x:Double x:Key="PersonAvatarStrokeThickness">1</x:Double>
                                     <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{ThemeResource SystemColorWindowColor}"/>
                                     <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="{ThemeResource SystemColorWindowColor}"/>
                                     <SolidColorBrush x:Key="CardBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}"/>

@@ -3,6 +3,7 @@ using Microsoft.Xaml.Interactivity;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
 
@@ -18,7 +19,7 @@ namespace Fort.ind_UWP
 
             try
             {
-                if (ApiContracts.Has1709) AssociatedObject.ContainerContentChanging += OnContainerContentChanging;
+                if (ApiContracts.Has1709) AssociatedObject.GotFocus += OnGotFocus;
             }
             catch (Exception ex)
             {
@@ -30,7 +31,7 @@ namespace Fort.ind_UWP
         {
             try
             {
-                AssociatedObject.ContainerContentChanging -= OnContainerContentChanging;
+                AssociatedObject.GotFocus -= OnGotFocus;
             }
             catch (Exception ex)
             {
@@ -40,13 +41,11 @@ namespace Fort.ind_UWP
             base.OnDetaching();
         }
 
-        private static void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+        private static void OnGotFocus(object sender, RoutedEventArgs e)
         {
             try
             {
-                if (args.InRecycleQueue) return;
-
-                var container = args.ItemContainer;
+                var container = FindContainer(e.OriginalSource as DependencyObject, sender as DependencyObject);
                 if (container == null || container.KeyboardAccelerators.Count > 0) return;
 
                 Add(container, container);
@@ -55,6 +54,17 @@ namespace Fort.ind_UWP
             {
                 AppLog.Error("SocialNoteShortcutsBehavior: could not add the shortcuts", ex);
             }
+        }
+
+        private static SelectorItem FindContainer(DependencyObject focused, DependencyObject list)
+        {
+            for (var current = focused; current != null && !ReferenceEquals(current, list); current = VisualTreeHelper.GetParent(current))
+            {
+                var container = current as SelectorItem;
+                if (container != null) return container;
+            }
+
+            return null;
         }
 
         internal static void Add(UIElement target, DependencyObject scope)

@@ -40,7 +40,8 @@ namespace Fort.ind_UWP
                     }
                 }
 
-                UpdateInfoBar.IsOpen = RenderUpdateInfoBar(UpdateInstallService.State);
+                var shown = RenderUpdateInfoBar(UpdateInstallService.State);
+                if (UpdateInfoBar != null) UpdateInfoBar.IsOpen = shown;
             }
             catch (Exception ex)
             {
@@ -55,7 +56,7 @@ namespace Fort.ind_UWP
 
             if (!RenderUpdateInfoBar(state))
             {
-                UpdateInfoBar.IsOpen = false;
+                if (UpdateInfoBar != null) UpdateInfoBar.IsOpen = false;
                 return;
             }
 
@@ -75,6 +76,12 @@ namespace Fort.ind_UWP
         private bool RenderUpdateInfoBar(UpdateInstallState state)
         {
             _shownUpdatePhase = state.Phase;
+
+            if (UpdateInfoBar == null)
+            {
+                if (state.Phase == UpdateInstallPhase.Idle && _installedUpdate == null && _offeredUpdate == null) return false;
+                FindName(nameof(UpdateInfoBar));
+            }
 
             UpdateProgressBar.Visibility = state.IsBusy ? Visibility.Visible : Visibility.Collapsed;
             UpdateProgressBar.IsIndeterminate = state.IsBusy && !state.HasKnownProgress;
