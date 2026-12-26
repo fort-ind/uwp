@@ -43,7 +43,9 @@ namespace Fort.ind_UWP
 
         private const string StickyExpression = "Vector3(0, Max(0, -scroll.Translation.Y - props.tabTop), 0)";
 
-        private const string BackdropExpression = "Clamp((-scroll.Translation.Y - props.tabTop) / 12, 0, 1)";
+        private const string NotesClipExpression = "Max(0, -scroll.Translation.Y - props.tabTop)";
+
+        private const float UnclippedInset = -10000;
 
         private readonly SocialProfileFeeds _feeds = new SocialProfileFeeds();
 
@@ -85,8 +87,6 @@ namespace Fort.ind_UWP
 
         private bool IsReleased => _released;
 
-        private Brush _tabBackdropBrush;
-
         public ProfilePage()
         {
             this.InitializeComponent();
@@ -119,7 +119,6 @@ namespace Fort.ind_UWP
         private void ProfilePage_Unloaded(object sender, RoutedEventArgs e)
         {
             _handlers.Detach();
-            AppearanceService.DetachInAppSurface(_tabBackdropBrush);
             if (!_keepListsOnUnload) Trim();
         }
 
@@ -129,7 +128,6 @@ namespace Fort.ind_UWP
             _released = true;
 
             _handlers.Detach();
-            AppearanceService.DetachInAppSurface(_tabBackdropBrush);
             _feeds.Release();
         }
 
@@ -219,9 +217,6 @@ namespace Fort.ind_UWP
             if (_released) return;
 
             _handlers.Attach();
-
-            _tabBackdropBrush = AppearanceService.AttachInAppSurface(_tabBackdropBrush);
-            TabBackdrop.Background = _tabBackdropBrush;
 
             RefreshUI();
             CatchUpNoteChanges();
@@ -556,6 +551,11 @@ namespace Fort.ind_UWP
 
         private void NotesList_Loaded(object sender, RoutedEventArgs e)
         {
+            TryAttachStickyTabs();
+        }
+
+        private void TryAttachStickyTabs()
+        {
             try
             {
                 AttachStickyTabs();
@@ -571,9 +571,10 @@ namespace Fort.ind_UWP
             if (_stickyAttached || _released) return;
 
             var scroller = VisualTreeSearch.FindDescendantByName(NotesList, "ScrollViewer") as ScrollViewer;
-            if (scroller == null)
+            var notesPanel = NotesList.ItemsPanelRoot;
+            if (scroller == null || notesPanel == null)
             {
-                Debug.WriteLine("ProfilePage: the list has no ScrollViewer yet; the tabs will scroll away");
+                Debug.WriteLine("ProfilePage: the list has no ScrollViewer or items panel yet; the tabs will scroll away");
                 return;
             }
 
@@ -586,11 +587,19 @@ namespace Fort.ind_UWP
             _stickyProperties = compositor.CreatePropertySet();
             _stickyProperties.InsertScalar("tabTop", (float)_tabTop);
 
+            ClipNotesUnderTabs(notesPanel);
             ElementCompositionPreview.SetIsTranslationEnabled(TabBar, true);
             Animate(ElementCompositionPreview.GetElementVisual(TabBar), "Translation", StickyExpression);
-            Animate(ElementCompositionPreview.GetElementVisual(TabBackdrop), "Opacity", BackdropExpression);
 
             ApplyFooterHeight();
+        }
+
+        private void ClipNotesUnderTabs(UIElement notesPanel)
+        {
+            var visual = ElementCompositionPreview.GetElementVisual(notesPanel);
+            var clip = visual.Compositor.CreateInsetClip(UnclippedInset, 0, UnclippedInset, UnclippedInset);
+            visual.Clip = clip;
+            Animate(clip, "TopInset", NotesClipExpression);
         }
 
         private void Animate(CompositionObject target, string property, string expression)
@@ -616,6 +625,7 @@ namespace Fort.ind_UWP
 
         private void NotesList_SizeChanged(object sender, SizeChangedEventArgs e)
         {
+            TryAttachStickyTabs();
             ApplyFooterHeight();
         }
 

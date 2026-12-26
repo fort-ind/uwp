@@ -201,18 +201,12 @@
                     <StackPanel x:Name="ListHeader" SizeChanged="ListHeader_SizeChanged">
                         <Border x:Name="NarrowCardSlot" Margin="0,0,0,16" Visibility="Collapsed"/>
 
-                        <Grid x:Name="TabBar">
+                        <Grid x:Name="TabBar" Background="Transparent">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-
-                            <Grid x:Name="TabBackdrop"
-                                  Grid.ColumnSpan="3"
-                                  AutomationProperties.AccessibilityView="Raw">
-                                <Border Background="{ThemeResource HighContrastWindowSurfaceBrush}"/>
-                            </Grid>
 
                             <ScrollViewer x:Name="TabScroller"
                                           HorizontalScrollMode="Enabled"

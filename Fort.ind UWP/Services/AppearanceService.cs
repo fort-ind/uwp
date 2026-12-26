@@ -37,9 +37,6 @@ namespace Fort.ind_UWP
 
         private static readonly List<WindowSurface> s_windowSurfaces = new List<WindowSurface>();
 
-        [ThreadStatic]
-        private static List<Brush> t_inAppSurfaces;
-
         private static readonly Debouncer s_persistDebouncer = new Debouncer();
 
         private static string s_themePaintKey;
@@ -272,7 +269,6 @@ namespace Fort.ind_UWP
                 s_surfacePaint = paint;
 
                 paint.ApplyTo(SurfaceBrush, isDark);
-                PaintInAppSurfaces(paint, isDark);
 
                 RepaintPaneBrushes(colorTag, tintPane);
 
@@ -356,62 +352,12 @@ namespace Fort.ind_UWP
                 var paint = s_surfacePaint;
                 if (paint == null) return;
 
-                var isDark = IsEffectiveThemeDark(surface.Root);
-                paint.ApplyTo(surface.Brush, isDark);
-                PaintInAppSurfaces(paint, isDark);
+                paint.ApplyTo(surface.Brush, IsEffectiveThemeDark(surface.Root));
             }
             catch (Exception ex)
             {
                 AppLog.Error("AppearanceService: could not paint a secondary window", ex);
             }
-        }
-
-        public static Brush AttachInAppSurface(Brush brush)
-        {
-            if (brush == null) brush = SurfaceBrushes.CreateInAppSurface();
-
-            if (t_inAppSurfaces == null) t_inAppSurfaces = new List<Brush>();
-            if (!t_inAppSurfaces.Contains(brush)) t_inAppSurfaces.Add(brush);
-
-            try
-            {
-                var paint = s_surfacePaint;
-                if (paint != null) paint.ApplyTo(brush, IsCurrentWindowDark());
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("AppearanceService: could not paint an in-app surface", ex);
-            }
-
-            return brush;
-        }
-
-        public static void DetachInAppSurface(Brush brush)
-        {
-            if (brush == null || t_inAppSurfaces == null) return;
-
-            t_inAppSurfaces.Remove(brush);
-        }
-
-        private static void PaintInAppSurfaces(SurfacePaint paint, bool isDark)
-        {
-            var surfaces = t_inAppSurfaces;
-            if (surfaces == null) return;
-
-            foreach (var brush in surfaces)
-            {
-                paint.ApplyTo(brush, isDark);
-            }
-        }
-
-        private static bool IsCurrentWindowDark()
-        {
-            foreach (var surface in WindowSurfacesSnapshot())
-            {
-                if (surface.Dispatcher.HasThreadAccess) return IsEffectiveThemeDark(surface.Root);
-            }
-
-            return IsEffectiveThemeDark();
         }
 
         private static void RunOnWindow(WindowSurface surface, DispatchedHandler action)

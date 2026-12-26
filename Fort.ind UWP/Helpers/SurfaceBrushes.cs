@@ -8,12 +8,7 @@ namespace Fort.ind_UWP
     {
         public static Brush CreateWindowSurface()
         {
-            return ApiContracts.Has1709 ? CreateAcrylic(true) : new SolidColorBrush();
-        }
-
-        public static Brush CreateInAppSurface()
-        {
-            return ApiContracts.Has1709 ? CreateAcrylic(false) : new SolidColorBrush();
+            return ApiContracts.Has1709 ? CreateAcrylic() : new SolidColorBrush();
         }
 
         public static bool CanPaint(Brush brush)
@@ -34,11 +29,11 @@ namespace Fort.ind_UWP
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static Brush CreateAcrylic(bool overWindow)
+        private static Brush CreateAcrylic()
         {
             return new AcrylicBrush()
             {
-                BackgroundSource = overWindow ? AcrylicBackgroundSource.HostBackdrop : AcrylicBackgroundSource.Backdrop
+                BackgroundSource = AcrylicBackgroundSource.HostBackdrop
             };
         }
 
